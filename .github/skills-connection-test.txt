@@ -1,0 +1,1 @@
+Lukulu HQ GitHub connection diagnostic: create/read/delete test. No secrets or application files changed.
