@@ -1,0 +1,89 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function verifiedUser() {
+      return request.auth != null && request.auth.token.email_verified == true;
+    }
+
+    // Bootstrap administrators. Replace with UID-based custom claims when ready.
+    function superAdmin() {
+      return verifiedUser() && request.auth.token.email in [
+        'lukulurecordings@gmail.com',
+        'phushiplan@gmail.com',
+        'nastor@expand.co.za'
+      ];
+    }
+
+    function rolePath() {
+      return /databases/$(database)/documents/user_roles/$(request.auth.uid);
+    }
+
+    function hasRole(app, roles) {
+      return verifiedUser() && exists(rolePath())
+        && get(rolePath()).data.get(app, 'none') in roles;
+    }
+
+    function recordingsManager() {
+      return superAdmin() || hasRole('recordings', ['manager']);
+    }
+    function recordingsStaff() {
+      return recordingsManager() || hasRole('recordings', ['staff']);
+    }
+    function academyManager() {
+      return superAdmin() || hasRole('academy', ['manager']);
+    }
+    function academyInstructor() {
+      return academyManager() || hasRole('academy', ['instructor']);
+    }
+    function storeManager() {
+      return superAdmin() || hasRole('store', ['manager']);
+    }
+    function storeStaff() {
+      return storeManager() || hasRole('store', ['staff']);
+    }
+
+    // Only administrators can assign permissions. Other users read only theirs.
+    match /user_roles/{uid} {
+      allow get: if superAdmin() || (verifiedUser() && request.auth.uid == uid);
+      allow list: if superAdmin();
+      allow create, update, delete: if superAdmin();
+    }
+
+    match /hq/{doc=**} {
+      allow read, write: if superAdmin();
+    }
+
+    // STAFF-ONLY operational data. Refine permissions by collection before production.
+    match /recordings/{doc=**} {
+      allow read, create, update: if recordingsStaff();
+      allow delete: if recordingsManager();
+    }
+    match /academy/{doc=**} {
+      allow read, create, update: if academyInstructor();
+      allow delete: if academyManager();
+    }
+
+    // Students can see their own enrollment records; teachers manage them.
+    match /academy_enrollments/{uid}/courses/{courseId} {
+      allow read: if academyInstructor() || (verifiedUser() && request.auth.uid == uid);
+      allow write: if academyInstructor();
+    }
+
+    // Published store listings can be read publicly; unpublished items are staff-only.
+    match /store_products/{productId} {
+      allow read: if storeStaff() || resource.data.get('published', false) == true;
+      allow create, update, delete: if storeManager();
+    }
+
+    // Payment and price integrity require trusted server-side order creation.
+    match /store_orders/{orderId} {
+      allow read: if storeStaff() || (verifiedUser() && resource.data.customerId == request.auth.uid);
+      allow create, update, delete: if storeStaff();
+    }
+
+    // Existing unclassified data remains admin-only, not public.
+    match /{doc=**} {
+      allow read, write: if superAdmin();
+    }
+  }
+}
