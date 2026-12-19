@@ -1,0 +1,84 @@
+@import "tailwindcss";
+
+@font-face {
+  font-family: "Syne";
+  src: url("/fonts/syne.ttf") format("truetype");
+  font-weight: 400 800;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "JetBrains Mono";
+  src: url("/fonts/jetbrains_mono.ttf") format("truetype");
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@theme {
+  --font-display: "Syne", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --color-obsidian: #0A0A0A;
+  --color-hero-olive: #141510;
+  --color-glass: #141414;
+  --color-card-high: #1A1A1A;
+  --color-input: #0D0D0D;
+  --color-border-line: #252525;
+  --color-border-strong: #333333;
+
+  --color-neon-lime: #C6FF00;
+  --color-neon-lime-bright: #DBFF5C;
+  --color-label-gold: #D4AF37;
+  --color-crm-amber: #FF9A1A;
+  --color-crm-amber-soft: #FFB84D;
+
+  --color-ink-primary: #F4F4F4;
+  --color-ink-muted: #939393;
+  --color-ink-faint: #6B655E;
+
+  --color-success-green: #4ADE80;
+  --color-danger-coral: #FF6B5A;
+  --color-facebook-blue: #7AA8FF;
+  --color-instagram-pink: #FF8AB5;
+  --color-stage-mixing: #64B5F6;
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    min-height: 100%;
+    background-color: #0A0A0A;
+    color: #F4F4F4;
+    font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+
+  h1, h2, h3, .font-display {
+    font-family: "Syne", sans-serif;
+  }
+
+  button, a, select, input, textarea {
+    font-family: inherit;
+  }
+}
+
+/* Custom sleek dark scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: #0A0A0A;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #252525;
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #333333;
+}
