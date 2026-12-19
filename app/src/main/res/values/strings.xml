@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Lukulu HQ</string>
+    <string name="nav_dashboard">Dashboard</string>
+    <string name="nav_analytics">Analytics</string>
+    <string name="nav_catalog">Catalog</string>
+    <string name="nav_calendar">Calendar</string>
+    <string name="nav_forms">Forms</string>
+    <string name="cd_open_analytics">Open comprehensive analytics dashboard</string>
+    <string name="action_add_release">Add release</string>
+    <string name="action_export_backup">Export backup</string>
+    <string name="action_import_backup">Import backup</string>
+    <string name="action_export_ics">Export ICS</string>
+    <string name="action_export_csv">Export CSV</string>
+    <string name="action_generate_schedule">GENERATE REVIEW SCHEDULE →</string>
+    <string name="cd_lukulu_logo">Lukulu Recordings logo</string>
+    <string name="cd_add_release">Add new release or track</string>
+    <string name="cd_export_backup">Export label backup JSON</string>
+    <string name="cd_back">Navigate back</string>
+    <string name="cd_open_intelligence">Open Lukulu Intelligence Suite</string>
+    <string name="cd_attach_image">Attach reference cover art image</string>
+    <string name="cd_clear_attachment">Remove attached image</string>
+    <string name="ai_suite_title">LUKULU INTELLIGENCE</string>
+    <string name="ai_mode_match">Smart Match</string>
+    <string name="ai_mode_research">Deep Research</string>
+    <string name="ai_mode_decide">Score &amp; Decide</string>
+    <string name="nav_platform_vault">Platform Access Vault</string>
+    <string name="cd_vault_lock">Lock or unlock Platform Access Vault</string>
+    <string name="cd_vault_favorite">Toggle platform favorite</string>
+    <string name="cd_vault_open_site">Open platform website in browser</string>
+    <string name="cd_vault_view_details">View login details</string>
+    <string name="cd_vault_toggle_view">Switch between card and list view</string>
+    <string name="cd_vault_password_visibility">Toggle password visibility</string>
+</resources>

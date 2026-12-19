@@ -1,0 +1,10 @@
+*.apk
+*.ap_
+*.aab
+*.dex
+.gradle/
+build/
+local.properties
+*-debug.log
+firestore-debug.log
+firebase-debug.log
