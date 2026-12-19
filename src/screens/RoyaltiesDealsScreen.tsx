@@ -9,6 +9,7 @@ import {
 } from 'lucide-react';
 import { ActiveUrls, BrandDealEntity, LabelReferenceData, VaultConstants } from '../types/models';
 import { useLukulu } from '../context/LukuluContext';
+import { useWorkspace } from '../context/WorkspaceContext';
 import { copyTextToClipboard, openExternalUrl, openMailto } from '../utils/browserActions';
 import {
   LukuluGlassCard,
@@ -24,8 +25,10 @@ export const RoyaltiesDealsScreen: React.FC = () => {
     addBrandDeal,
     updateBrandDeal,
     deleteBrandDeal,
+    setRoute,
     notify,
   } = useLukulu();
+  const { setGmailPrefill } = useWorkspace();
 
   const [addDealOpen, setAddDealOpen] = useState(false);
   const [brand, setBrand] = useState('');
@@ -71,16 +74,16 @@ export const RoyaltiesDealsScreen: React.FC = () => {
       />
 
       {/* Royalties & Revenue */}
-      <LukuluGlassCard hero borderAccent="border-[#D4AF37]/40">
+      <LukuluGlassCard hero borderAccent="border-[#b38b42]/40">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h1 className="font-display text-lg font-bold text-[#F4F4F4]">ROYALTIES & REVENUE</h1>
-            <p className="text-[10px] text-[#939393]">Content Connect Africa & Telecom CRBT aggregation</p>
+            <h1 className="font-display text-lg font-bold text-[#f4eae0]">ROYALTIES & REVENUE</h1>
+            <p className="text-[10px] text-[#cbb8a4]">Content Connect Africa & Telecom CRBT aggregation</p>
           </div>
           <StatusPill text="R1,000 THRESHOLD" tone="gold" />
         </div>
 
-        <div className="mt-3 flex items-start gap-2 rounded-xl border border-[#D4AF37]/40 bg-[#D4AF37]/10 p-3 text-xs text-[#D4AF37]">
+        <div className="mt-3 flex items-start gap-2 rounded-xl border border-[#b38b42]/40 bg-[#b38b42]/10 p-3 text-xs text-[#b38b42]">
           <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
           <span>
             Current reported payouts sit below the <strong>R1,000 minimum threshold</strong>. Bundle MTN Zambia, MTN Uganda, and Telkom/Vodacom CRBT statements before invoicing.
@@ -89,25 +92,39 @@ export const RoyaltiesDealsScreen: React.FC = () => {
 
         <div className="mt-3 space-y-2">
           {royaltyStatements.map((st) => (
-            <div key={st.id} className="rounded-xl border border-[#252525] bg-[#1A1A1A] p-3">
+            <div key={st.id} className="rounded-xl border border-[#2e221b] bg-[#211813] p-3">
               <div className="flex items-center justify-between gap-2">
                 <div>
-                  <div className="text-xs font-bold text-[#F4F4F4]">{st.carrier}</div>
-                  <div className="text-[10px] text-[#939393]">{st.period} • {st.note}</div>
+                  <div className="text-xs font-bold text-[#f4eae0]">{st.carrier}</div>
+                  <div className="text-[10px] text-[#cbb8a4]">{st.period} • {st.note}</div>
                 </div>
                 <div className="text-right">
-                  <div className="font-display text-sm font-extrabold text-[#D4AF37]">{st.amountLabel}</div>
-                  <div className="text-[10px] text-[#C6FF00]">{st.progressPct}%</div>
+                  <div className="font-display text-sm font-extrabold text-[#b38b42]">{st.amountLabel}</div>
+                  <div className="text-[10px] text-[#e8863c]">{st.progressPct}%</div>
                 </div>
               </div>
-              <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-[#252525]">
-                <div style={{ width: `${st.progressPct}%` }} className="h-full rounded-full bg-[#D4AF37]" />
+              <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-[#2e221b]">
+                <div style={{ width: `${st.progressPct}%` }} className="h-full rounded-full bg-[#b38b42]" />
               </div>
             </div>
           ))}
         </div>
 
         <div className="mt-3 flex flex-wrap gap-2">
+          <button
+            type="button"
+            onClick={() => {
+              setGmailPrefill({
+                to: 'sakhile@contentca.co.za',
+                subject: 'Invoice - MTN Zambia Royalties R0.01 (Mar-Aug 2025)',
+                body: LabelReferenceData.royaltyInvoiceTemplate,
+              });
+              setRoute('GoogleWorkspace');
+            }}
+            className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-[#e8863c] px-3 py-2 text-xs font-bold text-[#120d0a] cursor-pointer"
+          >
+            <Mail className="h-3.5 w-3.5" /> Send via Gmail
+          </button>
           <button
             type="button"
             onClick={() =>
@@ -117,9 +134,9 @@ export const RoyaltiesDealsScreen: React.FC = () => {
                 LabelReferenceData.royaltyInvoiceTemplate
               )
             }
-            className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-[#D4AF37] px-3 py-2 text-xs font-bold text-black cursor-pointer"
+            className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-[#463327] bg-[#211813] px-3 py-2 text-xs font-semibold text-[#b38b42] cursor-pointer"
           >
-            <Mail className="h-3.5 w-3.5" /> Email Sakhile
+            <Mail className="h-3.5 w-3.5" /> Mail App
           </button>
           <button
             type="button"
@@ -127,7 +144,7 @@ export const RoyaltiesDealsScreen: React.FC = () => {
               await copyTextToClipboard(LabelReferenceData.royaltyInvoiceTemplate);
               notify('Invoice template copied.', 'success');
             }}
-            className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-[#333333] bg-[#1A1A1A] px-3 py-2 text-xs font-semibold text-[#F4F4F4] cursor-pointer"
+            className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-[#463327] bg-[#211813] px-3 py-2 text-xs font-semibold text-[#f4eae0] cursor-pointer"
           >
             <Copy className="h-3.5 w-3.5" /> Copy Invoice
           </button>
@@ -138,28 +155,28 @@ export const RoyaltiesDealsScreen: React.FC = () => {
       <LukuluGlassCard>
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h2 className="font-display text-base font-bold text-[#F4F4F4]">EXPAND BRAND DEALS ({brandDeals.length})</h2>
-            <p className="text-[10px] text-[#939393]">Tap any deal card to toggle Delivered / In progress</p>
+            <h2 className="font-display text-base font-bold text-[#f4eae0]">EXPAND BRAND DEALS ({brandDeals.length})</h2>
+            <p className="text-[10px] text-[#cbb8a4]">Tap any deal card to toggle Delivered / In progress</p>
           </div>
           <div className="flex flex-wrap gap-1.5">
             <button
               type="button"
               onClick={() => openExternalUrl(ActiveUrls.DRIVE_WORKSPACE)}
-              className="inline-flex items-center gap-1 rounded-xl border border-[#333333] bg-[#1A1A1A] px-2.5 py-1.5 text-[10px] font-semibold text-[#C6FF00] cursor-pointer"
+              className="inline-flex items-center gap-1 rounded-xl border border-[#463327] bg-[#211813] px-2.5 py-1.5 text-[10px] font-semibold text-[#e8863c] cursor-pointer"
             >
               <ExternalLink className="h-3 w-3" /> Drive 10 - Expand
             </button>
             <button
               type="button"
               onClick={() => openMailto('warren@expand.co.za', 'Expand Delivery Update - Lukulu Recordings', 'Hi Warren,\n\nSharing the permanent Google Drive link for the Expand assets.')}
-              className="inline-flex items-center gap-1 rounded-xl border border-[#333333] bg-[#1A1A1A] px-2.5 py-1.5 text-[10px] font-semibold text-[#F4F4F4] cursor-pointer"
+              className="inline-flex items-center gap-1 rounded-xl border border-[#463327] bg-[#211813] px-2.5 py-1.5 text-[10px] font-semibold text-[#f4eae0] cursor-pointer"
             >
               <Mail className="h-3 w-3" /> Warren
             </button>
             <button
               type="button"
               onClick={() => setAddDealOpen(true)}
-              className="inline-flex items-center gap-1 rounded-xl bg-[#C6FF00] px-2.5 py-1.5 text-[10px] font-bold text-black cursor-pointer"
+              className="inline-flex items-center gap-1 rounded-xl bg-[#e8863c] px-2.5 py-1.5 text-[10px] font-bold text-black cursor-pointer"
             >
               <Plus className="h-3 w-3" /> Add Deal
             </button>
@@ -171,7 +188,7 @@ export const RoyaltiesDealsScreen: React.FC = () => {
             <div
               key={d.id}
               className={`flex items-center justify-between gap-2 rounded-xl border p-3 ${
-                d.atRisk ? 'border-[#FF6B5A]/50 bg-[#1A1211]' : 'border-[#252525] bg-[#1A1A1A]'
+                d.atRisk ? 'border-[#FF6B5A]/50 bg-[#1A1211]' : 'border-[#2e221b] bg-[#211813]'
               }`}
             >
               <button
@@ -180,19 +197,19 @@ export const RoyaltiesDealsScreen: React.FC = () => {
                 className="min-w-0 flex-1 text-left cursor-pointer"
               >
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="font-display text-sm font-bold text-[#F4F4F4]">{d.brand}</span>
+                  <span className="font-display text-sm font-bold text-[#f4eae0]">{d.brand}</span>
                   <StatusPill
                     text={d.status}
                     tone={d.atRisk ? 'coral' : d.status === 'Delivered' ? 'green' : 'gold'}
                   />
                 </div>
-                <div className="mt-1 text-xs text-[#939393]">{d.description}</div>
-                {d.actionNote && <div className="mt-0.5 text-[10px] text-[#D4AF37]">{d.actionNote}</div>}
+                <div className="mt-1 text-xs text-[#cbb8a4]">{d.description}</div>
+                {d.actionNote && <div className="mt-0.5 text-[10px] text-[#b38b42]">{d.actionNote}</div>}
               </button>
               <button
                 type="button"
                 onClick={() => deleteBrandDeal(d.id)}
-                className="shrink-0 rounded-lg border border-[#252525] bg-[#141414] p-1.5 text-[#FF6B5A] cursor-pointer"
+                className="shrink-0 rounded-lg border border-[#2e221b] bg-[#18120e] p-1.5 text-[#FF6B5A] cursor-pointer"
               >
                 <Trash2 className="h-3.5 w-3.5" />
               </button>
@@ -203,20 +220,20 @@ export const RoyaltiesDealsScreen: React.FC = () => {
 
       <ModalDialog open={addDealOpen} onClose={() => setAddDealOpen(false)} title="Add Brand Deal">
         <form onSubmit={handleAddDeal} className="space-y-3">
-          <input value={brand} onChange={(e) => setBrand(e.target.value)} placeholder="Brand name *" className="w-full rounded-xl border border-[#252525] bg-[#0D0D0D] px-3 py-2 text-xs text-[#F4F4F4]" required />
-          <input value={desc} onChange={(e) => setDesc(e.target.value)} placeholder="Deliverables description" className="w-full rounded-xl border border-[#252525] bg-[#0D0D0D] px-3 py-2 text-xs text-[#F4F4F4]" />
-          <select value={status} onChange={(e) => setStatus(e.target.value)} className="w-full rounded-xl border border-[#252525] bg-[#0D0D0D] px-3 py-2 text-xs text-[#F4F4F4]">
+          <input value={brand} onChange={(e) => setBrand(e.target.value)} placeholder="Brand name *" className="w-full rounded-xl border border-[#2e221b] bg-[#120d0a] px-3 py-2 text-xs text-[#f4eae0]" required />
+          <input value={desc} onChange={(e) => setDesc(e.target.value)} placeholder="Deliverables description" className="w-full rounded-xl border border-[#2e221b] bg-[#120d0a] px-3 py-2 text-xs text-[#f4eae0]" />
+          <select value={status} onChange={(e) => setStatus(e.target.value)} className="w-full rounded-xl border border-[#2e221b] bg-[#120d0a] px-3 py-2 text-xs text-[#f4eae0]">
             <option>Brief received</option>
             <option>In progress</option>
             <option>EXPIRED WeTransfer</option>
             <option>Delivered</option>
           </select>
-          <input value={actionNote} onChange={(e) => setActionNote(e.target.value)} placeholder="Action note" className="w-full rounded-xl border border-[#252525] bg-[#0D0D0D] px-3 py-2 text-xs text-[#F4F4F4]" />
-          <label className="flex items-center gap-2 text-xs text-[#939393]">
+          <input value={actionNote} onChange={(e) => setActionNote(e.target.value)} placeholder="Action note" className="w-full rounded-xl border border-[#2e221b] bg-[#120d0a] px-3 py-2 text-xs text-[#f4eae0]" />
+          <label className="flex items-center gap-2 text-xs text-[#cbb8a4]">
             <input type="checkbox" checked={atRisk} onChange={(e) => setAtRisk(e.target.checked)} className="accent-[#FF6B5A]" />
             Flag as At Risk
           </label>
-          <button type="submit" className="w-full rounded-xl bg-[#C6FF00] py-2 text-xs font-bold text-black cursor-pointer">Save Brand Deal</button>
+          <button type="submit" className="w-full rounded-xl bg-[#e8863c] py-2 text-xs font-bold text-black cursor-pointer">Save Brand Deal</button>
         </form>
       </ModalDialog>
     </div>

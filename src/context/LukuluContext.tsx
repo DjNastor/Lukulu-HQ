@@ -145,7 +145,9 @@ interface LukuluContextValue {
   saveTrack: (track: TrackEntity) => Promise<{ ok: boolean; error?: string }>;
   deleteTrack: (id: string) => Promise<void>;
   importCatalogCsv: (csvText: string) => Promise<{ added: number; updated: number }>;
+  reSyncSymphonicCatalog: () => Promise<{ added: number; updated: number }>;
   exportCatalogCsv: () => void;
+  exportSymphonicCsv: () => void;
 
   // Tasks CRUD
   addTask: (task: Omit<TaskEntity, 'id'>) => Promise<void>;
@@ -178,6 +180,7 @@ interface LukuluContextValue {
   updateSocialPost: (post: SocialPostEntity) => Promise<void>;
   toggleSocialPosted: (post: SocialPostEntity) => Promise<void>;
   deleteSocialPost: (id: string) => Promise<void>;
+  exportSocialCsv: () => void;
 
   // Royalties
   saveRoyaltyStatement: (st: RoyaltyStatementEntity) => Promise<void>;
@@ -860,6 +863,22 @@ export const LukuluProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     [tracks, notify]
   );
 
+  const reSyncSymphonicCatalog = useCallback(async () => {
+    try {
+      const res = await fetch('/data/symphonic_catalog.csv');
+      if (!res.ok) throw new Error('Could not read bundled symphonic_catalog.csv');
+      const csvText = await res.text();
+      const { merged, added, updated } = mergeSymphonicCatalogCsv(tracks, csvText);
+      setTracks(merged);
+      await dbReplaceAll('tracks', merged);
+      notify(`Symphonic catalog synced: ${added} added, ${updated} updated.`, 'success');
+      return { added, updated };
+    } catch (err) {
+      notify(err instanceof Error ? err.message : 'Symphonic sync failed.', 'error');
+      return { added: 0, updated: 0 };
+    }
+  }, [tracks, notify]);
+
   const exportCatalogCsv = useCallback(() => {
     const header = ['Title', 'Artist', 'ISRC', 'Release Date', 'Genre', 'UPC', 'Stage', 'Notes'];
     const lines = [
@@ -870,6 +889,71 @@ export const LukuluProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     ];
     downloadTextFile(lines.join('\r\n'), `lukulu-catalog-${new Date().toISOString().slice(0, 10)}.csv`, 'text/csv;charset=utf-8');
     notify(`Exported ${tracks.length} tracks to CSV.`, 'success');
+  }, [tracks, notify]);
+
+  const exportSymphonicCsv = useCallback(() => {
+    const header = [
+      'Label Name',
+      'Catalog #',
+      'UPC',
+      'Release Name',
+      'Release Version',
+      'Release Artist',
+      'Release Date',
+      'Release Genre',
+      'Release Subgenre',
+      'Track',
+      'ISRC',
+      'Song Name',
+      'Mix Version',
+      'Primary Artists',
+      'Featuring Artists',
+      'Remixers',
+      'Track Length',
+      'Song Genre',
+      'Song Subgenre',
+    ];
+    const lines = [
+      header.map(csvEscape).join(','),
+      ...tracks.map((t, idx) => {
+        const genreParts = (t.genre || 'Electronic').split(/[•/]/).map((s) => s.trim());
+        const mainGenre = genreParts[0] || 'Electronic';
+        const subGenre = genreParts[1] || (mainGenre.toLowerCase().includes('afro') ? 'Afro House' : 'Electronic');
+        const mixMatch = t.title.match(/\(([^)]+)\)\s*$/);
+        const songName = mixMatch ? t.title.replace(/\s*\([^)]+\)\s*$/, '').trim() : t.title;
+        const mixVersion = mixMatch ? mixMatch[1] : 'Original Mix';
+        const catNum = `LR-${String(idx + 1).padStart(4, '0')}`;
+        return [
+          'Lukulu Recordings',
+          catNum,
+          t.upc,
+          songName,
+          '',
+          t.artist || 'Lukulu Recordings',
+          t.releaseDate,
+          mainGenre,
+          subGenre,
+          1,
+          t.isrc,
+          songName,
+          mixVersion,
+          t.artist || 'Lukulu Recordings',
+          '',
+          '',
+          '',
+          mainGenre,
+          subGenre,
+        ]
+          .map(csvEscape)
+          .join(',');
+      }),
+    ];
+    downloadTextFile(
+      lines.join('\r\n'),
+      `lukulu-symphonic-delivery-${new Date().toISOString().slice(0, 10)}.csv`,
+      'text/csv;charset=utf-8'
+    );
+    notify(`Exported ${tracks.length} tracks in 19-column Symphonic delivery CSV.`, 'success');
   }, [tracks, notify]);
 
   // --- Tasks ---
@@ -1101,6 +1185,44 @@ export const LukuluProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     []
   );
 
+  const exportSocialCsv = useCallback(() => {
+    const interpolate = (blueprint: string, vars: string) => {
+      let out = blueprint;
+      for (const pair of vars.split(',')) {
+        const eqIdx = pair.indexOf('=');
+        if (eqIdx > 0) {
+          const k = pair.slice(0, eqIdx).trim();
+          const v = pair.slice(eqIdx + 1).trim();
+          if (k) out = out.replace(new RegExp(`\\{${k}\\}`, 'gi'), v);
+        }
+      }
+      return out;
+    };
+    const header = ['Publish Date', 'Platform', 'Format', 'Topic', 'Rendered Caption', 'Variables', 'Posted'];
+    const lines = [
+      header.join(','),
+      ...socialPosts.map((p) =>
+        [
+          p.publishDate,
+          p.platform,
+          p.format,
+          p.topic,
+          interpolate(p.copyBlueprint, p.variablesSource),
+          p.variablesSource,
+          p.completed ? 'Posted' : 'Scheduled',
+        ]
+          .map(csvEscape)
+          .join(',')
+      ),
+    ];
+    downloadTextFile(
+      lines.join('\r\n'),
+      `lukulu-social-schedule-${new Date().toISOString().slice(0, 10)}.csv`,
+      'text/csv;charset=utf-8'
+    );
+    notify(`Exported ${socialPosts.length} social posts to CSV.`, 'success');
+  }, [socialPosts, notify]);
+
   // --- Royalties ---
   const saveRoyaltyStatement = useCallback(
     async (st: RoyaltyStatementEntity) => {
@@ -1251,6 +1373,29 @@ export const LukuluProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     }
   }, [notify]);
 
+  // Automatic background startup connectivity verification for key portals & GitHub repo
+  const startupVerifiedRef = useRef(false);
+  useEffect(() => {
+    if (loading || startupVerifiedRef.current || integrations.length === 0) return;
+    startupVerifiedRef.current = true;
+    const priorityIds = new Set([
+      'int-lukulu-web',
+      'int-lar-web',
+      'int-symphonic',
+      'int-spotify',
+      'int-metricool',
+      'int-samro',
+    ]);
+    const targets = integrations.filter((i) => priorityIds.has(i.id) && i.endpointUrl);
+    Promise.all(targets.map((i) => verifyIntegration(i))).catch(() => {});
+    fetch('/api/github')
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (data?.fullName) setGithubInfo(data as GithubSyncInfo);
+      })
+      .catch(() => {});
+  }, [loading, integrations, verifyIntegration]);
+
   // --- Intelligence ---
   const saveResearchReport = useCallback(async (report: ResearchReportEntity) => {
     setResearchReports((prev) => [report, ...prev.filter((r) => r.id !== report.id)]);
@@ -1396,7 +1541,9 @@ export const LukuluProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       saveTrack,
       deleteTrack,
       importCatalogCsv,
+      reSyncSymphonicCatalog,
       exportCatalogCsv,
+      exportSymphonicCsv,
       addTask,
       toggleTaskStatus,
       markTasksDone,
@@ -1416,6 +1563,7 @@ export const LukuluProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       updateSocialPost,
       toggleSocialPosted,
       deleteSocialPost,
+      exportSocialCsv,
       saveRoyaltyStatement,
       deleteRoyaltyStatement,
       addRadioPitch,
@@ -1449,10 +1597,12 @@ export const LukuluProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       setVaultRole, setAutoLockMinutes, decryptVaultPassword, copyVaultPassword,
       recordVaultEvent, saveVaultPlatform, deleteVaultPlatform, toggleVaultFavorite,
       openVaultWebsite, createVaultCategory, exportEncryptedVaultBackup, importEncryptedVaultBackup,
-      updateProfile, toggleChecklistItem, saveTrack, deleteTrack, importCatalogCsv, exportCatalogCsv,
+      updateProfile, toggleChecklistItem, saveTrack, deleteTrack, importCatalogCsv, reSyncSymphonicCatalog,
+      exportCatalogCsv, exportSymphonicCsv,
       addTask, toggleTaskStatus, markTasksDone, deleteTask, generateReviewSchedule, exportTasksIcs,
       addInvite, updateInviteStatus, bulkUpdateInviteStatus, deleteInvite, exportInvitesCsv, exportInvitesJson,
-      addBrandDeal, updateBrandDeal, deleteBrandDeal, addSocialPost, updateSocialPost, toggleSocialPosted, deleteSocialPost,
+      addBrandDeal, updateBrandDeal, deleteBrandDeal, addSocialPost, updateSocialPost, toggleSocialPosted,
+      deleteSocialPost, exportSocialCsv,
       saveRoyaltyStatement, deleteRoyaltyStatement, addRadioPitch, updateRadioPitch, deleteRadioPitch,
       addApproval, updateApprovalStatus, deleteApproval, githubInfo, verifyingAll,
       verifyAllIntegrations, verifyIntegration, toggleIntegrationSessionVerified, syncGithubRepo,

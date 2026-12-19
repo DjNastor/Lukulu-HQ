@@ -102,21 +102,21 @@ export const ApprovalsReportsScreen: React.FC = () => {
       <LukuluGlassCard hero>
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h1 className="font-display text-lg font-bold text-[#F4F4F4]">AI OPS BRIEF</h1>
-            <p className="text-[10px] text-[#939393]">Executive snapshot across catalog, tasks, deals & radio</p>
+            <h1 className="font-display text-lg font-bold text-[#f4eae0]">AI OPS BRIEF</h1>
+            <p className="text-[10px] text-[#cbb8a4]">Executive snapshot across catalog, tasks, deals & radio</p>
           </div>
           <button
             type="button"
             disabled={briefLoading}
             onClick={generateBrief}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-[#C6FF00] px-3.5 py-2 text-xs font-bold text-black hover:bg-[#DBFF5C] disabled:opacity-50 cursor-pointer"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-[#e8863c] px-3.5 py-2 text-xs font-bold text-black hover:bg-[#f09a56] disabled:opacity-50 cursor-pointer"
           >
             {briefLoading ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Sparkles className="h-3.5 w-3.5" />}
             Generate Brief
           </button>
         </div>
         {brief && (
-          <div className="mt-3 whitespace-pre-wrap rounded-xl border border-[#252525] bg-[#0D0D0D] p-3 text-xs leading-relaxed text-[#F4F4F4]">
+          <div className="mt-3 whitespace-pre-wrap rounded-xl border border-[#2e221b] bg-[#120d0a] p-3 text-xs leading-relaxed text-[#f4eae0]">
             {brief}
           </div>
         )}
@@ -124,19 +124,19 @@ export const ApprovalsReportsScreen: React.FC = () => {
 
       {/* Catalog Health */}
       <LukuluGlassCard>
-        <h2 className="font-display text-base font-bold text-[#F4F4F4]">CATALOG HEALTH & PIPELINE</h2>
+        <h2 className="font-display text-base font-bold text-[#f4eae0]">CATALOG HEALTH & PIPELINE</h2>
         <div className="mt-3 space-y-3">
           {[
             { label: `Released (${health.released}/${health.totalTracks})`, pct: health.releasedPct, color: 'bg-[#4ADE80]' },
-            { label: 'ISRC Coverage', pct: health.withIsrcPct, color: 'bg-[#C6FF00]' },
-            { label: 'UPC Coverage', pct: health.withUpcPct, color: 'bg-[#D4AF37]' },
+            { label: 'ISRC Coverage', pct: health.withIsrcPct, color: 'bg-[#e8863c]' },
+            { label: 'UPC Coverage', pct: health.withUpcPct, color: 'bg-[#b38b42]' },
           ].map((m) => (
             <div key={m.label}>
               <div className="mb-1 flex justify-between text-xs">
-                <span className="text-[#939393]">{m.label}</span>
-                <span className="font-bold text-[#F4F4F4]">{m.pct}%</span>
+                <span className="text-[#cbb8a4]">{m.label}</span>
+                <span className="font-bold text-[#f4eae0]">{m.pct}%</span>
               </div>
-              <div className="h-2 overflow-hidden rounded-full bg-[#252525]">
+              <div className="h-2 overflow-hidden rounded-full bg-[#2e221b]">
                 <div style={{ width: `${m.pct}%` }} className={`h-full rounded-full ${m.color}`} />
               </div>
             </div>
@@ -148,15 +148,15 @@ export const ApprovalsReportsScreen: React.FC = () => {
       <LukuluGlassCard>
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h2 className="font-display text-base font-bold text-[#F4F4F4]">
+            <h2 className="font-display text-base font-bold text-[#f4eae0]">
               APPROVALS & SIGN-OFF GATES ({approvals.length})
             </h2>
-            <p className="text-[10px] text-[#939393]">Approve, reject, or reset pending release & rights gates</p>
+            <p className="text-[10px] text-[#cbb8a4]">Approve, reject, or reset pending release & rights gates</p>
           </div>
           <button
             type="button"
             onClick={() => setAddOpen(true)}
-            className="inline-flex items-center gap-1 rounded-xl border border-[#C6FF00]/40 bg-[#C6FF00]/15 px-3 py-1.5 text-xs font-bold text-[#C6FF00] cursor-pointer"
+            className="inline-flex items-center gap-1 rounded-xl border border-[#e8863c]/40 bg-[#e8863c]/15 px-3 py-1.5 text-xs font-bold text-[#e8863c] cursor-pointer"
           >
             <Plus className="h-3.5 w-3.5" /> Add Gate
           </button>
@@ -166,11 +166,11 @@ export const ApprovalsReportsScreen: React.FC = () => {
           {approvals.map((a) => {
             const tone = a.status === 'Approved' ? 'green' : a.status === 'Rejected' ? 'coral' : 'gold';
             return (
-              <div key={a.id} className="rounded-xl border border-[#252525] bg-[#1A1A1A] p-3">
+              <div key={a.id} className="rounded-xl border border-[#2e221b] bg-[#211813] p-3">
                 <div className="flex flex-wrap items-start justify-between gap-2">
                   <div className="min-w-0 flex-1">
-                    <div className="text-xs font-bold text-[#F4F4F4]">{a.title}</div>
-                    <div className="mt-0.5 text-[10px] text-[#939393]">
+                    <div className="text-xs font-bold text-[#f4eae0]">{a.title}</div>
+                    <div className="mt-0.5 text-[10px] text-[#cbb8a4]">
                       {a.area} • Owner: {a.owner} • Due: {a.dueDate}
                     </div>
                   </div>
@@ -194,14 +194,14 @@ export const ApprovalsReportsScreen: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => updateApprovalStatus(a.id, 'Pending')}
-                    className="inline-flex items-center gap-1 rounded-lg border border-[#333333] bg-[#141414] px-2.5 py-1 text-[10px] font-semibold text-[#939393] cursor-pointer"
+                    className="inline-flex items-center gap-1 rounded-lg border border-[#463327] bg-[#18120e] px-2.5 py-1 text-[10px] font-semibold text-[#cbb8a4] cursor-pointer"
                   >
                     <RotateCcw className="h-3 w-3" /> Reset
                   </button>
                   <button
                     type="button"
                     onClick={() => deleteApproval(a.id)}
-                    className="ml-auto rounded-lg border border-[#252525] bg-[#141414] p-1 text-[#FF6B5A] cursor-pointer"
+                    className="ml-auto rounded-lg border border-[#2e221b] bg-[#18120e] p-1 text-[#FF6B5A] cursor-pointer"
                   >
                     <Trash2 className="h-3.5 w-3.5" />
                   </button>
@@ -214,18 +214,18 @@ export const ApprovalsReportsScreen: React.FC = () => {
 
       <ModalDialog open={addOpen} onClose={() => setAddOpen(false)} title="Add Sign-Off Gate">
         <form onSubmit={handleAdd} className="space-y-3">
-          <input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Gate title *" className="w-full rounded-xl border border-[#252525] bg-[#0D0D0D] px-3 py-2 text-xs text-[#F4F4F4]" required />
+          <input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Gate title *" className="w-full rounded-xl border border-[#2e221b] bg-[#120d0a] px-3 py-2 text-xs text-[#f4eae0]" required />
           <div className="grid grid-cols-2 gap-2">
-            <select value={area} onChange={(e) => setArea(e.target.value)} className="rounded-xl border border-[#252525] bg-[#0D0D0D] px-2 py-2 text-xs text-[#F4F4F4]">
+            <select value={area} onChange={(e) => setArea(e.target.value)} className="rounded-xl border border-[#2e221b] bg-[#120d0a] px-2 py-2 text-xs text-[#f4eae0]">
               <option>Rights</option>
               <option>Release</option>
               <option>Brand Deal</option>
               <option>Royalties</option>
             </select>
-            <input type="date" value={dueDate} onChange={(e) => setDueDate(e.target.value)} className="rounded-xl border border-[#252525] bg-[#0D0D0D] px-2 py-2 text-xs text-[#F4F4F4]" />
+            <input type="date" value={dueDate} onChange={(e) => setDueDate(e.target.value)} className="rounded-xl border border-[#2e221b] bg-[#120d0a] px-2 py-2 text-xs text-[#f4eae0]" />
           </div>
-          <input value={owner} onChange={(e) => setOwner(e.target.value)} placeholder="Owner" className="w-full rounded-xl border border-[#252525] bg-[#0D0D0D] px-3 py-2 text-xs text-[#F4F4F4]" />
-          <button type="submit" className="w-full rounded-xl bg-[#C6FF00] py-2 text-xs font-bold text-black cursor-pointer">Save Gate</button>
+          <input value={owner} onChange={(e) => setOwner(e.target.value)} placeholder="Owner" className="w-full rounded-xl border border-[#2e221b] bg-[#120d0a] px-3 py-2 text-xs text-[#f4eae0]" />
+          <button type="submit" className="w-full rounded-xl bg-[#e8863c] py-2 text-xs font-bold text-black cursor-pointer">Save Gate</button>
         </form>
       </ModalDialog>
     </div>

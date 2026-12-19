@@ -16,21 +16,23 @@ import { SocialDeskScreen } from './screens/SocialDeskScreen';
 import { InviteFollowUpScreen } from './screens/InviteFollowUpScreen';
 import { RoyaltiesDealsScreen } from './screens/RoyaltiesDealsScreen';
 import { EcosystemHubScreen } from './screens/EcosystemHubScreen';
+import { GoogleWorkspaceScreen } from './screens/GoogleWorkspaceScreen';
+import { WorkspaceProvider } from './context/WorkspaceContext';
 
 const RouterView: React.FC = () => {
   const { loading, route } = useLukulu();
 
   if (loading) {
     return (
-      <div className="flex min-h-screen flex-col items-center justify-center gap-4 bg-[#0A0A0A] text-[#F4F4F4]">
+      <div className="flex min-h-screen flex-col items-center justify-center gap-4 bg-[#120d0a] text-[#f4eae0]">
         <img
           src="/images/img_lukulu_logo.jpg"
-          alt="Lukulu HQ"
-          className="h-16 w-16 rounded-2xl border border-[#333333] object-cover"
+          alt="Lukulu Recordings"
+          className="h-16 w-16 rounded-full border-2 border-[#c87a32] object-cover"
         />
-        <div className="flex items-center gap-2 font-display text-sm font-bold tracking-wider text-[#C6FF00]">
+        <div className="flex items-center gap-2 font-display text-sm font-bold tracking-wider text-[#e8863c]">
           <Loader2 className="h-4 w-4 animate-spin" />
-          LOADING LUKULU HQ...
+          LOADING LUKULU RECORDINGS HQ...
         </div>
       </div>
     );
@@ -77,6 +79,9 @@ const RouterView: React.FC = () => {
     case 'EcosystemHub':
       screen = <EcosystemHubScreen />;
       break;
+    case 'GoogleWorkspace':
+      screen = <GoogleWorkspaceScreen />;
+      break;
     default:
       screen = <DashboardScreen />;
   }
@@ -92,7 +97,9 @@ const RouterView: React.FC = () => {
 export function App() {
   return (
     <LukuluProvider>
-      <RouterView />
+      <WorkspaceProvider>
+        <RouterView />
+      </WorkspaceProvider>
     </LukuluProvider>
   );
 }

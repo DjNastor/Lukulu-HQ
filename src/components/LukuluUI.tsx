@@ -24,9 +24,9 @@ export const LukuluGlassCard: React.FC<{
 }> = ({ children, className = '', hero = false, borderAccent }) => {
   return (
     <div
-      className={`rounded-[20px] border p-4 ${
-        hero ? 'bg-[#141510]' : 'bg-[#141414]'
-      } ${borderAccent ?? 'border-[#252525]'} ${className}`}
+      className={`rounded-[18px] border p-4 sm:p-5 ${
+        hero ? 'bg-[#1a130f]' : 'bg-[#18120e]'
+      } ${borderAccent ?? 'border-[#2e221b]'} ${className}`}
     >
       {children}
     </div>
@@ -37,21 +37,21 @@ export const StatusPill: React.FC<{
   text: string;
   className?: string;
   tone?: 'lime' | 'gold' | 'green' | 'coral' | 'amber' | 'blue' | 'pink' | 'muted' | 'solidLime';
-}> = ({ text, className = '', tone = 'lime' }) => {
+}> = ({ text, className = '', tone = 'amber' }) => {
   const styles: Record<string, string> = {
-    lime: 'bg-[#C6FF00]/15 text-[#C6FF00] border-[#C6FF00]/35',
-    solidLime: 'bg-[#C6FF00] text-black border-[#C6FF00]',
-    gold: 'bg-[#D4AF37]/15 text-[#D4AF37] border-[#D4AF37]/35',
-    green: 'bg-[#4ADE80]/15 text-[#4ADE80] border-[#4ADE80]/35',
-    coral: 'bg-[#FF6B5A]/15 text-[#FF6B5A] border-[#FF6B5A]/35',
-    amber: 'bg-[#FF9A1A]/15 text-[#FFB84D] border-[#FF9A1A]/35',
-    blue: 'bg-[#7AA8FF]/15 text-[#7AA8FF] border-[#7AA8FF]/35',
-    pink: 'bg-[#FF8AB5]/15 text-[#FF8AB5] border-[#FF8AB5]/35',
-    muted: 'bg-[#1A1A1A] text-[#939393] border-[#252525]',
+    lime: 'bg-[#e8863c]/15 text-[#e8863c] border-[#e8863c]/40',
+    solidLime: 'bg-[#e8863c] text-[#120d0a] border-[#e8863c]',
+    gold: 'bg-[#b38b42]/15 text-[#d8b165] border-[#b38b42]/40',
+    green: 'bg-[#4ade80]/15 text-[#4ade80] border-[#4ade80]/40',
+    coral: 'bg-[#ff6b5a]/15 text-[#ff6b5a] border-[#ff6b5a]/40',
+    amber: 'bg-[#c87a32]/15 text-[#e8863c] border-[#c87a32]/40',
+    blue: 'bg-[#7aa8ff]/15 text-[#7aa8ff] border-[#7aa8ff]/40',
+    pink: 'bg-[#ff8ab5]/15 text-[#ff8ab5] border-[#ff8ab5]/40',
+    muted: 'bg-[#221914] text-[#b5a699] border-[#2e221b]',
   };
   return (
     <span
-      className={`inline-flex items-center whitespace-nowrap rounded-full border px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide ${styles[tone]} ${className}`}
+      className={`inline-flex items-center whitespace-nowrap rounded-md border px-2 py-0.5 text-[10px] font-semibold tracking-wide ${styles[tone]} ${className}`}
     >
       {text}
     </span>
@@ -78,10 +78,10 @@ export const SelectablePill: React.FC<{
     <button
       type="button"
       onClick={onClick}
-      className={`inline-flex items-center justify-center whitespace-nowrap rounded-full border px-3 py-1.5 text-[11px] font-medium transition-colors cursor-pointer ${
+      className={`inline-flex items-center justify-center whitespace-nowrap rounded-lg border px-3 py-1.5 text-[11px] font-medium transition-colors cursor-pointer ${
         selected
-          ? 'border-[#C6FF00] bg-[#C6FF00] text-black font-bold'
-          : 'border-[#333333] bg-[#1A1A1A] text-[#F4F4F4] hover:border-[#C6FF00]/60'
+          ? 'border-[#e8863c] bg-[#e8863c] text-[#120d0a] font-bold'
+          : 'border-[#3a2a20] bg-[#221914] text-[#f4eae0] hover:border-[#c87a32]'
       } ${className}`}
     >
       {label}
@@ -102,20 +102,20 @@ export const VinylDiscGraphic: React.FC<{ size?: number; className?: string }> =
   >
     <defs>
       <radialGradient id="vinylGrad" cx="50%" cy="50%" r="50%">
-        <stop offset="0%" stopColor="#1E1E1E" />
-        <stop offset="65%" stopColor="#0D0D0D" />
-        <stop offset="100%" stopColor="#050505" />
+        <stop offset="0%" stopColor="#261b15" />
+        <stop offset="65%" stopColor="#120d0a" />
+        <stop offset="100%" stopColor="#090605" />
       </radialGradient>
     </defs>
-    <circle cx="60" cy="60" r="56" fill="url(#vinylGrad)" stroke="#333333" strokeWidth="1.5" />
-    <circle cx="60" cy="60" r="46" fill="none" stroke="#252525" strokeWidth="1" />
-    <circle cx="60" cy="60" r="39" fill="none" stroke="#1E1E1E" strokeWidth="1" />
-    <circle cx="60" cy="60" r="32" fill="none" stroke="#2C2C2C" strokeWidth="1" />
-    <path d="M22 46 A42 42 0 0 1 46 22" fill="none" stroke="#C6FF00" strokeOpacity="0.22" strokeWidth="4" strokeLinecap="round" />
-    <path d="M98 74 A42 42 0 0 1 74 98" fill="none" stroke="#D4AF37" strokeOpacity="0.2" strokeWidth="3" strokeLinecap="round" />
-    <circle cx="60" cy="60" r="20" fill="#C6FF00" />
-    <circle cx="60" cy="60" r="17" fill="#141510" stroke="#C6FF00" strokeWidth="1.5" />
-    <circle cx="60" cy="60" r="4.5" fill="#0A0A0A" stroke="#D4AF37" strokeWidth="1" />
+    <circle cx="60" cy="60" r="56" fill="url(#vinylGrad)" stroke="#463327" strokeWidth="1.5" />
+    <circle cx="60" cy="60" r="46" fill="none" stroke="#2e221b" strokeWidth="1" />
+    <circle cx="60" cy="60" r="39" fill="none" stroke="#221914" strokeWidth="1" />
+    <circle cx="60" cy="60" r="32" fill="none" stroke="#3a2a20" strokeWidth="1" />
+    <path d="M22 46 A42 42 0 0 1 46 22" fill="none" stroke="#e8863c" strokeOpacity="0.3" strokeWidth="4" strokeLinecap="round" />
+    <path d="M98 74 A42 42 0 0 1 74 98" fill="none" stroke="#b38b42" strokeOpacity="0.28" strokeWidth="3" strokeLinecap="round" />
+    <circle cx="60" cy="60" r="20" fill="#c87a32" />
+    <circle cx="60" cy="60" r="17" fill="#1a130f" stroke="#e8863c" strokeWidth="1.5" />
+    <circle cx="60" cy="60" r="4.5" fill="#120d0a" stroke="#b38b42" strokeWidth="1" />
   </svg>
 );
 
@@ -135,17 +135,17 @@ export const ModalDialog: React.FC<{
       aria-modal="true"
     >
       <div
-        className={`flex max-h-[90vh] w-full ${maxWidthClass} flex-col rounded-[24px] border border-[#333333] bg-[#141414] text-[#F4F4F4] shadow-2xl`}
+        className={`flex max-h-[90vh] w-full ${maxWidthClass} flex-col rounded-[20px] border border-[#463327] bg-[#18120e] text-[#f4eae0] shadow-2xl`}
       >
-        <div className="flex items-start justify-between gap-3 border-b border-[#252525] px-5 py-4">
+        <div className="flex items-start justify-between gap-3 border-b border-[#2e221b] px-5 py-4">
           <div className="min-w-0">
-            <h2 className="font-display text-lg font-bold tracking-tight text-[#F4F4F4]">{title}</h2>
-            {subtitle && <p className="mt-0.5 text-[11px] text-[#939393]">{subtitle}</p>}
+            <h2 className="font-display text-lg font-bold tracking-tight text-[#f4eae0]">{title}</h2>
+            {subtitle && <p className="mt-0.5 text-[11px] text-[#b5a699]">{subtitle}</p>}
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="rounded-xl border border-[#252525] bg-[#1A1A1A] p-2 text-[#939393] hover:text-[#F4F4F4] cursor-pointer"
+            className="rounded-lg border border-[#2e221b] bg-[#221914] p-2 text-[#b5a699] hover:text-[#f4eae0] cursor-pointer"
             aria-label="Close modal"
           >
             <X className="h-4 w-4" />
@@ -170,16 +170,16 @@ export const VaultPlatformBadge: React.FC<{ platformName: string; categoryName: 
       .map((w) => w[0]?.toUpperCase() || '')
       .join('') || 'LK';
 
-  let cls = 'bg-[#F4F4F4]/10 text-[#F4F4F4] border-[#F4F4F4]/30';
-  if (categoryName === VaultConstants.CAT_DISTRIBUTION) cls = 'bg-[#C6FF00]/15 text-[#C6FF00] border-[#C6FF00]/40';
-  else if (categoryName === VaultConstants.CAT_RADIO_PROMO) cls = 'bg-[#FF9A1A]/15 text-[#FFB84D] border-[#FF9A1A]/40';
-  else if (categoryName === VaultConstants.CAT_RIGHTS_ROYALTIES) cls = 'bg-[#D4AF37]/15 text-[#D4AF37] border-[#D4AF37]/40';
-  else if (categoryName === VaultConstants.CAT_MARKETING_ADS) cls = 'bg-[#7AA8FF]/15 text-[#7AA8FF] border-[#7AA8FF]/40';
-  else if (categoryName === VaultConstants.CAT_STREAMING_ARTISTS) cls = 'bg-[#4ADE80]/15 text-[#4ADE80] border-[#4ADE80]/40';
-  else if (categoryName === VaultConstants.CAT_SOCIAL_MEDIA) cls = 'bg-[#FF8AB5]/15 text-[#FF8AB5] border-[#FF8AB5]/40';
+  let cls = 'bg-[#f4eae0]/10 text-[#f4eae0] border-[#f4eae0]/30';
+  if (categoryName === VaultConstants.CAT_DISTRIBUTION) cls = 'bg-[#e8863c]/15 text-[#e8863c] border-[#e8863c]/40';
+  else if (categoryName === VaultConstants.CAT_RADIO_PROMO) cls = 'bg-[#c87a32]/20 text-[#f2aa6b] border-[#c87a32]/40';
+  else if (categoryName === VaultConstants.CAT_RIGHTS_ROYALTIES) cls = 'bg-[#b38b42]/15 text-[#d8b165] border-[#b38b42]/40';
+  else if (categoryName === VaultConstants.CAT_MARKETING_ADS) cls = 'bg-[#7aa8ff]/15 text-[#7aa8ff] border-[#7aa8ff]/40';
+  else if (categoryName === VaultConstants.CAT_STREAMING_ARTISTS) cls = 'bg-[#4ade80]/15 text-[#4ade80] border-[#4ade80]/40';
+  else if (categoryName === VaultConstants.CAT_SOCIAL_MEDIA) cls = 'bg-[#ff8ab5]/15 text-[#ff8ab5] border-[#ff8ab5]/40';
 
   return (
-    <div className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px] border text-xs font-bold ${cls}`}>
+    <div className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border text-xs font-bold ${cls}`}>
       {initials}
     </div>
   );
@@ -195,46 +195,46 @@ export const VaultQuickAccessStrip: React.FC<{
   if (platforms.length === 0) return null;
 
   return (
-    <LukuluGlassCard borderAccent="border-[#C6FF00]/35">
+    <LukuluGlassCard borderAccent="border-[#c87a32]/40">
       <div className="flex items-center justify-between gap-3">
         <div className="flex min-w-0 items-center gap-2.5">
           {vaultUnlocked ? (
-            <LockOpen className="h-4 w-4 shrink-0 text-[#4ADE80]" />
+            <LockOpen className="h-4 w-4 shrink-0 text-[#4ade80]" />
           ) : (
-            <Lock className="h-4 w-4 shrink-0 text-[#D4AF37]" />
+            <Lock className="h-4 w-4 shrink-0 text-[#b38b42]" />
           )}
           <div className="min-w-0">
-            <div className="truncate font-display text-sm font-bold text-[#F4F4F4]">{title}</div>
-            <div className="truncate text-[10px] text-[#939393]">{subtitle}</div>
+            <div className="truncate font-display text-sm font-bold text-[#f4eae0]">{title}</div>
+            <div className="truncate text-[11px] text-[#b5a699]">{subtitle}</div>
           </div>
         </div>
         <button
           type="button"
           onClick={() => setRoute('PlatformVault')}
-          className="shrink-0 rounded-full border border-[#333333] bg-[#1A1A1A] px-3 py-1.5 text-[11px] font-semibold text-[#C6FF00] hover:border-[#C6FF00] cursor-pointer"
+          className="shrink-0 rounded-lg border border-[#463327] bg-[#221914] px-3 py-1.5 text-[11px] font-semibold text-[#e8863c] hover:border-[#e8863c] cursor-pointer"
         >
-          Vault →
+          Open Vault →
         </button>
       </div>
       <div className="mt-3 flex gap-2.5 overflow-x-auto pb-1">
         {platforms.map((p: VaultPlatformEntity) => (
           <div
             key={p.id}
-            className="w-[215px] shrink-0 rounded-[12px] border border-[#252525] bg-[#1A1A1A] p-2.5"
+            className="w-[215px] shrink-0 rounded-xl border border-[#2e221b] bg-[#221914] p-2.5"
           >
             <div className="flex items-center gap-2">
               <VaultPlatformBadge platformName={p.platformName} categoryName={p.categoryName} />
               <div className="min-w-0 flex-1">
-                <div className="truncate text-xs font-semibold text-[#F4F4F4]">{p.platformName}</div>
-                <div className="truncate text-[10px] text-[#939393]">{p.accountLabel || p.categoryName}</div>
+                <div className="truncate text-xs font-semibold text-[#f4eae0]">{p.platformName}</div>
+                <div className="truncate text-[10px] text-[#b5a699]">{p.accountLabel || p.categoryName}</div>
               </div>
-              {p.mfaEnabled && <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-[#4ADE80]" />}
+              {p.mfaEnabled && <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-[#4ade80]" />}
             </div>
             <div className="mt-2.5 flex gap-1.5">
               <button
                 type="button"
                 onClick={() => openVaultWebsite(p)}
-                className="flex flex-1 items-center justify-center gap-1 rounded-lg bg-[#C6FF00] px-2 py-1.5 text-[11px] font-bold text-black hover:bg-[#DBFF5C] cursor-pointer"
+                className="flex flex-1 items-center justify-center gap-1 rounded-lg bg-[#e8863c] px-2 py-1.5 text-[11px] font-bold text-[#120d0a] hover:bg-[#f29d5b] cursor-pointer"
               >
                 <ExternalLink className="h-3 w-3" />
                 Open
@@ -243,7 +243,7 @@ export const VaultQuickAccessStrip: React.FC<{
                 <button
                   type="button"
                   onClick={() => copyVaultPassword(p)}
-                  className="rounded-lg border border-[#333333] bg-[#141414] px-2.5 py-1.5 text-[#C6FF00] hover:border-[#C6FF00] cursor-pointer"
+                  className="rounded-lg border border-[#463327] bg-[#18120e] px-2.5 py-1.5 text-[#e8863c] hover:border-[#e8863c] cursor-pointer"
                   title={`Copy password for ${p.platformName}`}
                 >
                   <KeyRound className="h-3.5 w-3.5" />
@@ -321,72 +321,72 @@ export const TrackEditorDialog: React.FC<{
     >
       <form onSubmit={handleSubmit} className="space-y-3">
         {error && (
-          <div className="rounded-xl border border-[#FF6B5A]/40 bg-[#FF6B5A]/15 px-3 py-2 text-xs text-[#FF6B5A]">
+          <div className="rounded-xl border border-[#ff6b5a]/40 bg-[#ff6b5a]/15 px-3 py-2 text-xs text-[#ff6b5a]">
             {error}
           </div>
         )}
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-          <label className="block text-[11px] text-[#939393]">
+          <label className="block text-[11px] text-[#b5a699]">
             Track Title *
             <input
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              className="mt-1 w-full rounded-[12px] border border-[#252525] bg-[#0D0D0D] px-3 py-2 text-xs text-[#F4F4F4] focus:border-[#C6FF00] focus:outline-none"
+              className="mt-1 w-full rounded-xl border border-[#2e221b] bg-[#0e0a08] px-3 py-2 text-xs text-[#f4eae0] focus:border-[#e8863c] focus:outline-none"
               placeholder="Find A Way"
               required
             />
           </label>
-          <label className="block text-[11px] text-[#939393]">
+          <label className="block text-[11px] text-[#b5a699]">
             Artist
             <input
               value={artist}
               onChange={(e) => setArtist(e.target.value)}
-              className="mt-1 w-full rounded-[12px] border border-[#252525] bg-[#0D0D0D] px-3 py-2 text-xs text-[#F4F4F4] focus:border-[#C6FF00] focus:outline-none"
+              className="mt-1 w-full rounded-xl border border-[#2e221b] bg-[#0e0a08] px-3 py-2 text-xs text-[#f4eae0] focus:border-[#e8863c] focus:outline-none"
               placeholder="Dj Nastor"
             />
           </label>
-          <label className="block text-[11px] text-[#939393]">
-            ISRC {isrcInvalid && <span className="text-[#FF6B5A]">(Invalid format)</span>}
+          <label className="block text-[11px] text-[#b5a699]">
+            ISRC {isrcInvalid && <span className="text-[#ff6b5a]">(Invalid format)</span>}
             <input
               value={isrc}
               onChange={(e) => setIsrc(e.target.value.toUpperCase())}
-              className={`mt-1 w-full rounded-[12px] border bg-[#0D0D0D] px-3 py-2 text-xs text-[#F4F4F4] focus:outline-none ${
-                isrcInvalid ? 'border-[#FF6B5A]' : 'border-[#252525] focus:border-[#C6FF00]'
+              className={`font-tech mt-1 w-full rounded-xl border bg-[#0e0a08] px-3 py-2 text-xs text-[#f4eae0] focus:outline-none ${
+                isrcInvalid ? 'border-[#ff6b5a]' : 'border-[#2e221b] focus:border-[#e8863c]'
               }`}
               placeholder="ZAA012345678"
             />
           </label>
-          <label className="block text-[11px] text-[#939393]">
+          <label className="block text-[11px] text-[#b5a699]">
             UPC
             <input
               value={upc}
               onChange={(e) => setUpc(e.target.value)}
-              className="mt-1 w-full rounded-[12px] border border-[#252525] bg-[#0D0D0D] px-3 py-2 text-xs text-[#F4F4F4] focus:border-[#C6FF00] focus:outline-none"
+              className="font-tech mt-1 w-full rounded-xl border border-[#2e221b] bg-[#0e0a08] px-3 py-2 text-xs text-[#f4eae0] focus:border-[#e8863c] focus:outline-none"
               placeholder="881453806605"
             />
           </label>
-          <label className="block text-[11px] text-[#939393]">
+          <label className="block text-[11px] text-[#b5a699]">
             Release Date
             <input
               type="date"
               value={releaseDate}
               onChange={(e) => setReleaseDate(e.target.value)}
-              className="mt-1 w-full rounded-[12px] border border-[#252525] bg-[#0D0D0D] px-3 py-2 text-xs text-[#F4F4F4] focus:border-[#C6FF00] focus:outline-none"
+              className="mt-1 w-full rounded-xl border border-[#2e221b] bg-[#0e0a08] px-3 py-2 text-xs text-[#f4eae0] focus:border-[#e8863c] focus:outline-none"
             />
           </label>
-          <label className="block text-[11px] text-[#939393]">
+          <label className="block text-[11px] text-[#b5a699]">
             Genre
             <input
               value={genre}
               onChange={(e) => setGenre(e.target.value)}
-              className="mt-1 w-full rounded-[12px] border border-[#252525] bg-[#0D0D0D] px-3 py-2 text-xs text-[#F4F4F4] focus:border-[#C6FF00] focus:outline-none"
+              className="mt-1 w-full rounded-xl border border-[#2e221b] bg-[#0e0a08] px-3 py-2 text-xs text-[#f4eae0] focus:border-[#e8863c] focus:outline-none"
               placeholder="AfroTech / Afro House"
             />
           </label>
         </div>
 
         <div>
-          <span className="text-[11px] text-[#939393]">Stage</span>
+          <span className="text-[11px] text-[#b5a699]">Stage</span>
           <div className="mt-1.5 flex flex-wrap gap-1.5">
             {['Planning', 'Mixing', 'Mastering', 'Ready', 'Released'].map((s) => (
               <SelectablePill key={s} label={s} selected={stage === s} onClick={() => setStage(s)} />
@@ -394,13 +394,13 @@ export const TrackEditorDialog: React.FC<{
           </div>
         </div>
 
-        <label className="block text-[11px] text-[#939393]">
+        <label className="block text-[11px] text-[#b5a699]">
           Notes
           <textarea
             value={notes}
             onChange={(e) => setNotes(e.target.value)}
             rows={2}
-            className="mt-1 w-full rounded-[12px] border border-[#252525] bg-[#0D0D0D] px-3 py-2 text-xs text-[#F4F4F4] focus:border-[#C6FF00] focus:outline-none"
+            className="mt-1 w-full rounded-xl border border-[#2e221b] bg-[#0e0a08] px-3 py-2 text-xs text-[#f4eae0] focus:border-[#e8863c] focus:outline-none"
             placeholder="Release notes, mix approval, BPM/key..."
           />
         </label>
@@ -409,13 +409,13 @@ export const TrackEditorDialog: React.FC<{
           <button
             type="button"
             onClick={onClose}
-            className="rounded-xl border border-[#333333] bg-[#1A1A1A] px-4 py-2 text-xs text-[#F4F4F4] hover:border-[#6B655E] cursor-pointer"
+            className="rounded-lg border border-[#463327] bg-[#221914] px-4 py-2 text-xs text-[#f4eae0] hover:border-[#b5a699] cursor-pointer"
           >
             Cancel
           </button>
           <button
             type="submit"
-            className="rounded-xl bg-[#C6FF00] px-4 py-2 text-xs font-bold text-black hover:bg-[#DBFF5C] cursor-pointer"
+            className="rounded-lg bg-[#e8863c] px-4 py-2 text-xs font-bold text-[#120d0a] hover:bg-[#f29d5b] cursor-pointer"
           >
             Save Track
           </button>

@@ -26,7 +26,7 @@ import {
 import { downloadTextFile } from '../utils/browserActions';
 import { LukuluGlassCard, ModalDialog, SelectablePill, StatusPill } from '../components/LukuluUI';
 
-const DONUT_COLORS = ['#C6FF00', '#4ADE80', '#D4AF37', '#64B5F6', '#B388FF', '#FF9A1A'];
+const DONUT_COLORS = ['#e8863c', '#4ADE80', '#b38b42', '#64B5F6', '#B388FF', '#FF9A1A'];
 
 export const AnalyticsDashboardScreen: React.FC = () => {
   const {
@@ -102,13 +102,13 @@ export const AnalyticsDashboardScreen: React.FC = () => {
       <LukuluGlassCard hero>
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h1 className="font-display text-lg font-bold text-[#F4F4F4]">ANALYTICS DASHBOARD</h1>
-            <p className="text-[10px] text-[#939393]">Royalties, catalog distribution cadence & campaign reach</p>
+            <h1 className="font-display text-lg font-bold text-[#f4eae0]">ANALYTICS DASHBOARD</h1>
+            <p className="text-[10px] text-[#cbb8a4]">Royalties, catalog distribution cadence & campaign reach</p>
           </div>
           <button
             type="button"
             onClick={exportCsv}
-            className="inline-flex items-center gap-1 rounded-xl border border-[#D4AF37]/50 bg-[#D4AF37]/15 px-3 py-1.5 text-[11px] font-semibold text-[#D4AF37] hover:bg-[#D4AF37] hover:text-black cursor-pointer"
+            className="inline-flex items-center gap-1 rounded-xl border border-[#b38b42]/50 bg-[#b38b42]/15 px-3 py-1.5 text-[11px] font-semibold text-[#b38b42] hover:bg-[#b38b42] hover:text-black cursor-pointer"
           >
             <Download className="h-3.5 w-3.5" /> Export CSV
           </button>
@@ -139,15 +139,15 @@ export const AnalyticsDashboardScreen: React.FC = () => {
         {/* 4 KPI Cards */}
         <div className="mt-4 grid grid-cols-2 gap-2.5 sm:grid-cols-4">
           {[
-            { label: 'ROYALTIES', value: formatZar(snapshot.royalty.totalReportedZar), sub: `${snapshot.royalty.thresholdProgressPct}% of R1k min`, color: 'text-[#D4AF37]' },
+            { label: 'ROYALTIES', value: formatZar(snapshot.royalty.totalReportedZar), sub: `${snapshot.royalty.thresholdProgressPct}% of R1k min`, color: 'text-[#b38b42]' },
             { label: 'RELEASED', value: snapshot.distribution.releasedCount.toLocaleString(), sub: `of ${snapshot.distribution.totalTracks} tracks`, color: 'text-[#4ADE80]' },
-            { label: 'DSP READY', value: `${snapshot.distribution.dspReadyRatePct}%`, sub: `Meta health ${snapshot.distribution.metadataHealthPct}%`, color: 'text-[#C6FF00]' },
+            { label: 'DSP READY', value: `${snapshot.distribution.dspReadyRatePct}%`, sub: `Meta health ${snapshot.distribution.metadataHealthPct}%`, color: 'text-[#e8863c]' },
             { label: 'REACH', value: `${snapshot.campaignReach.overallExecutionPct}%`, sub: `Invites ${snapshot.campaignReach.inviteConversionPct}% conv`, color: 'text-[#FF9A1A]' },
           ].map((kpi) => (
-            <div key={kpi.label} className="rounded-[14px] border border-[#252525] bg-[#0D0D0D] p-3">
-              <div className="text-[10px] font-semibold uppercase tracking-wider text-[#939393]">{kpi.label}</div>
+            <div key={kpi.label} className="rounded-[14px] border border-[#2e221b] bg-[#120d0a] p-3">
+              <div className="text-[10px] font-semibold uppercase tracking-wider text-[#cbb8a4]">{kpi.label}</div>
               <div className={`mt-1 font-display text-lg font-extrabold ${kpi.color}`}>{kpi.value}</div>
-              <div className="text-[10px] text-[#6B655E]">{kpi.sub}</div>
+              <div className="text-[10px] text-[#826f5e]">{kpi.sub}</div>
             </div>
           ))}
         </div>
@@ -157,15 +157,15 @@ export const AnalyticsDashboardScreen: React.FC = () => {
       <LukuluGlassCard>
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h2 className="font-display text-base font-bold text-[#F4F4F4]">MONTHLY ROYALTY TRENDS</h2>
-            <p className="text-[10px] text-[#939393]">
+            <h2 className="font-display text-base font-bold text-[#f4eae0]">MONTHLY ROYALTY TRENDS</h2>
+            <p className="text-[10px] text-[#cbb8a4]">
               {snapshot.royalty.statementCount} statements • {snapshot.royalty.pendingTbdCount} TBD pending
             </p>
           </div>
           <button
             type="button"
             onClick={() => openStmtModal(null)}
-            className="inline-flex items-center gap-1 rounded-xl border border-[#C6FF00]/50 bg-[#C6FF00]/15 px-3 py-1.5 text-[11px] font-bold text-[#C6FF00] hover:bg-[#C6FF00] hover:text-black cursor-pointer"
+            className="inline-flex items-center gap-1 rounded-xl border border-[#e8863c]/50 bg-[#e8863c]/15 px-3 py-1.5 text-[11px] font-bold text-[#e8863c] hover:bg-[#e8863c] hover:text-black cursor-pointer"
           >
             <Plus className="h-3.5 w-3.5" /> Log Statement
           </button>
@@ -188,15 +188,15 @@ export const AnalyticsDashboardScreen: React.FC = () => {
             <AreaChart data={snapshot.royalty.monthlySeries}>
               <defs>
                 <linearGradient id="royGrad" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="5%" stopColor={royaltyMode === 'ZAR' ? '#D4AF37' : '#C6FF00'} stopOpacity={0.35} />
-                  <stop offset="95%" stopColor={royaltyMode === 'ZAR' ? '#D4AF37' : '#C6FF00'} stopOpacity={0.02} />
+                  <stop offset="5%" stopColor={royaltyMode === 'ZAR' ? '#b38b42' : '#e8863c'} stopOpacity={0.35} />
+                  <stop offset="95%" stopColor={royaltyMode === 'ZAR' ? '#b38b42' : '#e8863c'} stopOpacity={0.02} />
                 </linearGradient>
               </defs>
-              <CartesianGrid strokeDasharray="3 3" stroke="#252525" />
-              <XAxis dataKey="label" tick={{ fill: '#939393', fontSize: 10 }} />
-              <YAxis tick={{ fill: '#939393', fontSize: 10 }} />
+              <CartesianGrid strokeDasharray="3 3" stroke="#2e221b" />
+              <XAxis dataKey="label" tick={{ fill: '#cbb8a4', fontSize: 10 }} />
+              <YAxis tick={{ fill: '#cbb8a4', fontSize: 10 }} />
               <Tooltip
-                contentStyle={{ backgroundColor: '#141414', border: '1px solid #333333', borderRadius: 12, fontSize: 11 }}
+                contentStyle={{ backgroundColor: '#18120e', border: '1px solid #463327', borderRadius: 12, fontSize: 11 }}
               />
               <Area
                 type="monotone"
@@ -207,7 +207,7 @@ export const AnalyticsDashboardScreen: React.FC = () => {
                       ? 'activeTracksEligible'
                       : 'reportedZar'
                 }
-                stroke={royaltyMode === 'ZAR' ? '#D4AF37' : '#C6FF00'}
+                stroke={royaltyMode === 'ZAR' ? '#b38b42' : '#e8863c'}
                 strokeWidth={2}
                 fillOpacity={1}
                 fill="url(#royGrad)"
@@ -217,15 +217,15 @@ export const AnalyticsDashboardScreen: React.FC = () => {
         </div>
 
         {/* Threshold Progress */}
-        <div className="mt-3 rounded-[12px] border border-[#252525] bg-[#1A1A1A] p-3">
+        <div className="mt-3 rounded-[12px] border border-[#2e221b] bg-[#211813] p-3">
           <div className="mb-1.5 flex justify-between text-[11px]">
-            <span className="text-[#939393]">Payout Threshold (R{CONTENT_CONNECT_THRESHOLD_ZAR.toLocaleString()} min)</span>
-            <span className="font-bold text-[#D4AF37]">
+            <span className="text-[#cbb8a4]">Payout Threshold (R{CONTENT_CONNECT_THRESHOLD_ZAR.toLocaleString()} min)</span>
+            <span className="font-bold text-[#b38b42]">
               {formatZar(snapshot.royalty.totalReportedZar)} / R1,000 ({snapshot.royalty.thresholdProgressPct}%)
             </span>
           </div>
-          <div className="h-2 overflow-hidden rounded-full bg-[#252525]">
-            <div style={{ width: `${snapshot.royalty.thresholdProgressPct}%` }} className="h-full rounded-full bg-[#D4AF37]" />
+          <div className="h-2 overflow-hidden rounded-full bg-[#2e221b]">
+            <div style={{ width: `${snapshot.royalty.thresholdProgressPct}%` }} className="h-full rounded-full bg-[#b38b42]" />
           </div>
         </div>
 
@@ -236,15 +236,15 @@ export const AnalyticsDashboardScreen: React.FC = () => {
               key={st.id}
               type="button"
               onClick={() => openStmtModal(st)}
-              className="flex w-full items-center justify-between rounded-[12px] border border-[#252525] bg-[#1A1A1A] px-3 py-2.5 text-left hover:border-[#D4AF37]/50 cursor-pointer"
+              className="flex w-full items-center justify-between rounded-[12px] border border-[#2e221b] bg-[#211813] px-3 py-2.5 text-left hover:border-[#b38b42]/50 cursor-pointer"
             >
               <div className="min-w-0">
-                <div className="text-xs font-bold text-[#F4F4F4]">{st.carrier}</div>
-                <div className="text-[10px] text-[#939393]">{st.period} • {st.note}</div>
+                <div className="text-xs font-bold text-[#f4eae0]">{st.carrier}</div>
+                <div className="text-[10px] text-[#cbb8a4]">{st.period} • {st.note}</div>
               </div>
               <div className="text-right">
-                <div className="text-xs font-bold text-[#D4AF37]">{st.amountLabel}</div>
-                <div className="text-[10px] text-[#C6FF00]">{st.progressPct}% tracked</div>
+                <div className="text-xs font-bold text-[#b38b42]">{st.amountLabel}</div>
+                <div className="text-[10px] text-[#e8863c]">{st.progressPct}% tracked</div>
               </div>
             </button>
           ))}
@@ -253,7 +253,7 @@ export const AnalyticsDashboardScreen: React.FC = () => {
         <button
           type="button"
           onClick={() => setRoute('RoyaltiesDeals')}
-          className="mt-3 w-full rounded-xl border border-[#333333] py-2 text-xs font-semibold text-[#F4F4F4] hover:border-[#C6FF00] cursor-pointer"
+          className="mt-3 w-full rounded-xl border border-[#463327] py-2 text-xs font-semibold text-[#f4eae0] hover:border-[#e8863c] cursor-pointer"
         >
           Open Royalties & Brand Deals Desk →
         </button>
@@ -262,27 +262,27 @@ export const AnalyticsDashboardScreen: React.FC = () => {
       {/* Distribution Cadence & Genre Breakdown */}
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <LukuluGlassCard>
-          <h2 className="font-display text-base font-bold text-[#F4F4F4]">DISTRIBUTION CADENCE</h2>
-          <p className="text-[10px] text-[#939393]">Monthly release pipeline stages</p>
+          <h2 className="font-display text-base font-bold text-[#f4eae0]">DISTRIBUTION CADENCE</h2>
+          <p className="text-[10px] text-[#cbb8a4]">Monthly release pipeline stages</p>
           <div className="mt-3 h-56 w-full">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={snapshot.distribution.monthlyCadence}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#252525" />
-                <XAxis dataKey="label" tick={{ fill: '#939393', fontSize: 10 }} />
-                <YAxis tick={{ fill: '#939393', fontSize: 10 }} />
-                <Tooltip contentStyle={{ backgroundColor: '#141414', border: '1px solid #333333', borderRadius: 12, fontSize: 11 }} />
+                <CartesianGrid strokeDasharray="3 3" stroke="#2e221b" />
+                <XAxis dataKey="label" tick={{ fill: '#cbb8a4', fontSize: 10 }} />
+                <YAxis tick={{ fill: '#cbb8a4', fontSize: 10 }} />
+                <Tooltip contentStyle={{ backgroundColor: '#18120e', border: '1px solid #463327', borderRadius: 12, fontSize: 11 }} />
                 <Bar dataKey="released" stackId="a" fill="#4ADE80" />
-                <Bar dataKey="ready" stackId="a" fill="#C6FF00" />
+                <Bar dataKey="ready" stackId="a" fill="#e8863c" />
                 <Bar dataKey="inProgress" stackId="a" fill="#64B5F6" />
-                <Bar dataKey="planning" stackId="a" fill="#D4AF37" />
+                <Bar dataKey="planning" stackId="a" fill="#b38b42" />
               </BarChart>
             </ResponsiveContainer>
           </div>
         </LukuluGlassCard>
 
         <LukuluGlassCard>
-          <h2 className="font-display text-base font-bold text-[#F4F4F4]">GENRE BREAKDOWN</h2>
-          <p className="text-[10px] text-[#939393]">Top genres across {snapshot.distribution.totalTracks} tracks</p>
+          <h2 className="font-display text-base font-bold text-[#f4eae0]">GENRE BREAKDOWN</h2>
+          <p className="text-[10px] text-[#cbb8a4]">Top genres across {snapshot.distribution.totalTracks} tracks</p>
           <div className="mt-3 flex flex-col items-center gap-3 sm:flex-row">
             <div className="h-44 w-44 shrink-0">
               <ResponsiveContainer width="100%" height="100%">
@@ -293,14 +293,14 @@ export const AnalyticsDashboardScreen: React.FC = () => {
                     nameKey="label"
                     innerRadius={44}
                     outerRadius={72}
-                    stroke="#0A0A0A"
+                    stroke="#120d0a"
                     strokeWidth={2}
                   >
                     {snapshot.distribution.genreBreakdown.map((_, idx) => (
                       <Cell key={idx} fill={DONUT_COLORS[idx % DONUT_COLORS.length]} />
                     ))}
                   </Pie>
-                  <Tooltip contentStyle={{ backgroundColor: '#141414', border: '1px solid #333333', borderRadius: 12, fontSize: 11 }} />
+                  <Tooltip contentStyle={{ backgroundColor: '#18120e', border: '1px solid #463327', borderRadius: 12, fontSize: 11 }} />
                 </PieChart>
               </ResponsiveContainer>
             </div>
@@ -312,9 +312,9 @@ export const AnalyticsDashboardScreen: React.FC = () => {
                       className="h-2.5 w-2.5 shrink-0 rounded-full"
                       style={{ backgroundColor: DONUT_COLORS[idx % DONUT_COLORS.length] }}
                     />
-                    <span className="truncate text-[#F4F4F4]">{g.label}</span>
+                    <span className="truncate text-[#f4eae0]">{g.label}</span>
                   </span>
-                  <span className="text-[#939393]">
+                  <span className="text-[#cbb8a4]">
                     {g.count} ({g.percentage}%)
                   </span>
                 </div>
@@ -328,8 +328,8 @@ export const AnalyticsDashboardScreen: React.FC = () => {
       <LukuluGlassCard>
         <div className="flex items-center justify-between">
           <div>
-            <h2 className="font-display text-base font-bold text-[#F4F4F4]">ACTIVE CAMPAIGN REACH</h2>
-            <p className="text-[10px] text-[#939393]">Social posts, radio plug pitches & invite CRM execution</p>
+            <h2 className="font-display text-base font-bold text-[#f4eae0]">ACTIVE CAMPAIGN REACH</h2>
+            <p className="text-[10px] text-[#cbb8a4]">Social posts, radio plug pitches & invite CRM execution</p>
           </div>
           <StatusPill text={`${snapshot.campaignReach.overallExecutionPct}% DONE`} tone="lime" />
         </div>
@@ -337,13 +337,13 @@ export const AnalyticsDashboardScreen: React.FC = () => {
           {snapshot.campaignReach.channelBreakdown.map((ch) => (
             <div key={ch.channel}>
               <div className="mb-1 flex justify-between text-xs">
-                <span className="font-semibold text-[#F4F4F4]">{ch.channel}</span>
-                <span className="text-[#939393]">
+                <span className="font-semibold text-[#f4eae0]">{ch.channel}</span>
+                <span className="text-[#cbb8a4]">
                   {ch.published}/{ch.total} ({ch.completionPct}%)
                 </span>
               </div>
-              <div className="h-2 overflow-hidden rounded-full bg-[#252525]">
-                <div style={{ width: `${ch.completionPct}%` }} className="h-full rounded-full bg-[#C6FF00]" />
+              <div className="h-2 overflow-hidden rounded-full bg-[#2e221b]">
+                <div style={{ width: `${ch.completionPct}%` }} className="h-full rounded-full bg-[#e8863c]" />
               </div>
             </div>
           ))}
@@ -358,37 +358,37 @@ export const AnalyticsDashboardScreen: React.FC = () => {
         subtitle="Track aggregator & telecom CRBT payout progress"
       >
         <form onSubmit={handleSaveStmt} className="space-y-3">
-          <label className="block text-[11px] text-[#939393]">
+          <label className="block text-[11px] text-[#cbb8a4]">
             Carrier / Aggregator *
             <input
               value={carrier}
               onChange={(e) => setCarrier(e.target.value)}
-              className="mt-1 w-full rounded-xl border border-[#252525] bg-[#0D0D0D] px-3 py-2 text-xs text-[#F4F4F4]"
+              className="mt-1 w-full rounded-xl border border-[#2e221b] bg-[#120d0a] px-3 py-2 text-xs text-[#f4eae0]"
               placeholder="MTN Zambia"
               required
             />
           </label>
           <div className="grid grid-cols-2 gap-3">
-            <label className="block text-[11px] text-[#939393]">
+            <label className="block text-[11px] text-[#cbb8a4]">
               Amount Label
               <input
                 value={amountLabel}
                 onChange={(e) => setAmountLabel(e.target.value)}
-                className="mt-1 w-full rounded-xl border border-[#252525] bg-[#0D0D0D] px-3 py-2 text-xs text-[#F4F4F4]"
+                className="mt-1 w-full rounded-xl border border-[#2e221b] bg-[#120d0a] px-3 py-2 text-xs text-[#f4eae0]"
                 placeholder="R0.01 or TBD"
               />
             </label>
-            <label className="block text-[11px] text-[#939393]">
+            <label className="block text-[11px] text-[#cbb8a4]">
               Period
               <input
                 value={period}
                 onChange={(e) => setPeriod(e.target.value)}
-                className="mt-1 w-full rounded-xl border border-[#252525] bg-[#0D0D0D] px-3 py-2 text-xs text-[#F4F4F4]"
+                className="mt-1 w-full rounded-xl border border-[#2e221b] bg-[#120d0a] px-3 py-2 text-xs text-[#f4eae0]"
                 placeholder="Mar-Aug 2025"
               />
             </label>
           </div>
-          <label className="block text-[11px] text-[#939393]">
+          <label className="block text-[11px] text-[#cbb8a4]">
             Tracking Progress ({progressPct}%)
             <input
               type="range"
@@ -396,22 +396,22 @@ export const AnalyticsDashboardScreen: React.FC = () => {
               max={100}
               value={progressPct}
               onChange={(e) => setProgressPct(Number(e.target.value))}
-              className="mt-1 w-full accent-[#C6FF00]"
+              className="mt-1 w-full accent-[#e8863c]"
             />
           </label>
-          <label className="block text-[11px] text-[#939393]">
+          <label className="block text-[11px] text-[#cbb8a4]">
             Notes
             <input
               value={note}
               onChange={(e) => setNote(e.target.value)}
-              className="mt-1 w-full rounded-xl border border-[#252525] bg-[#0D0D0D] px-3 py-2 text-xs text-[#F4F4F4]"
+              className="mt-1 w-full rounded-xl border border-[#2e221b] bg-[#120d0a] px-3 py-2 text-xs text-[#f4eae0]"
             />
           </label>
           <div className="flex justify-end gap-2">
-            <button type="button" onClick={() => setStmtOpen(false)} className="rounded-xl border border-[#333333] px-4 py-2 text-xs cursor-pointer">
+            <button type="button" onClick={() => setStmtOpen(false)} className="rounded-xl border border-[#463327] px-4 py-2 text-xs cursor-pointer">
               Cancel
             </button>
-            <button type="submit" className="rounded-xl bg-[#C6FF00] px-4 py-2 text-xs font-bold text-black cursor-pointer">
+            <button type="submit" className="rounded-xl bg-[#e8863c] px-4 py-2 text-xs font-bold text-black cursor-pointer">
               Save Statement
             </button>
           </div>

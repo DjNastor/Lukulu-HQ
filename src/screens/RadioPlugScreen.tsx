@@ -9,6 +9,7 @@ import {
 } from 'lucide-react';
 import { RadioPitchEntity, VaultConstants } from '../types/models';
 import { useLukulu } from '../context/LukuluContext';
+import { useWorkspace } from '../context/WorkspaceContext';
 import { buildIcsEvent, copyTextToClipboard, downloadTextFile, openMailto } from '../utils/browserActions';
 import {
   LukuluGlassCard,
@@ -22,7 +23,8 @@ const STATUS_FILTERS = ['All', 'Draft', 'QC pending', 'Approved to send', 'Sent'
 const STATUS_CYCLE = ['Draft', 'QC pending', 'Approved to send', 'Sent', 'Replied'];
 
 export const RadioPlugScreen: React.FC = () => {
-  const { radioPitches, addRadioPitch, updateRadioPitch, deleteRadioPitch, notify } = useLukulu();
+  const { radioPitches, addRadioPitch, updateRadioPitch, deleteRadioPitch, setRoute, notify } = useLukulu();
+  const { setGmailPrefill } = useWorkspace();
 
   const [filter, setFilter] = useState('All');
   const [addOpen, setAddOpen] = useState(false);
@@ -106,13 +108,13 @@ export const RadioPlugScreen: React.FC = () => {
       <LukuluGlassCard>
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h1 className="font-display text-lg font-bold text-[#F4F4F4]">RADIO PLUG DESK ({filtered.length})</h1>
-            <p className="text-[10px] text-[#939393]">Compiler pitches, QC status, AI drafts & mailto dispatch</p>
+            <h1 className="font-display text-lg font-bold text-[#f4eae0]">RADIO PLUG DESK ({filtered.length})</h1>
+            <p className="text-[10px] text-[#cbb8a4]">Compiler pitches, QC status, AI drafts & mailto dispatch</p>
           </div>
           <button
             type="button"
             onClick={() => setAddOpen(true)}
-            className="inline-flex items-center gap-1 rounded-xl bg-[#C6FF00] px-3 py-1.5 text-xs font-bold text-black hover:bg-[#DBFF5C] cursor-pointer"
+            className="inline-flex items-center gap-1 rounded-xl bg-[#e8863c] px-3 py-1.5 text-xs font-bold text-black hover:bg-[#f09a56] cursor-pointer"
           >
             <Plus className="h-3.5 w-3.5" /> Add Pitch
           </button>
@@ -142,13 +144,13 @@ export const RadioPlugScreen: React.FC = () => {
               <div className="flex flex-wrap items-start justify-between gap-2">
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="font-display text-sm font-bold text-[#F4F4F4]">{p.track}</span>
-                    <span className="text-xs text-[#939393]">→ {p.outlet}</span>
+                    <span className="font-display text-sm font-bold text-[#f4eae0]">{p.track}</span>
+                    <span className="text-xs text-[#cbb8a4]">→ {p.outlet}</span>
                   </div>
-                  <div className="mt-1 text-[11px] text-[#939393]">
+                  <div className="mt-1 text-[11px] text-[#cbb8a4]">
                     {p.recipientEmail || 'No email'} • Follow-up: {p.followUpDate || 'TBD'}
                   </div>
-                  {p.notes && <div className="mt-1 text-[11px] text-[#D4AF37]/90">{p.notes}</div>}
+                  {p.notes && <div className="mt-1 text-[11px] text-[#b38b42]/90">{p.notes}</div>}
                 </div>
                 <button type="button" onClick={() => cycleStatus(p)} className="cursor-pointer" title="Tap to cycle status">
                   <StatusPill text={p.status} tone={tone} />
@@ -159,7 +161,7 @@ export const RadioPlugScreen: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => generateAiPitch(p)}
-                  className="inline-flex items-center gap-1 rounded-xl border border-[#C6FF00]/40 bg-[#C6FF00]/15 px-2.5 py-1.5 text-[11px] font-bold text-[#C6FF00] hover:bg-[#C6FF00] hover:text-black cursor-pointer"
+                  className="inline-flex items-center gap-1 rounded-xl border border-[#e8863c]/40 bg-[#e8863c]/15 px-2.5 py-1.5 text-[11px] font-bold text-[#e8863c] hover:bg-[#e8863c] hover:text-black cursor-pointer"
                 >
                   <Sparkles className="h-3.5 w-3.5" /> AI Pitch
                 </button>
@@ -169,7 +171,7 @@ export const RadioPlugScreen: React.FC = () => {
                     onClick={() =>
                       openMailto(p.recipientEmail, `Radio Submission — ${p.track}`, p.notes || '')
                     }
-                    className="inline-flex items-center gap-1 rounded-xl border border-[#333333] bg-[#1A1A1A] px-2.5 py-1.5 text-[11px] font-semibold text-[#F4F4F4] cursor-pointer"
+                    className="inline-flex items-center gap-1 rounded-xl border border-[#463327] bg-[#211813] px-2.5 py-1.5 text-[11px] font-semibold text-[#f4eae0] cursor-pointer"
                   >
                     <Mail className="h-3.5 w-3.5" /> Email
                   </button>
@@ -181,14 +183,14 @@ export const RadioPlugScreen: React.FC = () => {
                     downloadTextFile(ics, `radio-${p.id}.ics`, 'text/calendar;charset=utf-8');
                     notify('Calendar follow-up downloaded.', 'success');
                   }}
-                  className="inline-flex items-center gap-1 rounded-xl border border-[#333333] bg-[#1A1A1A] px-2.5 py-1.5 text-[11px] font-semibold text-[#D4AF37] cursor-pointer"
+                  className="inline-flex items-center gap-1 rounded-xl border border-[#463327] bg-[#211813] px-2.5 py-1.5 text-[11px] font-semibold text-[#b38b42] cursor-pointer"
                 >
                   <CalendarPlus className="h-3.5 w-3.5" /> .ICS
                 </button>
                 <button
                   type="button"
                   onClick={() => deleteRadioPitch(p.id)}
-                  className="ml-auto rounded-xl border border-[#252525] bg-[#1A1A1A] p-1.5 text-[#FF6B5A] cursor-pointer"
+                  className="ml-auto rounded-xl border border-[#2e221b] bg-[#211813] p-1.5 text-[#FF6B5A] cursor-pointer"
                 >
                   <Trash2 className="h-3.5 w-3.5" />
                 </button>
@@ -200,12 +202,12 @@ export const RadioPlugScreen: React.FC = () => {
 
       <ModalDialog open={addOpen} onClose={() => setAddOpen(false)} title="Add Radio Pitch">
         <form onSubmit={handleAdd} className="space-y-3">
-          <input value={track} onChange={(e) => setTrack(e.target.value)} placeholder="Track title *" className="w-full rounded-xl border border-[#252525] bg-[#0D0D0D] px-3 py-2 text-xs text-[#F4F4F4]" required />
-          <input value={outlet} onChange={(e) => setOutlet(e.target.value)} placeholder="Station / Show *" className="w-full rounded-xl border border-[#252525] bg-[#0D0D0D] px-3 py-2 text-xs text-[#F4F4F4]" required />
-          <input value={email} onChange={(e) => setEmail(e.target.value)} placeholder="Compiler email" className="w-full rounded-xl border border-[#252525] bg-[#0D0D0D] px-3 py-2 text-xs text-[#F4F4F4]" />
-          <input type="date" value={followUpDate} onChange={(e) => setFollowUpDate(e.target.value)} className="w-full rounded-xl border border-[#252525] bg-[#0D0D0D] px-3 py-2 text-xs text-[#F4F4F4]" />
-          <textarea value={notes} onChange={(e) => setNotes(e.target.value)} rows={2} placeholder="Pitch notes / BPM / ISRC" className="w-full rounded-xl border border-[#252525] bg-[#0D0D0D] px-3 py-2 text-xs text-[#F4F4F4]" />
-          <button type="submit" className="w-full rounded-xl bg-[#C6FF00] py-2 text-xs font-bold text-black cursor-pointer">Save Pitch</button>
+          <input value={track} onChange={(e) => setTrack(e.target.value)} placeholder="Track title *" className="w-full rounded-xl border border-[#2e221b] bg-[#120d0a] px-3 py-2 text-xs text-[#f4eae0]" required />
+          <input value={outlet} onChange={(e) => setOutlet(e.target.value)} placeholder="Station / Show *" className="w-full rounded-xl border border-[#2e221b] bg-[#120d0a] px-3 py-2 text-xs text-[#f4eae0]" required />
+          <input value={email} onChange={(e) => setEmail(e.target.value)} placeholder="Compiler email" className="w-full rounded-xl border border-[#2e221b] bg-[#120d0a] px-3 py-2 text-xs text-[#f4eae0]" />
+          <input type="date" value={followUpDate} onChange={(e) => setFollowUpDate(e.target.value)} className="w-full rounded-xl border border-[#2e221b] bg-[#120d0a] px-3 py-2 text-xs text-[#f4eae0]" />
+          <textarea value={notes} onChange={(e) => setNotes(e.target.value)} rows={2} placeholder="Pitch notes / BPM / ISRC" className="w-full rounded-xl border border-[#2e221b] bg-[#120d0a] px-3 py-2 text-xs text-[#f4eae0]" />
+          <button type="submit" className="w-full rounded-xl bg-[#e8863c] py-2 text-xs font-bold text-black cursor-pointer">Save Pitch</button>
         </form>
       </ModalDialog>
 
@@ -216,7 +218,7 @@ export const RadioPlugScreen: React.FC = () => {
         subtitle={draftTarget?.track}
       >
         {draftLoading ? (
-          <div className="flex items-center gap-2 py-8 text-xs text-[#C6FF00]">
+          <div className="flex items-center gap-2 py-8 text-xs text-[#e8863c]">
             <Loader2 className="h-4 w-4 animate-spin" /> Drafting email pitch...
           </div>
         ) : (
@@ -225,7 +227,7 @@ export const RadioPlugScreen: React.FC = () => {
               value={draftText}
               onChange={(e) => setDraftText(e.target.value)}
               rows={9}
-              className="w-full rounded-xl border border-[#252525] bg-[#0D0D0D] p-3 text-xs leading-relaxed text-[#F4F4F4]"
+              className="w-full rounded-xl border border-[#2e221b] bg-[#120d0a] p-3 text-xs leading-relaxed text-[#f4eae0]"
             />
             <div className="flex gap-2">
               <button
@@ -234,18 +236,35 @@ export const RadioPlugScreen: React.FC = () => {
                   await copyTextToClipboard(draftText);
                   notify('Pitch copied to clipboard.', 'success');
                 }}
-                className="flex-1 rounded-xl border border-[#333333] bg-[#1A1A1A] py-2 text-xs font-semibold text-[#F4F4F4] cursor-pointer"
+                className="flex-1 rounded-xl border border-[#463327] bg-[#211813] py-2 text-xs font-semibold text-[#f4eae0] cursor-pointer"
               >
                 Copy
               </button>
               {draftTarget?.recipientEmail && (
-                <button
-                  type="button"
-                  onClick={() => openMailto(draftTarget.recipientEmail, `Radio Submission — ${draftTarget.track}`, draftText)}
-                  className="flex-1 rounded-xl bg-[#C6FF00] py-2 text-xs font-bold text-black cursor-pointer"
-                >
-                  Open Email App
-                </button>
+                <>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setGmailPrefill({
+                        to: draftTarget.recipientEmail,
+                        subject: `Radio Submission — ${draftTarget.track}`,
+                        body: draftText,
+                      });
+                      setDraftOpen(false);
+                      setRoute('GoogleWorkspace');
+                    }}
+                    className="flex-1 rounded-xl bg-[#e8863c] py-2 text-xs font-bold text-[#120d0a] cursor-pointer"
+                  >
+                    Send via Gmail
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => openMailto(draftTarget.recipientEmail, `Radio Submission — ${draftTarget.track}`, draftText)}
+                    className="flex-1 rounded-xl border border-[#463327] bg-[#211813] py-2 text-xs font-semibold text-[#f4eae0] cursor-pointer"
+                  >
+                    Mail App
+                  </button>
+                </>
               )}
             </div>
           </div>

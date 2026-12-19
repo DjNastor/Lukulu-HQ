@@ -272,12 +272,12 @@ export const PlatformAccessVaultScreen: React.FC = () => {
       {/* Security Banner */}
       <LukuluGlassCard
         hero
-        borderAccent={vaultUnlocked ? 'border-[#4ADE80]/45' : 'border-[#D4AF37]/40'}
+        borderAccent={vaultUnlocked ? 'border-[#4ADE80]/45' : 'border-[#b38b42]/40'}
       >
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="min-w-0 flex-1">
-            <h1 className="font-display text-lg font-bold text-[#F4F4F4]">PLATFORM ACCESS VAULT</h1>
-            <p className={`mt-0.5 text-[11px] font-medium ${vaultUnlocked ? 'text-[#4ADE80]' : 'text-[#D4AF37]'}`}>
+            <h1 className="font-display text-lg font-bold text-[#f4eae0]">PLATFORM ACCESS VAULT</h1>
+            <p className={`mt-0.5 text-[11px] font-medium ${vaultUnlocked ? 'text-[#4ADE80]' : 'text-[#b38b42]'}`}>
               {vaultUnlocked
                 ? `UNLOCKED • Auto-lock ${mm}:${ss} • Role: ${activeRole}`
                 : `LOCKED • Credentials encrypted (AES-256-GCM) • Role: ${activeRole}`}
@@ -287,7 +287,7 @@ export const PlatformAccessVaultScreen: React.FC = () => {
             <button
               type="button"
               onClick={() => setSecurityOpen(true)}
-              className="rounded-xl border border-[#333333] bg-[#1A1A1A] p-2.5 text-[#D4AF37] hover:border-[#D4AF37] cursor-pointer"
+              className="rounded-xl border border-[#463327] bg-[#211813] p-2.5 text-[#b38b42] hover:border-[#b38b42] cursor-pointer"
               title="Security & Encrypted Backups"
             >
               <Shield className="h-4 w-4" />
@@ -296,7 +296,7 @@ export const PlatformAccessVaultScreen: React.FC = () => {
               type="button"
               onClick={() => (vaultUnlocked ? lockVault() : setUnlockOpen(true))}
               className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2.5 text-xs font-bold cursor-pointer ${
-                vaultUnlocked ? 'border border-[#333333] bg-[#1A1A1A] text-[#F4F4F4]' : 'bg-[#C6FF00] text-black hover:bg-[#DBFF5C]'
+                vaultUnlocked ? 'border border-[#463327] bg-[#211813] text-[#f4eae0]' : 'bg-[#e8863c] text-black hover:bg-[#f09a56]'
               }`}
             >
               {vaultUnlocked ? <Lock className="h-4 w-4" /> : <LockOpen className="h-4 w-4" />}
@@ -306,7 +306,7 @@ export const PlatformAccessVaultScreen: React.FC = () => {
         </div>
 
         {clipboardClearRemainingSeconds > 0 && (
-          <div className="mt-3 rounded-xl border border-[#C6FF00]/40 bg-[#C6FF00]/15 px-3 py-2 text-[11px] text-[#C6FF00]">
+          <div className="mt-3 rounded-xl border border-[#e8863c]/40 bg-[#e8863c]/15 px-3 py-2 text-[11px] text-[#e8863c]">
             Sensitive password in clipboard • Auto-clearing in {clipboardClearRemainingSeconds}s
           </div>
         )}
@@ -316,13 +316,13 @@ export const PlatformAccessVaultScreen: React.FC = () => {
       <LukuluGlassCard>
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
           {[
-            { label: 'PLATFORMS', val: metrics.total, color: 'text-[#C6FF00]' },
+            { label: 'PLATFORMS', val: metrics.total, color: 'text-[#e8863c]' },
             { label: 'LOGINS', val: metrics.savedLogins, color: 'text-[#4ADE80]' },
-            { label: 'FAVORITES', val: metrics.favorites, color: 'text-[#D4AF37]' },
-            { label: 'RECENT', val: metrics.recent, color: 'text-[#F4F4F4]' },
+            { label: 'FAVORITES', val: metrics.favorites, color: 'text-[#b38b42]' },
+            { label: 'RECENT', val: metrics.recent, color: 'text-[#f4eae0]' },
           ].map((k) => (
-            <div key={k.label} className="rounded-xl border border-[#252525] bg-[#0D0D0D] p-2.5">
-              <div className="text-[9px] font-semibold uppercase text-[#939393]">{k.label}</div>
+            <div key={k.label} className="rounded-xl border border-[#2e221b] bg-[#120d0a] p-2.5">
+              <div className="text-[9px] font-semibold uppercase text-[#cbb8a4]">{k.label}</div>
               <div className={`font-display text-lg font-extrabold ${k.color}`}>{k.val}</div>
             </div>
           ))}
@@ -341,18 +341,18 @@ export const PlatformAccessVaultScreen: React.FC = () => {
       <LukuluGlassCard>
         <div className="flex flex-wrap items-center gap-2">
           <div className="relative flex-1 min-w-[200px]">
-            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#939393]" />
+            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#cbb8a4]" />
             <input
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search platform, URL, category, username..."
-              className="w-full rounded-[12px] border border-[#252525] bg-[#0D0D0D] py-2 pl-9 pr-3 text-xs text-[#F4F4F4] focus:border-[#C6FF00] focus:outline-none"
+              className="w-full rounded-[12px] border border-[#2e221b] bg-[#120d0a] py-2 pl-9 pr-3 text-xs text-[#f4eae0] focus:border-[#e8863c] focus:outline-none"
             />
           </div>
           <button
             type="button"
             onClick={() => setIsCardView((v) => !v)}
-            className="rounded-xl border border-[#252525] bg-[#1A1A1A] p-2 text-[#C6FF00] cursor-pointer"
+            className="rounded-xl border border-[#2e221b] bg-[#211813] p-2 text-[#e8863c] cursor-pointer"
             title="Toggle view"
           >
             {isCardView ? <List className="h-4 w-4" /> : <Grid2X2 className="h-4 w-4" />}
@@ -362,8 +362,8 @@ export const PlatformAccessVaultScreen: React.FC = () => {
             onClick={() => setShowAuditTab((v) => !v)}
             className={`rounded-xl border p-2 cursor-pointer ${
               showAuditTab
-                ? 'border-[#C6FF00] bg-[#C6FF00]/15 text-[#C6FF00]'
-                : 'border-[#252525] bg-[#1A1A1A] text-[#D4AF37]'
+                ? 'border-[#e8863c] bg-[#e8863c]/15 text-[#e8863c]'
+                : 'border-[#2e221b] bg-[#211813] text-[#b38b42]'
             }`}
             title="Audit History"
           >
@@ -376,7 +376,7 @@ export const PlatformAccessVaultScreen: React.FC = () => {
             <button
               type="button"
               onClick={() => openEditor(null)}
-              className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-[#C6FF00] px-4 py-2 text-xs font-bold text-black hover:bg-[#DBFF5C] cursor-pointer"
+              className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-[#e8863c] px-4 py-2 text-xs font-bold text-black hover:bg-[#f09a56] cursor-pointer"
             >
               <Plus className="h-4 w-4" /> Add New Platform
             </button>
@@ -385,7 +385,7 @@ export const PlatformAccessVaultScreen: React.FC = () => {
             <button
               type="button"
               onClick={() => setCatOpen(true)}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-[#333333] bg-[#1A1A1A] px-3 py-2 text-xs font-semibold text-[#D4AF37] hover:border-[#D4AF37] cursor-pointer"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-[#463327] bg-[#211813] px-3 py-2 text-xs font-semibold text-[#b38b42] hover:border-[#b38b42] cursor-pointer"
             >
               <FolderPlus className="h-4 w-4" /> + Category
             </button>
@@ -429,25 +429,25 @@ export const PlatformAccessVaultScreen: React.FC = () => {
       {/* Audit Log View */}
       {showAuditTab ? (
         <LukuluGlassCard>
-          <h2 className="font-display text-sm font-bold text-[#D4AF37]">
+          <h2 className="font-display text-sm font-bold text-[#b38b42]">
             VAULT ACCESS & AUDIT HISTORY ({vaultAuditLogs.length})
           </h2>
           <div className="mt-3 space-y-2">
             {vaultAuditLogs.length === 0 && (
-              <div className="text-xs text-[#939393]">No access events logged yet.</div>
+              <div className="text-xs text-[#cbb8a4]">No access events logged yet.</div>
             )}
             {vaultAuditLogs.map((log) => (
               <div
                 key={log.id}
-                className="flex items-center justify-between gap-2 rounded-xl border border-[#252525] bg-[#1A1A1A] px-3 py-2"
+                className="flex items-center justify-between gap-2 rounded-xl border border-[#2e221b] bg-[#211813] px-3 py-2"
               >
                 <div className="min-w-0">
-                  <div className="text-xs font-semibold text-[#F4F4F4]">
+                  <div className="text-xs font-semibold text-[#f4eae0]">
                     {log.platformName} • {log.actionType}
                   </div>
-                  <div className="truncate text-[10px] text-[#939393]">{log.detail}</div>
+                  <div className="truncate text-[10px] text-[#cbb8a4]">{log.detail}</div>
                 </div>
-                <span className="shrink-0 text-[10px] text-[#D4AF37]">
+                <span className="shrink-0 text-[10px] text-[#b38b42]">
                   {new Date(log.timestampEpochMs).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                 </span>
               </div>
@@ -462,33 +462,33 @@ export const PlatformAccessVaultScreen: React.FC = () => {
             return (
               <div
                 key={p.id}
-                className="rounded-[18px] border border-[#252525] bg-[#141414] p-3.5"
+                className="rounded-[18px] border border-[#2e221b] bg-[#18120e] p-3.5"
               >
                 <div className="flex items-start gap-2.5">
                   <VaultPlatformBadge platformName={p.platformName} categoryName={p.categoryName} />
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-1.5">
-                      <span className="truncate font-display text-sm font-bold text-[#F4F4F4]">
+                      <span className="truncate font-display text-sm font-bold text-[#f4eae0]">
                         {p.platformName}
                       </span>
                       {p.mfaEnabled && <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-[#4ADE80]" />}
                     </div>
-                    <div className="truncate text-[10px] text-[#939393]">
+                    <div className="truncate text-[10px] text-[#cbb8a4]">
                       {p.accountLabel} • {p.categoryName}
                     </div>
                   </div>
                   <button
                     type="button"
                     onClick={() => toggleVaultFavorite(p)}
-                    className="p-1 text-[#D4AF37] cursor-pointer"
+                    className="p-1 text-[#b38b42] cursor-pointer"
                     title="Favorite"
                   >
-                    <Star className={`h-4 w-4 ${p.isFavorite ? 'fill-[#D4AF37]' : 'text-[#6B655E]'}`} />
+                    <Star className={`h-4 w-4 ${p.isFavorite ? 'fill-[#b38b42]' : 'text-[#826f5e]'}`} />
                   </button>
                 </div>
 
                 <div className="mt-2.5 space-y-1 text-[11px]">
-                  <div className="flex items-center justify-between text-[#939393]">
+                  <div className="flex items-center justify-between text-[#cbb8a4]">
                     <span className="truncate">User: {p.username || '—'}</span>
                     {p.username && (
                       <button
@@ -497,13 +497,13 @@ export const PlatformAccessVaultScreen: React.FC = () => {
                           await copyTextToClipboard(p.username);
                           notify('Username copied.', 'success');
                         }}
-                        className="text-[#C6FF00] hover:underline cursor-pointer"
+                        className="text-[#e8863c] hover:underline cursor-pointer"
                       >
                         Copy
                       </button>
                     )}
                   </div>
-                  <div className="flex items-center justify-between text-[#939393]">
+                  <div className="flex items-center justify-between text-[#cbb8a4]">
                     <span className="truncate">Email: {vaultUnlocked ? p.email || '—' : maskEmail(p.email)}</span>
                     {p.email && (
                       <button
@@ -512,7 +512,7 @@ export const PlatformAccessVaultScreen: React.FC = () => {
                           await copyTextToClipboard(p.email);
                           notify('Email copied.', 'success');
                         }}
-                        className="text-[#C6FF00] hover:underline cursor-pointer"
+                        className="text-[#e8863c] hover:underline cursor-pointer"
                       >
                         Copy
                       </button>
@@ -531,7 +531,7 @@ export const PlatformAccessVaultScreen: React.FC = () => {
                               : 'coral'
                       }
                     />
-                    {revealed && <span className="truncate text-[10px] text-[#C6FF00]">{revealed}</span>}
+                    {revealed && <span className="truncate text-[10px] text-[#e8863c]">{revealed}</span>}
                   </div>
                 </div>
 
@@ -539,7 +539,7 @@ export const PlatformAccessVaultScreen: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => openVaultWebsite(p)}
-                    className="inline-flex flex-1 items-center justify-center gap-1 rounded-xl bg-[#C6FF00] px-2.5 py-1.5 text-[11px] font-bold text-black hover:bg-[#DBFF5C] cursor-pointer"
+                    className="inline-flex flex-1 items-center justify-center gap-1 rounded-xl bg-[#e8863c] px-2.5 py-1.5 text-[11px] font-bold text-black hover:bg-[#f09a56] cursor-pointer"
                   >
                     <ExternalLink className="h-3 w-3" /> Open
                   </button>
@@ -548,7 +548,7 @@ export const PlatformAccessVaultScreen: React.FC = () => {
                       <button
                         type="button"
                         onClick={() => handleRevealToggle(p)}
-                        className="rounded-xl border border-[#333333] bg-[#1A1A1A] p-1.5 text-[#F4F4F4] cursor-pointer"
+                        className="rounded-xl border border-[#463327] bg-[#211813] p-1.5 text-[#f4eae0] cursor-pointer"
                         title="Reveal / hide password"
                       >
                         {revealed ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
@@ -556,7 +556,7 @@ export const PlatformAccessVaultScreen: React.FC = () => {
                       <button
                         type="button"
                         onClick={() => copyVaultPassword(p)}
-                        className="rounded-xl border border-[#333333] bg-[#1A1A1A] p-1.5 text-[#C6FF00] cursor-pointer"
+                        className="rounded-xl border border-[#463327] bg-[#211813] p-1.5 text-[#e8863c] cursor-pointer"
                         title="Copy password"
                       >
                         <KeyRound className="h-3.5 w-3.5" />
@@ -567,7 +567,7 @@ export const PlatformAccessVaultScreen: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => openEditor(p)}
-                      className="rounded-xl border border-[#333333] bg-[#1A1A1A] p-1.5 text-[#939393] hover:text-white cursor-pointer"
+                      className="rounded-xl border border-[#463327] bg-[#211813] p-1.5 text-[#cbb8a4] hover:text-white cursor-pointer"
                       title="Edit platform"
                     >
                       <Edit3 className="h-3.5 w-3.5" />
@@ -577,7 +577,7 @@ export const PlatformAccessVaultScreen: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => deleteVaultPlatform(p)}
-                      className="rounded-xl border border-[#333333] bg-[#1A1A1A] p-1.5 text-[#FF6B5A] cursor-pointer"
+                      className="rounded-xl border border-[#463327] bg-[#211813] p-1.5 text-[#FF6B5A] cursor-pointer"
                       title="Delete platform"
                     >
                       <Trash2 className="h-3.5 w-3.5" />
@@ -617,7 +617,7 @@ export const PlatformAccessVaultScreen: React.FC = () => {
               value={passcodeInput}
               onChange={(e) => setPasscodeInput(e.target.value)}
               placeholder="Master passcode"
-              className="w-full rounded-xl border border-[#252525] bg-[#0D0D0D] px-3 py-2.5 text-xs text-[#F4F4F4]"
+              className="w-full rounded-xl border border-[#2e221b] bg-[#120d0a] px-3 py-2.5 text-xs text-[#f4eae0]"
               autoFocus
             />
             {lockoutSeconds > 0 && (
@@ -626,7 +626,7 @@ export const PlatformAccessVaultScreen: React.FC = () => {
             <button
               type="submit"
               disabled={lockoutSeconds > 0}
-              className="w-full rounded-xl bg-[#C6FF00] py-2.5 text-xs font-bold text-black disabled:opacity-40 cursor-pointer"
+              className="w-full rounded-xl bg-[#e8863c] py-2.5 text-xs font-bold text-black disabled:opacity-40 cursor-pointer"
             >
               Unlock Vault
             </button>
@@ -639,7 +639,7 @@ export const PlatformAccessVaultScreen: React.FC = () => {
                 unlockVaultWithSession();
                 setUnlockOpen(false);
               }}
-              className="w-full rounded-xl bg-[#C6FF00] py-2.5 text-xs font-bold text-black cursor-pointer"
+              className="w-full rounded-xl bg-[#e8863c] py-2.5 text-xs font-bold text-black cursor-pointer"
             >
               Unlock with Active Session
             </button>
@@ -656,7 +656,7 @@ export const PlatformAccessVaultScreen: React.FC = () => {
       >
         <div className="space-y-4">
           <div>
-            <div className="mb-1.5 text-[11px] font-bold text-[#F4F4F4]">Active Role</div>
+            <div className="mb-1.5 text-[11px] font-bold text-[#f4eae0]">Active Role</div>
             <div className="flex gap-1.5">
               {VaultConstants.roles.map((r) => (
                 <SelectablePill key={r} label={r} selected={activeRole === r} onClick={() => setVaultRole(r)} />
@@ -665,7 +665,7 @@ export const PlatformAccessVaultScreen: React.FC = () => {
           </div>
 
           <div>
-            <div className="mb-1.5 text-[11px] font-bold text-[#F4F4F4]">
+            <div className="mb-1.5 text-[11px] font-bold text-[#f4eae0]">
               Auto-Lock Timer ({profile.vaultAutoLockMinutes} min)
             </div>
             <input
@@ -674,12 +674,12 @@ export const PlatformAccessVaultScreen: React.FC = () => {
               max={30}
               value={profile.vaultAutoLockMinutes}
               onChange={(e) => setAutoLockMinutes(Number(e.target.value))}
-              className="w-full accent-[#C6FF00]"
+              className="w-full accent-[#e8863c]"
             />
           </div>
 
-          <div className="space-y-2 rounded-xl border border-[#252525] bg-[#1A1A1A] p-3">
-            <div className="text-xs font-bold text-[#F4F4F4]">
+          <div className="space-y-2 rounded-xl border border-[#2e221b] bg-[#211813] p-3">
+            <div className="text-xs font-bold text-[#f4eae0]">
               {hasMasterPasscode ? 'Change Master Passcode' : 'Set Master Passcode (min 6 chars)'}
             </div>
             {hasMasterPasscode && (
@@ -688,7 +688,7 @@ export const PlatformAccessVaultScreen: React.FC = () => {
                 value={curPass}
                 onChange={(e) => setCurPass(e.target.value)}
                 placeholder="Current passcode"
-                className="w-full rounded-xl border border-[#252525] bg-[#0D0D0D] px-3 py-2 text-xs text-[#F4F4F4]"
+                className="w-full rounded-xl border border-[#2e221b] bg-[#120d0a] px-3 py-2 text-xs text-[#f4eae0]"
               />
             )}
             <input
@@ -696,7 +696,7 @@ export const PlatformAccessVaultScreen: React.FC = () => {
               value={newPass}
               onChange={(e) => setNewPass(e.target.value)}
               placeholder="New master passcode (min 6 chars)"
-              className="w-full rounded-xl border border-[#252525] bg-[#0D0D0D] px-3 py-2 text-xs text-[#F4F4F4]"
+              className="w-full rounded-xl border border-[#2e221b] bg-[#120d0a] px-3 py-2 text-xs text-[#f4eae0]"
             />
             <button
               type="button"
@@ -708,27 +708,27 @@ export const PlatformAccessVaultScreen: React.FC = () => {
                   setNewPass('');
                 }
               }}
-              className="w-full rounded-xl bg-[#C6FF00] py-2 text-xs font-bold text-black cursor-pointer"
+              className="w-full rounded-xl bg-[#e8863c] py-2 text-xs font-bold text-black cursor-pointer"
             >
               Save Master Passcode
             </button>
           </div>
 
-          <div className="space-y-2 rounded-xl border border-[#252525] bg-[#1A1A1A] p-3">
-            <div className="text-xs font-bold text-[#D4AF37]">Encrypted .lvault Backup</div>
+          <div className="space-y-2 rounded-xl border border-[#2e221b] bg-[#211813] p-3">
+            <div className="text-xs font-bold text-[#b38b42]">Encrypted .lvault Backup</div>
             <input
               type="password"
               value={backupPass}
               onChange={(e) => setBackupPass(e.target.value)}
               placeholder="Backup passphrase (min 8 chars)"
-              className="w-full rounded-xl border border-[#252525] bg-[#0D0D0D] px-3 py-2 text-xs text-[#F4F4F4]"
+              className="w-full rounded-xl border border-[#2e221b] bg-[#120d0a] px-3 py-2 text-xs text-[#f4eae0]"
             />
-            <label className="flex items-center gap-2 text-[11px] text-[#939393]">
+            <label className="flex items-center gap-2 text-[11px] text-[#cbb8a4]">
               <input
                 type="checkbox"
                 checked={includeCreds}
                 onChange={(e) => setIncludeCreds(e.target.checked)}
-                className="accent-[#C6FF00]"
+                className="accent-[#e8863c]"
               />
               Include encrypted passwords inside wrapped envelope
             </label>
@@ -736,7 +736,7 @@ export const PlatformAccessVaultScreen: React.FC = () => {
               <button
                 type="button"
                 onClick={() => exportEncryptedVaultBackup(backupPass, includeCreds)}
-                className="inline-flex flex-1 items-center justify-center gap-1 rounded-xl border border-[#D4AF37]/50 bg-[#D4AF37]/15 py-2 text-xs font-bold text-[#D4AF37] cursor-pointer"
+                className="inline-flex flex-1 items-center justify-center gap-1 rounded-xl border border-[#b38b42]/50 bg-[#b38b42]/15 py-2 text-xs font-bold text-[#b38b42] cursor-pointer"
               >
                 <Download className="h-3.5 w-3.5" /> Export .lvault
               </button>
@@ -744,7 +744,7 @@ export const PlatformAccessVaultScreen: React.FC = () => {
               <button
                 type="button"
                 onClick={() => importFileRef.current?.click()}
-                className="inline-flex flex-1 items-center justify-center gap-1 rounded-xl border border-[#333333] bg-[#141414] py-2 text-xs font-bold text-[#F4F4F4] cursor-pointer"
+                className="inline-flex flex-1 items-center justify-center gap-1 rounded-xl border border-[#463327] bg-[#18120e] py-2 text-xs font-bold text-[#f4eae0] cursor-pointer"
               >
                 <Upload className="h-3.5 w-3.5" /> Import .lvault
               </button>
@@ -760,13 +760,13 @@ export const PlatformAccessVaultScreen: React.FC = () => {
             value={catName}
             onChange={(e) => setCatName(e.target.value)}
             placeholder="Category name"
-            className="w-full rounded-xl border border-[#252525] bg-[#0D0D0D] px-3 py-2 text-xs text-[#F4F4F4]"
+            className="w-full rounded-xl border border-[#2e221b] bg-[#120d0a] px-3 py-2 text-xs text-[#f4eae0]"
           />
           <input
             value={catDesc}
             onChange={(e) => setCatDesc(e.target.value)}
             placeholder="Description"
-            className="w-full rounded-xl border border-[#252525] bg-[#0D0D0D] px-3 py-2 text-xs text-[#F4F4F4]"
+            className="w-full rounded-xl border border-[#2e221b] bg-[#120d0a] px-3 py-2 text-xs text-[#f4eae0]"
           />
           <button
             type="button"
@@ -779,7 +779,7 @@ export const PlatformAccessVaultScreen: React.FC = () => {
                 setCatOpen(false);
               }
             }}
-            className="w-full rounded-xl bg-[#C6FF00] py-2 text-xs font-bold text-black cursor-pointer"
+            className="w-full rounded-xl bg-[#e8863c] py-2 text-xs font-bold text-black cursor-pointer"
           >
             Save Category
           </button>
@@ -800,38 +800,38 @@ export const PlatformAccessVaultScreen: React.FC = () => {
             </div>
           )}
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <label className="text-[11px] text-[#939393]">
+            <label className="text-[11px] text-[#cbb8a4]">
               Platform Name *
-              <input value={pName} onChange={(e) => setPName(e.target.value)} className="mt-1 w-full rounded-xl border border-[#252525] bg-[#0D0D0D] px-3 py-2 text-xs text-[#F4F4F4]" required />
+              <input value={pName} onChange={(e) => setPName(e.target.value)} className="mt-1 w-full rounded-xl border border-[#2e221b] bg-[#120d0a] px-3 py-2 text-xs text-[#f4eae0]" required />
             </label>
-            <label className="text-[11px] text-[#939393]">
+            <label className="text-[11px] text-[#cbb8a4]">
               Website URL *
-              <input value={pUrl} onChange={(e) => setPUrl(e.target.value)} placeholder="https://..." className="mt-1 w-full rounded-xl border border-[#252525] bg-[#0D0D0D] px-3 py-2 text-xs text-[#F4F4F4]" required />
+              <input value={pUrl} onChange={(e) => setPUrl(e.target.value)} placeholder="https://..." className="mt-1 w-full rounded-xl border border-[#2e221b] bg-[#120d0a] px-3 py-2 text-xs text-[#f4eae0]" required />
             </label>
-            <label className="text-[11px] text-[#939393]">
+            <label className="text-[11px] text-[#cbb8a4]">
               Category
-              <select value={pCat} onChange={(e) => setPCat(e.target.value)} className="mt-1 w-full rounded-xl border border-[#252525] bg-[#0D0D0D] px-3 py-2 text-xs text-[#F4F4F4]">
+              <select value={pCat} onChange={(e) => setPCat(e.target.value)} className="mt-1 w-full rounded-xl border border-[#2e221b] bg-[#120d0a] px-3 py-2 text-xs text-[#f4eae0]">
                 {vaultCategories.map((c) => (
                   <option key={c.id} value={c.name}>{c.name}</option>
                 ))}
               </select>
             </label>
-            <label className="text-[11px] text-[#939393]">
+            <label className="text-[11px] text-[#cbb8a4]">
               Account Label
-              <input value={pLabel} onChange={(e) => setPLabel(e.target.value)} className="mt-1 w-full rounded-xl border border-[#252525] bg-[#0D0D0D] px-3 py-2 text-xs text-[#F4F4F4]" />
+              <input value={pLabel} onChange={(e) => setPLabel(e.target.value)} className="mt-1 w-full rounded-xl border border-[#2e221b] bg-[#120d0a] px-3 py-2 text-xs text-[#f4eae0]" />
             </label>
-            <label className="text-[11px] text-[#939393]">
+            <label className="text-[11px] text-[#cbb8a4]">
               Username
-              <input value={pUser} onChange={(e) => setPUser(e.target.value)} className="mt-1 w-full rounded-xl border border-[#252525] bg-[#0D0D0D] px-3 py-2 text-xs text-[#F4F4F4]" />
+              <input value={pUser} onChange={(e) => setPUser(e.target.value)} className="mt-1 w-full rounded-xl border border-[#2e221b] bg-[#120d0a] px-3 py-2 text-xs text-[#f4eae0]" />
             </label>
-            <label className="text-[11px] text-[#939393]">
+            <label className="text-[11px] text-[#cbb8a4]">
               Email
-              <input value={pEmail} onChange={(e) => setPEmail(e.target.value)} className="mt-1 w-full rounded-xl border border-[#252525] bg-[#0D0D0D] px-3 py-2 text-xs text-[#F4F4F4]" />
+              <input value={pEmail} onChange={(e) => setPEmail(e.target.value)} className="mt-1 w-full rounded-xl border border-[#2e221b] bg-[#120d0a] px-3 py-2 text-xs text-[#f4eae0]" />
             </label>
           </div>
 
           <div className="space-y-1">
-            <div className="flex items-center justify-between text-[11px] text-[#939393]">
+            <div className="flex items-center justify-between text-[11px] text-[#cbb8a4]">
               <span>Password {editing ? '(leave blank to keep existing)' : ''}</span>
               {pPass && <StatusPill text={strengthPreview} tone={strengthPreview === 'Strong' ? 'green' : strengthPreview === 'Moderate' ? 'gold' : 'coral'} />}
             </div>
@@ -841,9 +841,9 @@ export const PlatformAccessVaultScreen: React.FC = () => {
                 value={pPass}
                 onChange={(e) => setPPass(e.target.value)}
                 placeholder="Enter or generate password"
-                className="flex-1 rounded-xl border border-[#252525] bg-[#0D0D0D] px-3 py-2 text-xs text-[#F4F4F4]"
+                className="flex-1 rounded-xl border border-[#2e221b] bg-[#120d0a] px-3 py-2 text-xs text-[#f4eae0]"
               />
-              <button type="button" onClick={() => setPShowPass((v) => !v)} className="rounded-xl border border-[#252525] bg-[#1A1A1A] p-2 text-[#939393] cursor-pointer">
+              <button type="button" onClick={() => setPShowPass((v) => !v)} className="rounded-xl border border-[#2e221b] bg-[#211813] p-2 text-[#cbb8a4] cursor-pointer">
                 {pShowPass ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
               </button>
               <button
@@ -853,7 +853,7 @@ export const PlatformAccessVaultScreen: React.FC = () => {
                   setPPass(gen);
                   setPShowPass(true);
                 }}
-                className="inline-flex items-center gap-1 rounded-xl border border-[#C6FF00]/40 bg-[#C6FF00]/15 px-2.5 text-[10px] font-bold text-[#C6FF00] cursor-pointer"
+                className="inline-flex items-center gap-1 rounded-xl border border-[#e8863c]/40 bg-[#e8863c]/15 px-2.5 text-[10px] font-bold text-[#e8863c] cursor-pointer"
                 title="Generate 18-char password"
               >
                 <RefreshCw className="h-3 w-3" /> Gen
@@ -861,13 +861,13 @@ export const PlatformAccessVaultScreen: React.FC = () => {
             </div>
           </div>
 
-          <div className="flex flex-wrap gap-4 text-[11px] text-[#939393]">
+          <div className="flex flex-wrap gap-4 text-[11px] text-[#cbb8a4]">
             <label className="flex items-center gap-2">
               <input type="checkbox" checked={pMfa} onChange={(e) => setPMfa(e.target.checked)} className="accent-[#4ADE80]" />
               MFA / 2FA enabled
             </label>
             <label className="flex items-center gap-2">
-              <input type="checkbox" checked={pFav} onChange={(e) => setPFav(e.target.checked)} className="accent-[#D4AF37]" />
+              <input type="checkbox" checked={pFav} onChange={(e) => setPFav(e.target.checked)} className="accent-[#b38b42]" />
               Mark Favorite
             </label>
           </div>
@@ -877,14 +877,14 @@ export const PlatformAccessVaultScreen: React.FC = () => {
             onChange={(e) => setPNotes(e.target.value)}
             rows={2}
             placeholder="Notes or recovery guidance..."
-            className="w-full rounded-xl border border-[#252525] bg-[#0D0D0D] px-3 py-2 text-xs text-[#F4F4F4]"
+            className="w-full rounded-xl border border-[#2e221b] bg-[#120d0a] px-3 py-2 text-xs text-[#f4eae0]"
           />
 
           <div className="flex justify-end gap-2">
-            <button type="button" onClick={() => setEditorOpen(false)} className="rounded-xl border border-[#333333] px-4 py-2 text-xs cursor-pointer">
+            <button type="button" onClick={() => setEditorOpen(false)} className="rounded-xl border border-[#463327] px-4 py-2 text-xs cursor-pointer">
               Cancel
             </button>
-            <button type="submit" className="rounded-xl bg-[#C6FF00] px-4 py-2 text-xs font-bold text-black cursor-pointer">
+            <button type="submit" className="rounded-xl bg-[#e8863c] px-4 py-2 text-xs font-bold text-black cursor-pointer">
               Save Platform
             </button>
           </div>

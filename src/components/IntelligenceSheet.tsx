@@ -488,27 +488,27 @@ export const IntelligenceSheet: React.FC = () => {
 
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/80 backdrop-blur-sm sm:items-center sm:p-4">
-      <div className="flex h-[92vh] w-full max-w-3xl flex-col rounded-t-[24px] border border-[#333333] bg-[#0A0A0A] text-[#F4F4F4] shadow-2xl sm:rounded-[24px]">
+      <div className="flex h-[92vh] w-full max-w-3xl flex-col rounded-t-[24px] border border-[#463327] bg-[#120d0a] text-[#f4eae0] shadow-2xl sm:rounded-[24px]">
         {/* Header */}
-        <div className="flex items-center justify-between gap-3 border-b border-[#252525] px-5 py-4">
+        <div className="flex items-center justify-between gap-3 border-b border-[#2e221b] px-5 py-4">
           <div className="min-w-0">
             <div className="flex items-center gap-2">
               <h2 className="font-display text-lg font-bold text-white">Intelligence Suite</h2>
               <StatusPill text={contextHint} tone="lime" />
             </div>
-            <p className="text-[10px] text-[#939393]">Smart Match • Deep Research • Score & Decide</p>
+            <p className="text-[10px] text-[#cbb8a4]">Smart Match • Deep Research • Score & Decide</p>
           </div>
           <button
             type="button"
             onClick={() => setIntelligenceOpen(false)}
-            className="rounded-xl border border-[#252525] bg-[#141414] p-2 text-[#939393] hover:text-white cursor-pointer"
+            className="rounded-xl border border-[#2e221b] bg-[#18120e] p-2 text-[#cbb8a4] hover:text-white cursor-pointer"
           >
             <X className="h-4 w-4" />
           </button>
         </div>
 
         {/* Mode Switcher */}
-        <div className="grid grid-cols-3 gap-2 border-b border-[#252525] px-5 py-3">
+        <div className="grid grid-cols-3 gap-2 border-b border-[#2e221b] px-5 py-3">
           {(
             [
               { id: 'MATCH' as const, label: 'Smart Match', icon: Network },
@@ -525,8 +525,8 @@ export const IntelligenceSheet: React.FC = () => {
                 onClick={() => setMode(m.id)}
                 className={`flex items-center justify-center gap-1.5 rounded-[12px] border py-2.5 text-xs font-semibold transition-colors cursor-pointer ${
                   selected
-                    ? 'border-[#C6FF00] bg-[#C6FF00] text-black font-bold'
-                    : 'border-[#333333] bg-[#1A1A1A] text-[#F4F4F4] hover:border-[#C6FF00]/50'
+                    ? 'border-[#e8863c] bg-[#e8863c] text-black font-bold'
+                    : 'border-[#463327] bg-[#211813] text-[#f4eae0] hover:border-[#e8863c]/50'
                 }`}
               >
                 <Icon className="h-4 w-4" />
@@ -541,10 +541,10 @@ export const IntelligenceSheet: React.FC = () => {
           {mode === 'MATCH' && (
             <>
               <LukuluGlassCard hero>
-                <div className="text-[10px] font-bold uppercase tracking-wider text-[#C6FF00]">
+                <div className="text-[10px] font-bold uppercase tracking-wider text-[#e8863c]">
                   Semantic & Multimodal Search
                 </div>
-                <p className="mt-1 text-[11px] text-[#939393]">
+                <p className="mt-1 text-[11px] text-[#cbb8a4]">
                   Match across {tracks.length} tracks, brand sync briefs, contacts, and open tasks.
                 </p>
                 <div className="mt-3 flex gap-2">
@@ -553,18 +553,18 @@ export const IntelligenceSheet: React.FC = () => {
                     onChange={(e) => setMatchQuery(e.target.value)}
                     onKeyDown={(e) => e.key === 'Enter' && runSmartMatch()}
                     placeholder="Mood, sync brief, PRO, or artist..."
-                    className="flex-1 rounded-[12px] border border-[#252525] bg-[#0D0D0D] px-3 py-2.5 text-xs text-[#F4F4F4] focus:border-[#C6FF00] focus:outline-none"
+                    className="flex-1 rounded-[12px] border border-[#2e221b] bg-[#120d0a] px-3 py-2.5 text-xs text-[#f4eae0] focus:border-[#e8863c] focus:outline-none"
                   />
-                  <label className="flex cursor-pointer items-center justify-center rounded-[12px] border border-[#333333] bg-[#1A1A1A] px-3 text-[#F4F4F4] hover:border-[#C6FF00]">
+                  <label className="flex cursor-pointer items-center justify-center rounded-[12px] border border-[#463327] bg-[#211813] px-3 text-[#f4eae0] hover:border-[#e8863c]">
                     <ImagePlus className="h-4 w-4" />
                     <input type="file" accept="image/*" className="hidden" onChange={handleAttachImage} />
                   </label>
                 </div>
 
                 {imagePreview && (
-                  <div className="mt-2.5 flex items-center gap-2 rounded-xl border border-[#252525] bg-[#141414] p-2">
+                  <div className="mt-2.5 flex items-center gap-2 rounded-xl border border-[#2e221b] bg-[#18120e] p-2">
                     <img src={imagePreview} alt="Cover art" className="h-10 w-10 rounded-lg object-cover" />
-                    <span className="flex-1 text-[11px] text-[#939393]">Cover artwork attached for visual rerank</span>
+                    <span className="flex-1 text-[11px] text-[#cbb8a4]">Cover artwork attached for visual rerank</span>
                     <button
                       type="button"
                       onClick={() => {
@@ -572,7 +572,7 @@ export const IntelligenceSheet: React.FC = () => {
                         setImageBase64(null);
                         setImageMime(null);
                       }}
-                      className="text-[#939393] hover:text-white cursor-pointer"
+                      className="text-[#cbb8a4] hover:text-white cursor-pointer"
                     >
                       <X className="h-4 w-4" />
                     </button>
@@ -596,7 +596,7 @@ export const IntelligenceSheet: React.FC = () => {
                       key={qq}
                       type="button"
                       onClick={() => setMatchQuery(qq)}
-                      className="rounded-lg border border-[#252525] bg-[#1A1A1A] px-2.5 py-1 text-[10px] text-[#939393] hover:border-[#C6FF00]/50 hover:text-[#F4F4F4] cursor-pointer"
+                      className="rounded-lg border border-[#2e221b] bg-[#211813] px-2.5 py-1 text-[10px] text-[#cbb8a4] hover:border-[#e8863c]/50 hover:text-[#f4eae0] cursor-pointer"
                     >
                       {qq}
                     </button>
@@ -607,34 +607,34 @@ export const IntelligenceSheet: React.FC = () => {
                   type="button"
                   onClick={runSmartMatch}
                   disabled={matchRunning}
-                  className="mt-3 flex w-full items-center justify-center gap-2 rounded-[12px] bg-[#C6FF00] py-2.5 text-xs font-bold text-black hover:bg-[#DBFF5C] disabled:opacity-50 cursor-pointer"
+                  className="mt-3 flex w-full items-center justify-center gap-2 rounded-[12px] bg-[#e8863c] py-2.5 text-xs font-bold text-black hover:bg-[#f09a56] disabled:opacity-50 cursor-pointer"
                 >
                   {matchRunning ? <Loader2 className="h-4 w-4 animate-spin" /> : <Network className="h-4 w-4" />}
                   {matchRunning ? 'Matching...' : 'Run Smart Match'}
                 </button>
               </LukuluGlassCard>
 
-              {matchNote && <div className="text-[11px] text-[#939393]">{matchNote}</div>}
+              {matchNote && <div className="text-[11px] text-[#cbb8a4]">{matchNote}</div>}
 
               <div className="space-y-2">
                 {matchResults.map((c) => (
                   <div
                     key={c.key}
-                    className="rounded-[16px] border border-[#252525] bg-[#141414] p-3"
+                    className="rounded-[16px] border border-[#2e221b] bg-[#18120e] p-3"
                   >
                     <div className="flex items-start justify-between gap-2">
                       <div className="min-w-0">
                         <div className="flex items-center gap-2">
-                          <span className="truncate text-xs font-bold text-[#F4F4F4]">{c.title}</span>
+                          <span className="truncate text-xs font-bold text-[#f4eae0]">{c.title}</span>
                           <StatusPill text={`${c.similarityPct}%`} tone={c.similarityPct >= 65 ? 'lime' : 'gold'} />
                         </div>
-                        <div className="mt-0.5 text-[11px] text-[#939393]">{c.subtitle}</div>
-                        <div className="mt-1 text-[10px] text-[#D4AF37]">{c.reason}</div>
+                        <div className="mt-0.5 text-[11px] text-[#cbb8a4]">{c.subtitle}</div>
+                        <div className="mt-1 text-[10px] text-[#b38b42]">{c.reason}</div>
                       </div>
                       <button
                         type="button"
                         onClick={() => jumpToCandidate(c)}
-                        className="shrink-0 rounded-xl border border-[#333333] bg-[#1A1A1A] p-2 text-[#C6FF00] hover:border-[#C6FF00] cursor-pointer"
+                        className="shrink-0 rounded-xl border border-[#463327] bg-[#211813] p-2 text-[#e8863c] hover:border-[#e8863c] cursor-pointer"
                         title="Jump to item"
                       >
                         <ArrowRight className="h-3.5 w-3.5" />
@@ -649,10 +649,10 @@ export const IntelligenceSheet: React.FC = () => {
           {mode === 'RESEARCH' && (
             <>
               <LukuluGlassCard hero>
-                <div className="text-[10px] font-bold uppercase tracking-wider text-[#C6FF00]">
+                <div className="text-[10px] font-bold uppercase tracking-wider text-[#e8863c]">
                   Autonomous Web Research
                 </div>
-                <p className="mt-1 text-[11px] text-[#939393]">
+                <p className="mt-1 text-[11px] text-[#cbb8a4]">
                   Google Search grounded briefs for SA PRO rules, radio/playlist curators, and Expand brand sponsors.
                 </p>
                 <div className="mt-3 flex gap-1.5 overflow-x-auto pb-1">
@@ -672,7 +672,7 @@ export const IntelligenceSheet: React.FC = () => {
                   value={researchPrompt}
                   onChange={(e) => setResearchPrompt(e.target.value)}
                   rows={3}
-                  className="mt-3 w-full rounded-[12px] border border-[#252525] bg-[#0D0D0D] px-3 py-2 text-xs text-[#F4F4F4] focus:border-[#C6FF00] focus:outline-none"
+                  className="mt-3 w-full rounded-[12px] border border-[#2e221b] bg-[#120d0a] px-3 py-2 text-xs text-[#f4eae0] focus:border-[#e8863c] focus:outline-none"
                 />
                 {researchError && (
                   <div className="mt-2 rounded-xl border border-[#FF6B5A]/40 bg-[#FF6B5A]/10 px-3 py-2 text-[11px] text-[#FF6B5A]">
@@ -683,7 +683,7 @@ export const IntelligenceSheet: React.FC = () => {
                   type="button"
                   onClick={runDeepResearch}
                   disabled={researchRunning}
-                  className="mt-3 flex w-full items-center justify-center gap-2 rounded-[12px] bg-[#C6FF00] py-2.5 text-xs font-bold text-black hover:bg-[#DBFF5C] disabled:opacity-50 cursor-pointer"
+                  className="mt-3 flex w-full items-center justify-center gap-2 rounded-[12px] bg-[#e8863c] py-2.5 text-xs font-bold text-black hover:bg-[#f09a56] disabled:opacity-50 cursor-pointer"
                 >
                   {researchRunning ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />}
                   {researchRunning ? 'Researching Live Web...' : 'START DEEP RESEARCH'}
@@ -695,7 +695,7 @@ export const IntelligenceSheet: React.FC = () => {
                   <div className="flex items-start justify-between gap-2">
                     <div>
                       <StatusPill text={activeReport.category} tone="gold" />
-                      <h3 className="mt-1.5 font-display text-sm font-bold text-[#F4F4F4]">{activeReport.topic}</h3>
+                      <h3 className="mt-1.5 font-display text-sm font-bold text-[#f4eae0]">{activeReport.topic}</h3>
                     </div>
                     <div className="flex gap-1">
                       <button
@@ -704,7 +704,7 @@ export const IntelligenceSheet: React.FC = () => {
                           await copyTextToClipboard(activeReport.summaryMarkdown);
                           notify('Report copied to clipboard.', 'success');
                         }}
-                        className="rounded-lg border border-[#252525] bg-[#1A1A1A] p-2 text-[#939393] hover:text-white cursor-pointer"
+                        className="rounded-lg border border-[#2e221b] bg-[#211813] p-2 text-[#cbb8a4] hover:text-white cursor-pointer"
                         title="Copy report"
                       >
                         <Copy className="h-3.5 w-3.5" />
@@ -724,7 +724,7 @@ export const IntelligenceSheet: React.FC = () => {
                             generated: true,
                           })
                         }
-                        className="rounded-lg border border-[#252525] bg-[#1A1A1A] p-2 text-[#C6FF00] hover:border-[#C6FF00] cursor-pointer"
+                        className="rounded-lg border border-[#2e221b] bg-[#211813] p-2 text-[#e8863c] hover:border-[#e8863c] cursor-pointer"
                         title="Create follow-up task"
                       >
                         <Plus className="h-3.5 w-3.5" />
@@ -732,26 +732,26 @@ export const IntelligenceSheet: React.FC = () => {
                       <button
                         type="button"
                         onClick={() => deleteResearchReport(activeReport.id)}
-                        className="rounded-lg border border-[#252525] bg-[#1A1A1A] p-2 text-[#FF6B5A] hover:border-[#FF6B5A] cursor-pointer"
+                        className="rounded-lg border border-[#2e221b] bg-[#211813] p-2 text-[#FF6B5A] hover:border-[#FF6B5A] cursor-pointer"
                         title="Delete report"
                       >
                         <Trash2 className="h-3.5 w-3.5" />
                       </button>
                     </div>
                   </div>
-                  <div className="mt-3 whitespace-pre-wrap rounded-xl border border-[#252525] bg-[#0D0D0D] p-3 text-xs leading-relaxed text-[#F4F4F4]">
+                  <div className="mt-3 whitespace-pre-wrap rounded-xl border border-[#2e221b] bg-[#120d0a] p-3 text-xs leading-relaxed text-[#f4eae0]">
                     {activeReport.summaryMarkdown}
                   </div>
                   {activeCitations.length > 0 && (
                     <div className="mt-3 space-y-1.5">
-                      <div className="text-[10px] font-bold uppercase text-[#939393]">Citations</div>
+                      <div className="text-[10px] font-bold uppercase text-[#cbb8a4]">Citations</div>
                       <div className="flex flex-wrap gap-1.5">
                         {activeCitations.map((cit, idx) => (
                           <button
                             key={`${cit.uri}-${idx}`}
                             type="button"
                             onClick={() => openExternalUrl(cit.uri)}
-                            className="inline-flex items-center gap-1 rounded-lg border border-[#333333] bg-[#1A1A1A] px-2 py-1 text-[10px] text-[#C6FF00] hover:border-[#C6FF00] cursor-pointer"
+                            className="inline-flex items-center gap-1 rounded-lg border border-[#463327] bg-[#211813] px-2 py-1 text-[10px] text-[#e8863c] hover:border-[#e8863c] cursor-pointer"
                           >
                             <ExternalLink className="h-3 w-3" />
                             <span className="max-w-[180px] truncate">{cit.title || cit.domain}</span>
@@ -765,7 +765,7 @@ export const IntelligenceSheet: React.FC = () => {
 
               {researchReports.length > 1 && (
                 <div className="space-y-1.5">
-                  <div className="text-[10px] font-bold uppercase text-[#939393]">Saved Reports ({researchReports.length})</div>
+                  <div className="text-[10px] font-bold uppercase text-[#cbb8a4]">Saved Reports ({researchReports.length})</div>
                   {researchReports.map((r) => (
                     <button
                       key={r.id}
@@ -773,8 +773,8 @@ export const IntelligenceSheet: React.FC = () => {
                       onClick={() => setActiveReportId(r.id)}
                       className={`flex w-full items-center justify-between rounded-xl border px-3 py-2 text-left text-xs cursor-pointer ${
                         activeReport?.id === r.id
-                          ? 'border-[#C6FF00] bg-[#C6FF00]/10 text-[#C6FF00]'
-                          : 'border-[#252525] bg-[#141414] text-[#F4F4F4]'
+                          ? 'border-[#e8863c] bg-[#e8863c]/10 text-[#e8863c]'
+                          : 'border-[#2e221b] bg-[#18120e] text-[#f4eae0]'
                       }`}
                     >
                       <span className="truncate">{r.topic}</span>
@@ -789,10 +789,10 @@ export const IntelligenceSheet: React.FC = () => {
           {mode === 'DECIDE' && (
             <>
               <LukuluGlassCard hero>
-                <div className="text-[10px] font-bold uppercase tracking-wider text-[#C6FF00]">
+                <div className="text-[10px] font-bold uppercase tracking-wider text-[#e8863c]">
                   Calibrated Sort, Score & Decide
                 </div>
-                <p className="mt-1 text-[11px] text-[#939393]">
+                <p className="mt-1 text-[11px] text-[#cbb8a4]">
                   Run 0–100 audits across PRO readiness, Invite CRM follow-ups, and open backlog blockers.
                 </p>
                 <div className="mt-3 space-y-2">
@@ -805,15 +805,15 @@ export const IntelligenceSheet: React.FC = () => {
                         onClick={() => runDecisionBatch(b.id)}
                         className={`flex w-full items-center justify-between gap-2 rounded-[12px] border p-3 text-left transition-colors cursor-pointer ${
                           selected
-                            ? 'border-[#C6FF00] bg-[#1A1A1A]'
-                            : 'border-[#252525] bg-transparent hover:border-[#333333]'
+                            ? 'border-[#e8863c] bg-[#211813]'
+                            : 'border-[#2e221b] bg-transparent hover:border-[#463327]'
                         }`}
                       >
                         <div className="min-w-0">
-                          <div className={`text-xs font-bold ${selected ? 'text-[#C6FF00]' : 'text-[#F4F4F4]'}`}>
+                          <div className={`text-xs font-bold ${selected ? 'text-[#e8863c]' : 'text-[#f4eae0]'}`}>
                             {b.title}
                           </div>
-                          <div className="text-[10px] text-[#939393]">{b.subtitle}</div>
+                          <div className="text-[10px] text-[#cbb8a4]">{b.subtitle}</div>
                         </div>
                         <StatusPill text={selected ? 'SELECTED' : 'RUN'} tone={selected ? 'solidLime' : 'lime'} />
                       </button>
@@ -829,7 +829,7 @@ export const IntelligenceSheet: React.FC = () => {
                   type="button"
                   onClick={() => runDecisionBatch(selectedBatch)}
                   disabled={decideRunning}
-                  className="mt-3 flex w-full items-center justify-center gap-2 rounded-[12px] bg-[#C6FF00] py-2.5 text-xs font-bold text-black hover:bg-[#DBFF5C] disabled:opacity-50 cursor-pointer"
+                  className="mt-3 flex w-full items-center justify-center gap-2 rounded-[12px] bg-[#e8863c] py-2.5 text-xs font-bold text-black hover:bg-[#f09a56] disabled:opacity-50 cursor-pointer"
                 >
                   {decideRunning ? <Loader2 className="h-4 w-4 animate-spin" /> : <ClipboardList className="h-4 w-4" />}
                   {decideRunning ? 'Evaluating Batch...' : 'Score Selected Batch'}
@@ -838,17 +838,17 @@ export const IntelligenceSheet: React.FC = () => {
 
               <div className="space-y-2">
                 {visibleAudits.map((a) => (
-                  <div key={a.id} className="rounded-[16px] border border-[#252525] bg-[#141414] p-3">
+                  <div key={a.id} className="rounded-[16px] border border-[#2e221b] bg-[#18120e] p-3">
                     <div className="flex items-start justify-between gap-2">
                       <div className="min-w-0 flex-1">
                         <div className="flex flex-wrap items-center gap-2">
-                          <span className="truncate text-xs font-bold text-[#F4F4F4]">{a.targetTitle}</span>
+                          <span className="truncate text-xs font-bold text-[#f4eae0]">{a.targetTitle}</span>
                           <StatusPill
                             text={`${a.verdict} • ${a.score}`}
                             tone={a.verdict === 'PASS' ? 'green' : a.verdict === 'REVIEW' ? 'gold' : 'coral'}
                           />
                         </div>
-                        <p className="mt-1 text-[11px] text-[#939393]">{a.rationale}</p>
+                        <p className="mt-1 text-[11px] text-[#cbb8a4]">{a.rationale}</p>
                       </div>
                       <button
                         type="button"
@@ -857,7 +857,7 @@ export const IntelligenceSheet: React.FC = () => {
                         className={`shrink-0 inline-flex items-center gap-1 rounded-xl border px-2.5 py-1.5 text-[10px] font-bold cursor-pointer ${
                           a.applied
                             ? 'border-[#4ADE80]/40 bg-[#4ADE80]/15 text-[#4ADE80]'
-                            : 'border-[#C6FF00]/40 bg-[#C6FF00]/15 text-[#C6FF00] hover:bg-[#C6FF00] hover:text-black'
+                            : 'border-[#e8863c]/40 bg-[#e8863c]/15 text-[#e8863c] hover:bg-[#e8863c] hover:text-black'
                         }`}
                       >
                         {a.applied && <CheckCircle2 className="h-3 w-3" />}

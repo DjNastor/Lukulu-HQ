@@ -9,7 +9,9 @@ import {
   ExternalLink,
   FileCheck2,
   Globe,
+  HardDrive,
   KeyRound,
+  Mail,
   Megaphone,
   Radio,
   ShieldCheck,
@@ -17,10 +19,14 @@ import {
   UserPlus,
   Wallet,
 } from 'lucide-react';
-import { AppRoute, LabelReferenceData } from '../types/models';
+import { ActiveUrls, AppRoute, LabelReferenceData } from '../types/models';
 import { useLukulu } from '../context/LukuluContext';
+import { useWorkspace } from '../context/WorkspaceContext';
 import { DashboardAnalyticsCard, DashboardPortalsCard } from '../components/DashboardSections';
+import { DashboardQuickActionToolbar } from '../components/DashboardQuickActionToolbar';
+import { GoogleSignInButton } from '../components/GoogleSignInButton';
 import { LukuluGlassCard, SelectablePill, StatusPill, VinylDiscGraphic } from '../components/LukuluUI';
+import { openExternalUrl } from '../utils/browserActions';
 
 const LAUNCHPAD: Array<{
   route: AppRoute;
@@ -29,20 +35,22 @@ const LAUNCHPAD: Array<{
   accent: string;
   icon: React.ComponentType<{ className?: string }>;
 }> = [
-  { route: 'Analytics', title: 'Analytics Dashboard', subtitle: 'Royalties, cadence & reach', accent: 'text-[#C6FF00]', icon: BarChart3 },
-  { route: 'PlatformVault', title: 'Platform Access Vault', subtitle: 'Encrypted logins & quick open', accent: 'text-[#4ADE80]', icon: KeyRound },
-  { route: 'ReleasePlanner', title: 'Release Planner', subtitle: 'Digital Retro 2026 & score', accent: 'text-[#D4AF37]', icon: Disc3 },
-  { route: 'RadioPlug', title: 'Radio Plug Desk', subtitle: 'Compilers, QC & pitches', accent: 'text-[#FF9A1A]', icon: Radio },
-  { route: 'SocialDesk', title: 'Social Desk', subtitle: 'IG/FB blueprints & AI copy', accent: 'text-[#FF8AB5]', icon: Megaphone },
-  { route: 'ApprovalsReports', title: 'Approvals & Reports', subtitle: 'AI ops brief & sign-off gates', accent: 'text-[#7AA8FF]', icon: ShieldCheck },
-  { route: 'InviteFollowUp', title: 'Invite Follow-Up CRM', subtitle: 'Fans/DJs & 4-day nudges', accent: 'text-[#FF9A1A]', icon: UserPlus },
-  { route: 'RoyaltiesDeals', title: 'Royalties & Deals', subtitle: 'Content Connect & Expand', accent: 'text-[#D4AF37]', icon: Wallet },
-  { route: 'Forms', title: 'Forms & Rights Desk', subtitle: '100% splits & PRO evidence', accent: 'text-[#C6FF00]', icon: FileCheck2 },
-  { route: 'EcosystemHub', title: 'Ecosystem Hub', subtitle: 'GitHub, Drive & 23 portals', accent: 'text-[#4ADE80]', icon: Globe },
+  { route: 'Catalog', title: 'Music Distribution & Catalog', subtitle: 'Tracks, ISRCs & Symphonic CSV', accent: 'text-[#e8863c]', icon: Disc3 },
+  { route: 'SocialDesk', title: 'Social Media Desk', subtitle: 'IG/FB campaigns & live launchers', accent: 'text-[#ff8ab5]', icon: Megaphone },
+  { route: 'ReleasePlanner', title: 'Release Planner', subtitle: 'Digital Retro 2026 & Symphonic QC', accent: 'text-[#d8b165]', icon: TrendingUp },
+  { route: 'RadioPlug', title: 'Radio Plug Desk', subtitle: 'Compilers, QC & pitches', accent: 'text-[#f2aa6b]', icon: Radio },
+  { route: 'Analytics', title: 'Analytics Dashboard', subtitle: 'Royalties, cadence & reach', accent: 'text-[#4ade80]', icon: BarChart3 },
+  { route: 'PlatformVault', title: 'Platform Access Vault', subtitle: 'Encrypted logins & quick open', accent: 'text-[#4ade80]', icon: KeyRound },
+  { route: 'ApprovalsReports', title: 'Approvals & Reports', subtitle: 'Ops brief & sign-off gates', accent: 'text-[#7aa8ff]', icon: ShieldCheck },
+  { route: 'InviteFollowUp', title: 'Invite Follow-Up CRM', subtitle: 'Fans/DJs & 4-day nudges', accent: 'text-[#e8863c]', icon: UserPlus },
+  { route: 'RoyaltiesDeals', title: 'Royalties & Deals', subtitle: 'Content Connect & Expand', accent: 'text-[#d8b165]', icon: Wallet },
+  { route: 'Forms', title: 'Forms & Rights Desk', subtitle: '100% splits & PRO evidence', accent: 'text-[#e8863c]', icon: FileCheck2 },
+  { route: 'GoogleWorkspace', title: 'Google Drive, Calendar & Gmail', subtitle: 'Files, schedule & label inbox', accent: 'text-[#7aa8ff]', icon: HardDrive },
+  { route: 'EcosystemHub', title: 'Ecosystem Hub', subtitle: 'GitHub, Drive & 23 portals', accent: 'text-[#4ade80]', icon: Globe },
 ];
 
 const STUDIO_ASSETS = [
-  { src: '/images/img_studio_durban.jpg', title: 'Durban HQ Studio', sub: 'AfroTech Mastering' },
+  { src: '/images/img_studio_durban.jpg', title: 'Lukulu Studio', sub: 'AfroTech & Afro House Mastering' },
   { src: '/images/img_phushi_plan.jpg', title: 'Phushi Plan Music', sub: 'Publishing & A&R' },
   { src: '/images/img_lukulu_recordings.jpg', title: 'Lukulu Recordings', sub: 'Label Desk & Catalog' },
   { src: '/images/img_phushi_music.jpg', title: 'DJ Nastor Archive', sub: 'Live & Release Vault' },
@@ -55,13 +63,16 @@ export const DashboardScreen: React.FC = () => {
     tasks,
     invites,
     brandDeals,
-    radioPitches,
+    socialPosts,
+    integrations,
+    githubInfo,
     setRoute,
     updateProfile,
     toggleTaskStatus,
     generateReviewSchedule,
     exportTasksIcs,
   } = useLukulu();
+  const { needsAuth, user, isLoggingIn, handleLogin, setActiveTab } = useWorkspace();
 
   const [schedulerOpen, setSchedulerOpen] = useState(false);
   const [assetsOpen, setAssetsOpen] = useState(false);
@@ -86,6 +97,10 @@ export const DashboardScreen: React.FC = () => {
     () => brandDeals.filter((d) => d.status !== 'Delivered').length,
     [brandDeals]
   );
+  const reachablePortalsCount = useMemo(
+    () => integrations.filter((i) => i.status === 'Active').length,
+    [integrations]
+  );
 
   const applyPresetDays = (days: number) => {
     const start = new Date();
@@ -101,117 +116,284 @@ export const DashboardScreen: React.FC = () => {
   };
 
   return (
-    <div className="space-y-4">
-      {/* Hero Card */}
-      <LukuluGlassCard hero borderAccent="border-[#C6FF00]/25" className="relative overflow-hidden">
-        <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-          <div className="min-w-0 flex-1 space-y-3">
-            <div className="flex flex-wrap items-center gap-2">
-              <StatusPill text="LIVE SYNC" tone="green" />
-              <StatusPill text={`${tracks.length} TRACKS`} tone="lime" />
-              <StatusPill text={`${openTasks.length} OPEN`} tone="gold" />
+    <div className="space-y-6">
+      {/* Lukulu Recordings Command Hero */}
+      <section className="relative overflow-hidden rounded-[20px] border border-[#463327] bg-[#16100c] p-5 sm:p-7">
+        <div className="grid grid-cols-1 items-center gap-6 lg:grid-cols-12">
+          <div className="space-y-4 lg:col-span-7">
+            <div className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#e8863c]">
+              Music. Education. Technology.
             </div>
 
-            <div>
-              <h1 className="font-display text-2xl font-extrabold tracking-tight text-white sm:text-3xl">
-                LUKULU RECORDINGS
-              </h1>
-              <p className="mt-1 text-xs text-[#939393]">
-                Full Automation HQ v32 • Durban / Johannesburg • Afro House, AfroTech & Gqom
-              </p>
-            </div>
+            <h1 className="font-display text-3xl font-extrabold tracking-tight text-[#f4eae0] sm:text-4xl">
+              LUKULU RECORDINGS
+            </h1>
 
-            <div className="flex flex-wrap gap-2">
+            <p className="max-w-xl text-sm leading-relaxed text-[#b5a699]">
+              An independent African music & audio technology ecosystem from Ladysmith, Durban & Johannesburg.
+              Run global DSP music distribution, social media campaigns, PRO rights & royalties from one connected headquarters.
+            </p>
+
+            <div className="flex flex-wrap gap-2.5 pt-1">
               <button
                 type="button"
-                onClick={() => setRoute('ReleasePlanner')}
-                className="rounded-xl bg-[#C6FF00] px-3.5 py-2 text-xs font-bold text-black hover:bg-[#DBFF5C] cursor-pointer"
+                onClick={() => setRoute('Catalog')}
+                className="rounded-lg bg-[#e8863c] px-4 py-2.5 text-xs font-bold text-[#120d0a] hover:bg-[#f29d5b] cursor-pointer"
               >
-                Release Planner
+                Music Distribution ({tracks.length.toLocaleString()})
               </button>
               <button
                 type="button"
-                onClick={() => setRoute('RadioPlug')}
-                className="rounded-xl border border-[#333333] bg-[#1A1A1A] px-3.5 py-2 text-xs font-semibold text-[#F4F4F4] hover:border-[#C6FF00] cursor-pointer"
+                onClick={() => setRoute('SocialDesk')}
+                className="rounded-lg border border-[#c87a32]/60 bg-[#221914] px-4 py-2.5 text-xs font-semibold text-[#f4eae0] hover:border-[#e8863c] cursor-pointer"
               >
-                Radio Plug ({radioPitches.length})
+                Social Media Desk ({socialPosts.length})
               </button>
               <button
                 type="button"
                 onClick={() => setRoute('EcosystemHub')}
-                className="rounded-xl border border-[#333333] bg-[#1A1A1A] px-3.5 py-2 text-xs font-semibold text-[#F4F4F4] hover:border-[#D4AF37] cursor-pointer"
+                className="rounded-lg border border-[#463327] bg-[#18120e] px-4 py-2.5 text-xs font-semibold text-[#d8b165] hover:border-[#b38b42] cursor-pointer"
               >
-                Hub
+                Connected Portals ({reachablePortalsCount}/{integrations.length})
               </button>
             </div>
           </div>
 
-          <VinylDiscGraphic size={118} className="hidden sm:block" />
+          <div className="relative lg:col-span-5">
+            <div className="hero-frame overflow-hidden bg-[#120d0a]">
+              <img
+                src="/images/img_studio_durban.jpg"
+                alt="Lukulu Recordings Studio"
+                className="h-52 w-full object-cover sm:h-60"
+              />
+            </div>
+            <div className="mt-2.5 flex items-center justify-between text-[11px] text-[#b5a699]">
+              <span>Afro House · Afro-Tech · 3-Step · Gqom</span>
+              <span className="font-tech text-[#d8b165]">
+                {githubInfo ? `GitHub: ${githubInfo.defaultBranch}` : 'Durban / Ladysmith'}
+              </span>
+            </div>
+          </div>
         </div>
 
-        {/* Linked Google Portals Switcher */}
-        <div className="mt-4 border-t border-[#252525] pt-3">
-          <div className="mb-1.5 text-[10px] font-semibold uppercase tracking-wider text-[#6B655E]">
-            Linked Workspace Account
+        {/* Workspace Account & Live KPI Strip */}
+        <div className="mt-6 border-t border-[#2e221b] pt-4">
+          <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+            <div className="flex flex-wrap items-center gap-1.5">
+              <span className="mr-1 text-[10px] font-semibold uppercase tracking-wider text-[#847366]">
+                Workspace Account:
+              </span>
+              {LabelReferenceData.linkedPortalAccounts.map((acc) => (
+                <SelectablePill
+                  key={acc}
+                  label={acc}
+                  selected={profile.portalLoginEmail === acc}
+                  onClick={() => updateProfile({ portalLoginEmail: acc })}
+                />
+              ))}
+            </div>
+            <VinylDiscGraphic size={44} className="hidden sm:block" />
           </div>
-          <div className="flex gap-1.5 overflow-x-auto pb-1">
-            {LabelReferenceData.linkedPortalAccounts.map((acc) => (
-              <SelectablePill
-                key={acc}
-                label={acc}
-                selected={profile.portalLoginEmail === acc}
-                onClick={() => updateProfile({ portalLoginEmail: acc })}
-              />
+
+          <div className="mt-4 grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+            {[
+              { label: 'Catalog Tracks', value: tracks.length.toLocaleString(), tone: 'text-[#e8863c]', route: 'Catalog' as AppRoute },
+              { label: 'Missing Metadata', value: missingMetaCount.toLocaleString(), tone: missingMetaCount > 0 ? 'text-[#ff6b5a]' : 'text-[#4ade80]', route: 'Catalog' as AppRoute },
+              { label: 'Active Brand Deals', value: activeDealsCount.toString(), tone: 'text-[#d8b165]', route: 'RoyaltiesDeals' as AppRoute },
+              { label: 'Invite CRM', value: invites.length.toString(), tone: 'text-[#f2aa6b]', route: 'InviteFollowUp' as AppRoute },
+            ].map((k) => (
+              <button
+                key={k.label}
+                type="button"
+                onClick={() => setRoute(k.route)}
+                className="rounded-xl border border-[#2e221b] bg-[#120d0a]/80 p-3 text-left transition-colors hover:border-[#c87a32] cursor-pointer"
+              >
+                <div className="text-[11px] text-[#b5a699]">{k.label}</div>
+                <div className={`font-tech mt-1 text-xl font-bold ${k.tone}`}>{k.value}</div>
+              </button>
             ))}
           </div>
         </div>
+      </section>
 
-        {/* 4 KPI Cells */}
-        <div className="mt-4 grid grid-cols-2 gap-2.5 sm:grid-cols-4">
-          {[
-            { label: 'CATALOG', value: tracks.length.toLocaleString(), tone: 'text-[#C6FF00]', route: 'Catalog' as AppRoute },
-            { label: 'MISSING META', value: missingMetaCount.toLocaleString(), tone: missingMetaCount > 0 ? 'text-[#FF6B5A]' : 'text-[#4ADE80]', route: 'Catalog' as AppRoute },
-            { label: 'BRAND DEALS', value: activeDealsCount.toString(), tone: 'text-[#D4AF37]', route: 'RoyaltiesDeals' as AppRoute },
-            { label: 'INVITE CRM', value: invites.length.toString(), tone: 'text-[#FF9A1A]', route: 'InviteFollowUp' as AppRoute },
-          ].map((k) => (
+      {/* Instant Music Distribution & Social Desk Quick-Action Toolbar */}
+      <DashboardQuickActionToolbar />
+
+      {/* Three Business Divisions (Lukulu Recordings Core Structure) */}
+      <section className="space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 className="font-display text-lg font-bold text-[#f4eae0]">Three Business Divisions</h2>
+          <span className="text-xs text-[#b5a699]">Direct access across Label, Academy & Marketplace</span>
+        </div>
+        <div className="zulu-pattern-strip opacity-75" aria-hidden="true" />
+
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+          {/* 01 — Record Label */}
+          <div className="flex flex-col justify-between rounded-2xl border border-[#2e221b] bg-[#18120e] p-4">
+            <div>
+              <div className="font-tech text-[11px] font-semibold text-[#e8863c]">01 — Record Label</div>
+              <h3 className="mt-1 font-display text-base font-bold text-[#f4eae0]">Music, Distribution & Rights</h3>
+              <p className="mt-1.5 text-xs leading-relaxed text-[#b5a699]">
+                Catalog releases, Symphonic DSP delivery, Digital Retro rollout & SAMRO/CAPASSO/SAMPRA split sheets.
+              </p>
+              <div className="mt-3 flex flex-wrap gap-1.5">
+                <button type="button" onClick={() => setRoute('Catalog')} className="rounded-md border border-[#3a2a20] bg-[#221914] px-2.5 py-1 text-[11px] text-[#f4eae0] hover:border-[#e8863c] cursor-pointer">
+                  Catalog
+                </button>
+                <button type="button" onClick={() => setRoute('ReleasePlanner')} className="rounded-md border border-[#3a2a20] bg-[#221914] px-2.5 py-1 text-[11px] text-[#f4eae0] hover:border-[#e8863c] cursor-pointer">
+                  Releases
+                </button>
+                <button type="button" onClick={() => setRoute('Forms')} className="rounded-md border border-[#3a2a20] bg-[#221914] px-2.5 py-1 text-[11px] text-[#f4eae0] hover:border-[#e8863c] cursor-pointer">
+                  Rights & Splits
+                </button>
+              </div>
+            </div>
             <button
-              key={k.label}
               type="button"
-              onClick={() => setRoute(k.route)}
-              className="rounded-[14px] border border-[#252525] bg-[#0D0D0D] p-3 text-left hover:border-[#C6FF00]/50 cursor-pointer"
+              onClick={() => setRoute('Catalog')}
+              className="mt-4 w-full rounded-lg bg-[#e8863c] py-2 text-xs font-bold text-[#120d0a] hover:bg-[#f29d5b] cursor-pointer"
             >
-              <div className="text-[10px] font-semibold uppercase tracking-wider text-[#939393]">{k.label}</div>
-              <div className={`mt-1 font-display text-xl font-extrabold ${k.tone}`}>{k.value}</div>
+              Open Record Label
             </button>
-          ))}
+          </div>
+
+          {/* 02 — Academy */}
+          <div className="flex flex-col justify-between rounded-2xl border border-[#2e221b] bg-[#18120e] p-4">
+            <div>
+              <div className="font-tech text-[11px] font-semibold text-[#d8b165]">02 — Academy</div>
+              <h3 className="mt-1 font-display text-base font-bold text-[#f4eae0]">Music Production & Business</h3>
+              <p className="mt-1.5 text-xs leading-relaxed text-[#b5a699]">
+                Lukulu Academy courses, Reason & production curriculum, student/DJ community CRM & scheduled tasks.
+              </p>
+              <div className="mt-3 flex flex-wrap gap-1.5">
+                <button type="button" onClick={() => setRoute('InviteFollowUp')} className="rounded-md border border-[#3a2a20] bg-[#221914] px-2.5 py-1 text-[11px] text-[#f4eae0] hover:border-[#e8863c] cursor-pointer">
+                  Community CRM
+                </button>
+                <button type="button" onClick={() => setRoute('Calendar')} className="rounded-md border border-[#3a2a20] bg-[#221914] px-2.5 py-1 text-[11px] text-[#f4eae0] hover:border-[#e8863c] cursor-pointer">
+                  Schedule
+                </button>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={() => openExternalUrl(ActiveUrls.LAR_MAIN_WEB)}
+              className="mt-4 inline-flex w-full items-center justify-center gap-1.5 rounded-lg bg-[#c87a32] py-2 text-xs font-bold text-[#120d0a] hover:bg-[#e8863c] cursor-pointer"
+            >
+              <ExternalLink className="h-3.5 w-3.5" /> Open Academy Portal
+            </button>
+          </div>
+
+          {/* 03 — Store & Brand Promo */}
+          <div className="flex flex-col justify-between rounded-2xl border border-[#2e221b] bg-[#18120e] p-4">
+            <div>
+              <div className="font-tech text-[11px] font-semibold text-[#4ade80]">03 — Promo & Commerce</div>
+              <h3 className="mt-1 font-display text-base font-bold text-[#f4eae0]">Social, Radio, Deals & Store</h3>
+              <p className="mt-1.5 text-xs leading-relaxed text-[#b5a699]">
+                IG/FB/TikTok promo campaigns, radio station pitching, Content Connect royalties & Expand brand syncs.
+              </p>
+              <div className="mt-3 flex flex-wrap gap-1.5">
+                <button type="button" onClick={() => setRoute('SocialDesk')} className="rounded-md border border-[#3a2a20] bg-[#221914] px-2.5 py-1 text-[11px] text-[#f4eae0] hover:border-[#e8863c] cursor-pointer">
+                  Social Desk
+                </button>
+                <button type="button" onClick={() => setRoute('RadioPlug')} className="rounded-md border border-[#3a2a20] bg-[#221914] px-2.5 py-1 text-[11px] text-[#f4eae0] hover:border-[#e8863c] cursor-pointer">
+                  Radio Plug
+                </button>
+                <button type="button" onClick={() => setRoute('RoyaltiesDeals')} className="rounded-md border border-[#3a2a20] bg-[#221914] px-2.5 py-1 text-[11px] text-[#f4eae0] hover:border-[#e8863c] cursor-pointer">
+                  Royalties
+                </button>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={() => openExternalUrl(ActiveUrls.LUKULU_WEB)}
+              className="mt-4 inline-flex w-full items-center justify-center gap-1.5 rounded-lg border border-[#c87a32]/60 bg-[#221914] py-2 text-xs font-bold text-[#f4eae0] hover:border-[#e8863c] cursor-pointer"
+            >
+              <ExternalLink className="h-3.5 w-3.5" /> Open Lukulu Web
+            </button>
+          </div>
+        </div>
+      </section>
+
+      {/* Google Workspace Live Strip */}
+      <LukuluGlassCard borderAccent="border-[#c87a32]/40">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <div className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#e8863c]">
+              Google Workspace Integration
+            </div>
+            <h2 className="font-display text-base font-bold text-[#f4eae0]">
+              Google Drive · Google Calendar · Gmail
+            </h2>
+            <p className="text-xs text-[#b5a699]">
+              {needsAuth
+                ? 'Sign in with Google to access Drive masters, Calendar events & Gmail inbox directly in Lukulu HQ.'
+                : `Connected as ${user?.email || user?.displayName}`}
+            </p>
+          </div>
+          {needsAuth ? (
+            <GoogleSignInButton onClick={handleLogin} loading={isLoggingIn} />
+          ) : (
+            <div className="flex flex-wrap gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  setActiveTab('DRIVE');
+                  setRoute('GoogleWorkspace');
+                }}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-[#463327] bg-[#221914] px-3 py-1.5 text-xs font-semibold text-[#f4eae0] hover:border-[#e8863c] cursor-pointer"
+              >
+                <HardDrive className="h-3.5 w-3.5 text-[#e8863c]" /> Drive
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setActiveTab('CALENDAR');
+                  setRoute('GoogleWorkspace');
+                }}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-[#463327] bg-[#221914] px-3 py-1.5 text-xs font-semibold text-[#f4eae0] hover:border-[#e8863c] cursor-pointer"
+              >
+                <CalendarPlus className="h-3.5 w-3.5 text-[#e8863c]" /> Calendar
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setActiveTab('GMAIL');
+                  setRoute('GoogleWorkspace');
+                }}
+                className="inline-flex items-center gap-1.5 rounded-lg bg-[#e8863c] px-3 py-1.5 text-xs font-bold text-[#120d0a] hover:bg-[#f29d5b] cursor-pointer"
+              >
+                <Mail className="h-3.5 w-3.5" /> Gmail
+              </button>
+            </div>
+          )}
         </div>
       </LukuluGlassCard>
 
-      {/* Analytics Summary Card */}
-      <DashboardAnalyticsCard />
-
-      {/* Relevant Portals Card */}
-      <DashboardPortalsCard />
+      {/* Analytics Summary + Relevant Portals */}
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+        <DashboardAnalyticsCard />
+        <DashboardPortalsCard />
+      </div>
 
       {/* Priority Queue Preview */}
       <LukuluGlassCard>
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h2 className="font-display text-base font-bold text-[#F4F4F4]">PRIORITY QUEUE</h2>
-            <p className="text-[10px] text-[#939393]">Top 5 open tasks ({openTasks.length} total open)</p>
+            <h2 className="font-display text-base font-bold text-[#f4eae0]">Priority Queue</h2>
+            <p className="text-[11px] text-[#b5a699]">Top 5 open actions ({openTasks.length.toLocaleString()} total open)</p>
           </div>
           <div className="flex gap-1.5">
             <button
               type="button"
               onClick={() => exportTasksIcs(openTasks.slice(0, 50))}
-              className="inline-flex items-center gap-1 rounded-full border border-[#333333] bg-[#1A1A1A] px-2.5 py-1 text-[10px] font-semibold text-[#D4AF37] hover:border-[#D4AF37] cursor-pointer"
+              className="inline-flex items-center gap-1 rounded-lg border border-[#463327] bg-[#221914] px-2.5 py-1.5 text-[11px] font-semibold text-[#d8b165] hover:border-[#e8863c] cursor-pointer"
             >
-              <CalendarPlus className="h-3 w-3" /> Export ICS
+              <CalendarPlus className="h-3.5 w-3.5" /> Export ICS
             </button>
             <button
               type="button"
               onClick={() => setRoute('Calendar')}
-              className="rounded-full border border-[#333333] bg-[#1A1A1A] px-2.5 py-1 text-[10px] font-semibold text-[#C6FF00] hover:border-[#C6FF00] cursor-pointer"
+              className="rounded-lg border border-[#463327] bg-[#221914] px-2.5 py-1.5 text-[11px] font-semibold text-[#e8863c] hover:border-[#e8863c] cursor-pointer"
             >
               View All →
             </button>
@@ -222,38 +404,38 @@ export const DashboardScreen: React.FC = () => {
           {openTasks.slice(0, 5).map((task) => (
             <div
               key={task.id}
-              className="flex items-center gap-3 rounded-[14px] border border-[#252525] bg-[#1A1A1A] px-3 py-2.5"
+              className="flex items-center gap-3 rounded-xl border border-[#2e221b] bg-[#221914] px-3 py-2.5"
             >
               <button
                 type="button"
                 onClick={() => toggleTaskStatus(task)}
-                className="text-[#6B655E] hover:text-[#4ADE80] cursor-pointer"
+                className="text-[#847366] hover:text-[#4ade80] cursor-pointer"
                 title="Mark Done"
               >
                 <CheckCircle2 className="h-4 w-4" />
               </button>
               <div className="min-w-0 flex-1">
-                <div className="truncate text-xs font-semibold text-[#F4F4F4]">{task.title}</div>
-                <div className="mt-0.5 flex flex-wrap items-center gap-2 text-[10px] text-[#939393]">
+                <div className="truncate text-xs font-semibold text-[#f4eae0]">{task.title}</div>
+                <div className="mt-0.5 flex flex-wrap items-center gap-2 text-[10px] text-[#b5a699]">
                   <span>{task.date || 'No date'}</span>
-                  {task.organization && <StatusPill text={task.organization} tone="gold" className="!px-1.5 !py-0 !text-[9px]" />}
+                  {task.organization && <StatusPill text={task.organization} tone="gold" />}
                 </div>
               </div>
             </div>
           ))}
           {openTasks.length === 0 && (
-            <div className="py-4 text-center text-xs text-[#939393]">All tasks cleared!</div>
+            <div className="py-4 text-center text-xs text-[#b5a699]">All tasks cleared!</div>
           )}
         </div>
       </LukuluGlassCard>
 
-      {/* 2-Column Label Launchpad */}
+      {/* Label Launchpad */}
       <div>
-        <div className="mb-2 flex items-center gap-2">
-          <TrendingUp className="h-4 w-4 text-[#C6FF00]" />
-          <h2 className="font-display text-base font-bold text-[#F4F4F4]">LABEL LAUNCHPAD</h2>
+        <div className="mb-3 flex items-center gap-2">
+          <TrendingUp className="h-4 w-4 text-[#e8863c]" />
+          <h2 className="font-display text-base font-bold text-[#f4eae0]">Label Office Launchpad</h2>
         </div>
-        <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
           {LAUNCHPAD.map((item) => {
             const Icon = item.icon;
             return (
@@ -261,16 +443,16 @@ export const DashboardScreen: React.FC = () => {
                 key={item.route}
                 type="button"
                 onClick={() => setRoute(item.route)}
-                className="flex items-center gap-3 rounded-[16px] border border-[#252525] bg-[#141414] p-3.5 text-left transition-colors hover:border-[#C6FF00]/50 cursor-pointer"
+                className="flex items-center gap-3 rounded-2xl border border-[#2e221b] bg-[#18120e] p-3.5 text-left transition-colors hover:border-[#c87a32] cursor-pointer"
               >
-                <div className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#252525] bg-[#1A1A1A] ${item.accent}`}>
+                <div className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#2e221b] bg-[#221914] ${item.accent}`}>
                   <Icon className="h-5 w-5" />
                 </div>
                 <div className="min-w-0 flex-1">
-                  <div className="truncate font-display text-sm font-bold text-[#F4F4F4]">{item.title}</div>
-                  <div className="truncate text-[11px] text-[#939393]">{item.subtitle}</div>
+                  <div className="truncate font-display text-sm font-bold text-[#f4eae0]">{item.title}</div>
+                  <div className="truncate text-[11px] text-[#b5a699]">{item.subtitle}</div>
                 </div>
-                <ExternalLink className="h-3.5 w-3.5 shrink-0 text-[#6B655E]" />
+                <ExternalLink className="h-3.5 w-3.5 shrink-0 text-[#847366]" />
               </button>
             );
           })}
@@ -285,14 +467,14 @@ export const DashboardScreen: React.FC = () => {
           className="flex w-full items-center justify-between text-left cursor-pointer"
         >
           <div>
-            <h2 className="font-display text-sm font-bold text-[#F4F4F4]">BACKLOG AUTOMATION SCHEDULER</h2>
-            <p className="text-[10px] text-[#939393]">Auto-generate daily or weekday PRO & metadata review sprints</p>
+            <h2 className="font-display text-sm font-bold text-[#f4eae0]">Backlog Automation Scheduler</h2>
+            <p className="text-[11px] text-[#b5a699]">Auto-generate daily or weekday PRO & metadata review sprints</p>
           </div>
-          {schedulerOpen ? <ChevronUp className="h-4 w-4 text-[#C6FF00]" /> : <ChevronDown className="h-4 w-4 text-[#939393]" />}
+          {schedulerOpen ? <ChevronUp className="h-4 w-4 text-[#e8863c]" /> : <ChevronDown className="h-4 w-4 text-[#b5a699]" />}
         </button>
 
         {schedulerOpen && (
-          <div className="mt-4 space-y-3 border-t border-[#252525] pt-3">
+          <div className="mt-4 space-y-3 border-t border-[#2e221b] pt-3">
             <div className="flex flex-wrap gap-1.5">
               <SelectablePill label="14-Day Sprint" selected={false} onClick={() => applyPresetDays(14)} />
               <SelectablePill label="30-Day Sprint" selected={false} onClick={() => applyPresetDays(30)} />
@@ -301,28 +483,28 @@ export const DashboardScreen: React.FC = () => {
             </div>
 
             <div className="grid grid-cols-2 gap-3">
-              <label className="text-[11px] text-[#939393]">
+              <label className="text-[11px] text-[#b5a699]">
                 Start Date
                 <input
                   type="date"
                   value={schedStart}
                   onChange={(e) => setSchedStart(e.target.value)}
-                  className="mt-1 w-full rounded-[12px] border border-[#252525] bg-[#0D0D0D] px-3 py-2 text-xs text-[#F4F4F4]"
+                  className="mt-1 w-full rounded-xl border border-[#2e221b] bg-[#0e0a08] px-3 py-2 text-xs text-[#f4eae0]"
                 />
               </label>
-              <label className="text-[11px] text-[#939393]">
+              <label className="text-[11px] text-[#b5a699]">
                 End Date
                 <input
                   type="date"
                   value={schedEnd}
                   onChange={(e) => setSchedEnd(e.target.value)}
-                  className="mt-1 w-full rounded-[12px] border border-[#252525] bg-[#0D0D0D] px-3 py-2 text-xs text-[#F4F4F4]"
+                  className="mt-1 w-full rounded-xl border border-[#2e221b] bg-[#0e0a08] px-3 py-2 text-xs text-[#f4eae0]"
                 />
               </label>
             </div>
 
             <div>
-              <div className="mb-1.5 text-[11px] text-[#939393]">Organizations</div>
+              <div className="mb-1.5 text-[11px] text-[#b5a699]">Organizations</div>
               <div className="flex flex-wrap gap-1.5">
                 {LabelReferenceData.organizations.map((org) => (
                   <SelectablePill
@@ -345,7 +527,7 @@ export const DashboardScreen: React.FC = () => {
                   orgs: schedOrgs,
                 })
               }
-              className="w-full rounded-[12px] bg-[#C6FF00] py-2.5 text-xs font-bold text-black hover:bg-[#DBFF5C] cursor-pointer"
+              className="w-full rounded-xl bg-[#e8863c] py-2.5 text-xs font-bold text-[#120d0a] hover:bg-[#f29d5b] cursor-pointer"
             >
               Generate Review Schedule
             </button>
@@ -361,27 +543,27 @@ export const DashboardScreen: React.FC = () => {
           className="flex w-full items-center justify-between text-left cursor-pointer"
         >
           <div>
-            <h2 className="font-display text-sm font-bold text-[#F4F4F4]">STUDIO & ARTIST ASSETS</h2>
-            <p className="text-[10px] text-[#939393]">2×2 Durban studio, Phushi Plan & Lukulu visual mosaic</p>
+            <h2 className="font-display text-sm font-bold text-[#f4eae0]">Studio & Artist Visuals</h2>
+            <p className="text-[11px] text-[#b5a699]">Lukulu studio, Phushi Plan & artist photography</p>
           </div>
-          {assetsOpen ? <ChevronUp className="h-4 w-4 text-[#C6FF00]" /> : <ChevronDown className="h-4 w-4 text-[#939393]" />}
+          {assetsOpen ? <ChevronUp className="h-4 w-4 text-[#e8863c]" /> : <ChevronDown className="h-4 w-4 text-[#b5a699]" />}
         </button>
 
         {assetsOpen && (
-          <div className="mt-3 grid grid-cols-2 gap-2.5 border-t border-[#252525] pt-3">
+          <div className="mt-3 grid grid-cols-2 gap-2.5 border-t border-[#2e221b] pt-3 sm:grid-cols-4">
             {STUDIO_ASSETS.map((img) => (
               <div
                 key={img.src}
-                className="group relative overflow-hidden rounded-[14px] border border-[#252525] bg-[#0D0D0D]"
+                className="group relative overflow-hidden rounded-xl border border-[#2e221b] bg-[#120d0a]"
               >
                 <img
                   src={img.src}
                   alt={img.title}
                   className="h-32 w-full object-cover transition-transform duration-300 group-hover:scale-105"
                 />
-                <div className="bg-gradient-to-t from-black/90 via-black/40 to-transparent p-2.5">
-                  <div className="text-xs font-bold text-[#F4F4F4]">{img.title}</div>
-                  <div className="text-[10px] text-[#939393]">{img.sub}</div>
+                <div className="p-2.5">
+                  <div className="text-xs font-bold text-[#f4eae0]">{img.title}</div>
+                  <div className="text-[10px] text-[#b5a699]">{img.sub}</div>
                 </div>
               </div>
             ))}
