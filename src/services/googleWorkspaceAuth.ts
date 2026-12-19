@@ -53,16 +53,12 @@ export const WORKSPACE_SCOPES = [
   'https://www.googleapis.com/auth/gmail.send',
   'https://www.googleapis.com/auth/gmail.settings.basic',
   'https://www.googleapis.com/auth/gmail.settings.sharing',
+  'https://www.googleapis.com/auth/tasks',
+  'https://www.googleapis.com/auth/tasks.readonly',
 ] as const;
 
 const app = getApps().length > 0 ? getApp() : initializeApp(firebaseConfig);
 const auth = getAuth(app);
-
-const provider = new GoogleAuthProvider();
-for (const scope of WORKSPACE_SCOPES) {
-  provider.addScope(scope);
-}
-provider.setCustomParameters({ prompt: 'consent' });
 
 let isSigningIn = false;
 // Strictly in-memory token cache (never stored in localStorage/sessionStorage)
@@ -94,10 +90,21 @@ export const initWorkspaceAuth = (
   });
 };
 
-export const googleSignIn = async (): Promise<{ user: User; accessToken: string }> => {
+export const googleSignIn = async (
+  loginHint?: string
+): Promise<{ user: User; accessToken: string }> => {
   try {
     isSigningIn = true;
-    const result = await signInWithPopup(auth, provider);
+    const signInProvider = new GoogleAuthProvider();
+    for (const scope of WORKSPACE_SCOPES) {
+      signInProvider.addScope(scope);
+    }
+    signInProvider.setCustomParameters(
+      loginHint
+        ? { prompt: 'consent select_account', login_hint: loginHint }
+        : { prompt: 'consent select_account' }
+    );
+    const result = await signInWithPopup(auth, signInProvider);
     const credential = GoogleAuthProvider.credentialFromResult(result);
     if (!credential?.accessToken) {
       throw new Error('Could not obtain a Google Workspace access token. Please allow popups and try again.');

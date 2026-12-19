@@ -3,12 +3,17 @@ import {
   AlertTriangle,
   Calendar as CalendarIcon,
   Check,
+  CheckCircle2,
+  Circle,
+  Edit3,
   ExternalLink,
   FileText,
   Folder,
   FolderPlus,
   HardDrive,
   Inbox,
+  Link2,
+  ListTodo,
   LogOut,
   Mail,
   MailOpen,
@@ -16,15 +21,23 @@ import {
   RefreshCw,
   Search,
   Send,
+  Share2,
   Trash2,
   Upload,
 } from 'lucide-react';
 import { useLukulu } from '../context/LukuluContext';
-import { useWorkspace } from '../context/WorkspaceContext';
+import { LinkedProjectGoogleAccount, useWorkspace } from '../context/WorkspaceContext';
 import { WorkspaceAuthError, workspaceApiFetch } from '../services/googleWorkspaceAuth';
 import { openExternalUrl } from '../utils/browserActions';
 import { GoogleSignInButton } from '../components/GoogleSignInButton';
 import { LukuluGlassCard, ModalDialog, SelectablePill, StatusPill } from '../components/LukuluUI';
+
+function parseDriveFolderId(raw: string): string {
+  const trimmed = raw.trim();
+  if (!trimmed) return '';
+  const match = trimmed.match(/\/folders\/([a-zA-Z0-9_-]+)/);
+  return match ? match[1] : trimmed;
+}
 
 interface DriveFile {
   id: string;
@@ -73,6 +86,22 @@ interface GmailMessage {
     body?: { data?: string };
     parts?: GmailMessagePart[];
   };
+}
+
+interface GoogleTaskList {
+  id: string;
+  title: string;
+  updated?: string;
+}
+
+interface GoogleTaskItem {
+  id: string;
+  title: string;
+  notes?: string;
+  status: 'needsAction' | 'completed';
+  due?: string;
+  completed?: string;
+  updated?: string;
 }
 
 interface ConfirmActionState {
@@ -161,6 +190,10 @@ export const GoogleWorkspaceScreen: React.FC = () => {
     setGmailPrefill,
     calendarPrefill,
     setCalendarPrefill,
+    taskPrefill,
+    setTaskPrefill,
+    linkedAccounts,
+    updateLinkedAccount,
     handleLogin,
     handleLogout,
     markAuthExpired,
@@ -172,10 +205,18 @@ export const GoogleWorkspaceScreen: React.FC = () => {
   // --- Drive State ---
   const [driveFiles, setDriveFiles] = useState<DriveFile[]>([]);
   const [driveQuery, setDriveQuery] = useState('');
+  const [driveAccountFilter, setDriveAccountFilter] = useState<string>('ALL');
+  const [driveFolderFilter, setDriveFolderFilter] = useState<string>('');
   const [driveLoading, setDriveLoading] = useState(false);
   const [driveError, setDriveError] = useState<string | null>(null);
   const [newFolderOpen, setNewFolderOpen] = useState(false);
   const [folderName, setFolderName] = useState('');
+  const [pinFolderAccount, setPinFolderAccount] = useState<LinkedProjectGoogleAccount | null>(null);
+  const [pinFolderInput, setPinFolderInput] = useState('');
+  const [pinFolderLabelInput, setPinFolderLabelInput] = useState('');
+  const [shareFileTarget, setShareFileTarget] = useState<DriveFile | null>(null);
+  const [shareEmail, setShareEmail] = useState('lukulurecordings@gmail.com');
+  const [shareRole, setShareRole] = useState<'writer' | 'reader'>('writer');
   const driveUploadRef = useRef<HTMLInputElement>(null);
 
   // --- Calendar State ---
@@ -202,6 +243,21 @@ export const GoogleWorkspaceScreen: React.FC = () => {
   const [mailTo, setMailTo] = useState('');
   const [mailSubject, setMailSubject] = useState('');
   const [mailBody, setMailBody] = useState('');
+
+  // --- Google Tasks State ---
+  const [taskLists, setTaskLists] = useState<GoogleTaskList[]>([]);
+  const [selectedTaskListId, setSelectedTaskListId] = useState('@default');
+  const [googleTasks, setGoogleTasks] = useState<GoogleTaskItem[]>([]);
+  const [taskFilter, setTaskFilter] = useState<'ALL' | 'OPEN' | 'COMPLETED'>('OPEN');
+  const [tasksLoading, setTasksLoading] = useState(false);
+  const [tasksError, setTasksError] = useState<string | null>(null);
+  const [newListModalOpen, setNewListModalOpen] = useState(false);
+  const [newListTitle, setNewListTitle] = useState('');
+  const [taskModalOpen, setTaskModalOpen] = useState(false);
+  const [editingTaskId, setEditingTaskId] = useState<string | null>(null);
+  const [gTaskTitle, setGTaskTitle] = useState('');
+  const [gTaskNotes, setGTaskNotes] = useState('');
+  const [gTaskDue, setGTaskDue] = useState(new Date().toISOString().slice(0, 10));
 
   const handleApiError = useCallback(
     (err: unknown, setter: (msg: string | null) => void) => {
@@ -241,6 +297,18 @@ export const GoogleWorkspaceScreen: React.FC = () => {
     }
   }, [calendarPrefill, setActiveTab, setCalendarPrefill]);
 
+  useEffect(() => {
+    if (taskPrefill) {
+      setActiveTab('TASKS');
+      setEditingTaskId(null);
+      setGTaskTitle(taskPrefill.title);
+      setGTaskNotes(taskPrefill.notes);
+      setGTaskDue(taskPrefill.due || new Date().toISOString().slice(0, 10));
+      setTaskModalOpen(true);
+      setTaskPrefill(null);
+    }
+  }, [taskPrefill, setActiveTab, setTaskPrefill]);
+
   // --- Fetch Drive Files ---
   const loadDriveFiles = useCallback(async () => {
     if (needsAuth) return;
@@ -248,6 +316,13 @@ export const GoogleWorkspaceScreen: React.FC = () => {
     setDriveError(null);
     try {
       const qParts = ['trashed = false'];
+      if (driveFolderFilter.trim()) {
+        const safeFolder = driveFolderFilter.trim().replace(/'/g, "\\'");
+        qParts.push(`'${safeFolder}' in parents`);
+      } else if (driveAccountFilter !== 'ALL') {
+        const safeEmail = driveAccountFilter.trim().replace(/'/g, "\\'");
+        qParts.push(`('${safeEmail}' in readers or '${safeEmail}' in writers or '${safeEmail}' in owners)`);
+      }
       if (driveQuery.trim()) {
         const safeQ = driveQuery.trim().replace(/'/g, "\\'");
         qParts.push(`name contains '${safeQ}'`);
@@ -255,6 +330,8 @@ export const GoogleWorkspaceScreen: React.FC = () => {
       const url = new URL('https://www.googleapis.com/drive/v3/files');
       url.searchParams.set('pageSize', '25');
       url.searchParams.set('orderBy', 'modifiedTime desc');
+      url.searchParams.set('supportsAllDrives', 'true');
+      url.searchParams.set('includeItemsFromAllDrives', 'true');
       url.searchParams.set('q', qParts.join(' and '));
       url.searchParams.set('fields', 'files(id,name,mimeType,modifiedTime,size,webViewLink)');
 
@@ -265,7 +342,7 @@ export const GoogleWorkspaceScreen: React.FC = () => {
     } finally {
       setDriveLoading(false);
     }
-  }, [needsAuth, driveQuery, handleApiError]);
+  }, [needsAuth, driveQuery, driveAccountFilter, driveFolderFilter, handleApiError]);
 
   // --- Fetch Calendar List & Events ---
   const loadCalendarData = useCallback(async () => {
@@ -331,12 +408,47 @@ export const GoogleWorkspaceScreen: React.FC = () => {
     }
   }, [needsAuth, gmailLabel, gmailQuery, handleApiError]);
 
+  // --- Fetch Google Tasks Lists & Tasks ---
+  const loadGoogleTasks = useCallback(async () => {
+    if (needsAuth) return;
+    setTasksLoading(true);
+    setTasksError(null);
+    try {
+      const listsRes = await workspaceApiFetch<{ items?: GoogleTaskList[] }>(
+        'https://tasks.googleapis.com/tasks/v1/users/@me/lists?maxResults=25'
+      );
+      const lists = Array.isArray(listsRes.items) ? listsRes.items : [];
+      setTaskLists(lists);
+
+      const activeListId =
+        lists.length > 0 && selectedTaskListId !== '@default' && lists.some((l) => l.id === selectedTaskListId)
+          ? selectedTaskListId
+          : lists[0]?.id || '@default';
+
+      if (lists.length > 0 && selectedTaskListId === '@default') {
+        setSelectedTaskListId(lists[0].id);
+      }
+
+      const tasksRes = await workspaceApiFetch<{ items?: GoogleTaskItem[] }>(
+        `https://tasks.googleapis.com/tasks/v1/lists/${encodeURIComponent(
+          activeListId
+        )}/tasks?showCompleted=true&showHidden=true&maxResults=50`
+      );
+      setGoogleTasks(Array.isArray(tasksRes.items) ? tasksRes.items : []);
+    } catch (err) {
+      handleApiError(err, setTasksError);
+    } finally {
+      setTasksLoading(false);
+    }
+  }, [needsAuth, selectedTaskListId, handleApiError]);
+
   useEffect(() => {
     if (needsAuth) return;
     if (activeTab === 'DRIVE') loadDriveFiles();
     else if (activeTab === 'CALENDAR') loadCalendarData();
     else if (activeTab === 'GMAIL') loadGmailMessages();
-  }, [needsAuth, activeTab, loadDriveFiles, loadCalendarData, loadGmailMessages]);
+    else if (activeTab === 'TASKS') loadGoogleTasks();
+  }, [needsAuth, activeTab, loadDriveFiles, loadCalendarData, loadGmailMessages, loadGoogleTasks]);
 
   const executeConfirmedAction = async () => {
     if (!confirmState) return;
@@ -346,7 +458,13 @@ export const GoogleWorkspaceScreen: React.FC = () => {
       setConfirmState(null);
     } catch (err) {
       const setter =
-        activeTab === 'DRIVE' ? setDriveError : activeTab === 'CALENDAR' ? setCalError : setGmailError;
+        activeTab === 'DRIVE'
+          ? setDriveError
+          : activeTab === 'CALENDAR'
+            ? setCalError
+            : activeTab === 'TASKS'
+              ? setTasksError
+              : setGmailError;
       handleApiError(err, setter);
       notify(err instanceof Error ? err.message : 'Action failed.', 'error');
     } finally {
@@ -496,6 +614,54 @@ export const GoogleWorkspaceScreen: React.FC = () => {
     });
   };
 
+  // --- Linked Project Account Helpers (Calendar Subscription + Drive File Sharing) ---
+  const promptSubscribeLinkedCalendar = (acc: LinkedProjectGoogleAccount) => {
+    setConfirmState({
+      title: `Link "${acc.calendarId}" calendar permanently?`,
+      description: `Subscribes your connected Google Calendar list to ${acc.calendarId} (${acc.label}) so its events load directly inside Lukulu HQ.`,
+      confirmLabel: 'Link Calendar',
+      onConfirm: async () => {
+        await workspaceApiFetch('https://www.googleapis.com/calendar/v3/users/me/calendarList', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ id: acc.calendarId }),
+        });
+        setSelectedCalId(acc.calendarId);
+        setActiveTab('CALENDAR');
+        notify(`Linked ${acc.calendarId} to your Google Calendar list.`, 'success');
+        await loadCalendarData();
+      },
+    });
+  };
+
+  const promptShareDriveFileWithAccount = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!shareFileTarget || !shareEmail.trim()) return;
+    const cleanEmail = shareEmail.trim();
+    const target = shareFileTarget;
+    setConfirmState({
+      title: `Share "${target.name}" with ${cleanEmail}?`,
+      description: `Grants permanent Google Drive ${shareRole === 'writer' ? 'Editor' : 'Viewer'} access on "${target.name}" to ${cleanEmail}.`,
+      confirmLabel: 'Share Drive File',
+      onConfirm: async () => {
+        await workspaceApiFetch(
+          `https://www.googleapis.com/drive/v3/files/${encodeURIComponent(target.id)}/permissions?supportsAllDrives=true`,
+          {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              type: 'user',
+              role: shareRole,
+              emailAddress: cleanEmail,
+            }),
+          }
+        );
+        setShareFileTarget(null);
+        notify(`Linked "${target.name}" with ${cleanEmail}.`, 'success');
+      },
+    });
+  };
+
   // --- Gmail Mutations (always confirmation-gated) ---
   const promptSendGmail = (e: React.FormEvent) => {
     e.preventDefault();
@@ -571,6 +737,121 @@ export const GoogleWorkspaceScreen: React.FC = () => {
     });
   };
 
+  // --- Google Tasks Mutations (always confirmation-gated) ---
+  const promptCreateTaskList = (e: React.FormEvent) => {
+    e.preventDefault();
+    const cleanTitle = newListTitle.trim();
+    if (!cleanTitle) return;
+    setConfirmState({
+      title: `Create Google Task List "${cleanTitle}"?`,
+      description: `This creates a new task list named "${cleanTitle}" in your Google Tasks account.`,
+      confirmLabel: 'Create Task List',
+      onConfirm: async () => {
+        const created = await workspaceApiFetch<GoogleTaskList>(
+          'https://tasks.googleapis.com/tasks/v1/users/@me/lists',
+          {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ title: cleanTitle }),
+          }
+        );
+        setNewListTitle('');
+        setNewListModalOpen(false);
+        if (created?.id) setSelectedTaskListId(created.id);
+        notify(`Created task list "${cleanTitle}".`, 'success');
+        await loadGoogleTasks();
+      },
+    });
+  };
+
+  const promptSaveGoogleTask = (e: React.FormEvent) => {
+    e.preventDefault();
+    const cleanTitle = gTaskTitle.trim();
+    if (!cleanTitle) return;
+    const isUpdate = Boolean(editingTaskId);
+    const dueIso = gTaskDue ? `${gTaskDue}T00:00:00.000Z` : undefined;
+
+    setConfirmState({
+      title: isUpdate ? `Update task "${cleanTitle}"?` : `Create Google Task "${cleanTitle}"?`,
+      description: `${isUpdate ? 'Updates' : 'Adds'} "${cleanTitle}"${
+        gTaskDue ? ` (due ${gTaskDue})` : ''
+      } in your selected Google Tasks list.`,
+      confirmLabel: isUpdate ? 'Update Task' : 'Create Task',
+      onConfirm: async () => {
+        const base = `https://tasks.googleapis.com/tasks/v1/lists/${encodeURIComponent(selectedTaskListId)}/tasks`;
+        const endpoint = isUpdate ? `${base}/${encodeURIComponent(editingTaskId!)}` : base;
+        await workspaceApiFetch(endpoint, {
+          method: isUpdate ? 'PATCH' : 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            title: cleanTitle,
+            notes: gTaskNotes.trim(),
+            ...(dueIso ? { due: dueIso } : {}),
+          }),
+        });
+        setTaskModalOpen(false);
+        setEditingTaskId(null);
+        notify(isUpdate ? `Updated "${cleanTitle}".` : `Added "${cleanTitle}" to Google Tasks.`, 'success');
+        await loadGoogleTasks();
+      },
+    });
+  };
+
+  const promptToggleGoogleTask = (task: GoogleTaskItem) => {
+    const markDone = task.status !== 'completed';
+    setConfirmState({
+      title: markDone ? `Complete task "${task.title}"?` : `Reopen task "${task.title}"?`,
+      description: markDone
+        ? `Marks "${task.title}" as completed in your Google Tasks list.`
+        : `Moves "${task.title}" back to active tasks in Google Tasks.`,
+      confirmLabel: markDone ? 'Mark Completed' : 'Reopen Task',
+      onConfirm: async () => {
+        await workspaceApiFetch(
+          `https://tasks.googleapis.com/tasks/v1/lists/${encodeURIComponent(
+            selectedTaskListId
+          )}/tasks/${encodeURIComponent(task.id)}`,
+          {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              status: markDone ? 'completed' : 'needsAction',
+            }),
+          }
+        );
+        await loadGoogleTasks();
+      },
+    });
+  };
+
+  const promptDeleteGoogleTask = (task: GoogleTaskItem) => {
+    setConfirmState({
+      title: `Delete "${task.title}" from Google Tasks?`,
+      description: `This will permanently remove "${task.title}" from your selected Google Tasks list.`,
+      confirmLabel: 'Delete Task',
+      destructive: true,
+      onConfirm: async () => {
+        await workspaceApiFetch(
+          `https://tasks.googleapis.com/tasks/v1/lists/${encodeURIComponent(
+            selectedTaskListId
+          )}/tasks/${encodeURIComponent(task.id)}`,
+          { method: 'DELETE' }
+        );
+        notify(`Deleted "${task.title}".`, 'info');
+        await loadGoogleTasks();
+      },
+    });
+  };
+
+  const filteredGoogleTasks = useMemo(
+    () =>
+      googleTasks.filter((t) => {
+        if (taskFilter === 'OPEN') return t.status !== 'completed';
+        if (taskFilter === 'COMPLETED') return t.status === 'completed';
+        return true;
+      }),
+    [googleTasks, taskFilter]
+  );
+
   const selectedMessage = useMemo(
     () => messages.find((m) => m.id === selectedMsgId) ?? null,
     [messages, selectedMsgId]
@@ -595,20 +876,22 @@ export const GoogleWorkspaceScreen: React.FC = () => {
             Lukulu Recordings · Google Workspace
           </div>
           <h1 className="mt-1.5 font-display text-2xl font-bold text-[#f4eae0] sm:text-3xl">
-            Connect Google Drive, Calendar &amp; Gmail
+            Connect Google Drive, Calendar, Gmail &amp; Tasks
           </h1>
           <p className="mt-2.5 text-sm leading-relaxed text-[#cbb8a4]">
             Sign in with your Google account to browse and upload files in{' '}
-            <strong className="text-[#f4eae0]">Google Drive</strong>, schedule release events in{' '}
-            <strong className="text-[#f4eae0]">Google Calendar</strong>, and read or send label emails via{' '}
-            <strong className="text-[#f4eae0]">Gmail</strong> — with your explicit confirmation before every change.
+            <strong className="text-[#f4eae0]">Google Drive</strong>, schedule releases in{' '}
+            <strong className="text-[#f4eae0]">Google Calendar</strong>, manage emails in{' '}
+            <strong className="text-[#f4eae0]">Gmail</strong>, and track deliverables in{' '}
+            <strong className="text-[#f4eae0]">Google Tasks</strong> — with your explicit confirmation before every change.
           </p>
 
-          <div className="mt-5 grid w-full grid-cols-1 gap-2.5 text-left sm:grid-cols-3">
+          <div className="mt-5 grid w-full grid-cols-1 gap-2.5 text-left sm:grid-cols-2 lg:grid-cols-4">
             {[
-              { icon: HardDrive, title: 'Google Drive', desc: 'Browse folders, upload masters & backup CSVs' },
-              { icon: CalendarIcon, title: 'Google Calendar', desc: 'Sync release dates & radio sprints' },
-              { icon: Mail, title: 'Gmail', desc: 'Read label inbox, radio pitches & invoices' },
+              { icon: HardDrive, title: 'Google Drive', desc: 'Browse folders, upload masters & CSVs' },
+              { icon: CalendarIcon, title: 'Google Calendar', desc: 'Sync release dates & sprints' },
+              { icon: Mail, title: 'Gmail', desc: 'Read inbox, radio pitches & invoices' },
+              { icon: ListTodo, title: 'Google Tasks', desc: 'Manage label checklists & due dates' },
             ].map((item) => {
               const Icon = item.icon;
               return (
@@ -628,7 +911,34 @@ export const GoogleWorkspaceScreen: React.FC = () => {
           )}
 
           <div className="mt-6">
-            <GoogleSignInButton onClick={handleLogin} loading={isLoggingIn} />
+            <GoogleSignInButton onClick={() => handleLogin()} loading={isLoggingIn} />
+          </div>
+
+          <div className="mt-6 w-full rounded-xl border border-[#2e221b] bg-[#120d0a] p-3.5 text-left">
+            <div className="text-[10px] font-semibold uppercase tracking-wider text-[#d8b165]">
+              Permanently Linked Project Google Accounts
+            </div>
+            <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2">
+              {linkedAccounts.map((acc) => (
+                <div
+                  key={acc.email}
+                  className="flex items-center justify-between gap-2 rounded-lg border border-[#2e221b] bg-[#18120e] px-3 py-2"
+                >
+                  <div className="min-w-0">
+                    <div className="truncate text-xs font-bold text-[#f4eae0]">{acc.email}</div>
+                    <div className="truncate text-[10px] text-[#9c8774]">{acc.label}</div>
+                  </div>
+                  <button
+                    type="button"
+                    disabled={isLoggingIn}
+                    onClick={() => handleLogin(acc.email)}
+                    className="shrink-0 rounded-lg border border-[#e8863c]/50 bg-[#e8863c]/15 px-2.5 py-1 text-[11px] font-bold text-[#e8863c] hover:bg-[#e8863c] hover:text-[#120d0a] disabled:opacity-50 cursor-pointer"
+                  >
+                    Connect
+                  </button>
+                </div>
+              ))}
+            </div>
           </div>
         </div>
       </LukuluGlassCard>
@@ -645,7 +955,7 @@ export const GoogleWorkspaceScreen: React.FC = () => {
               Connected Google Workspace
             </div>
             <h1 className="mt-0.5 font-display text-xl font-bold text-[#f4eae0]">
-              DRIVE · CALENDAR · GMAIL
+              DRIVE · CALENDAR · GMAIL · TASKS
             </h1>
             <p className="text-xs text-[#cbb8a4]">
               Signed in as <strong className="text-[#f4eae0]">{user?.email || user?.displayName}</strong>
@@ -659,6 +969,116 @@ export const GoogleWorkspaceScreen: React.FC = () => {
             >
               <LogOut className="h-3.5 w-3.5" /> Disconnect
             </button>
+          </div>
+        </div>
+
+        {/* Permanently Linked Project Google Accounts, Calendars & Drive Hubs */}
+        <div className="mt-3 rounded-xl border border-[#2e221b] bg-[#120d0a] p-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span className="inline-flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wider text-[#d8b165]">
+              <Link2 className="h-3.5 w-3.5 text-[#e8863c]" />
+              Linked Label Accounts, Calendars &amp; Drive Hubs
+            </span>
+            <span className="font-tech text-[10px] text-[#9c8774]">
+              lukulurecordings@gmail.com · phushiplan@gmail.com
+            </span>
+          </div>
+
+          <div className="mt-2.5 grid grid-cols-1 gap-2.5 lg:grid-cols-2">
+            {linkedAccounts.map((acc) => {
+              const isCurrent = user?.email?.toLowerCase() === acc.email.toLowerCase();
+              const calSubscribed =
+                isCurrent || calendars.some((c) => c.id.toLowerCase() === acc.calendarId.toLowerCase());
+              return (
+                <div
+                  key={acc.email}
+                  className={`rounded-xl border p-3 ${
+                    isCurrent ? 'border-[#4ade80]/40 bg-[#181612]' : 'border-[#2e221b] bg-[#18120e]'
+                  }`}
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="min-w-0">
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <span className="truncate text-xs font-bold text-[#f4eae0]">{acc.email}</span>
+                        {isCurrent && <StatusPill text="ACTIVE" tone="green" />}
+                      </div>
+                      <div className="text-[10px] text-[#9c8774]">{acc.label} · {acc.role}</div>
+                    </div>
+                    {!isCurrent && (
+                      <button
+                        type="button"
+                        disabled={isLoggingIn}
+                        onClick={() => handleLogin(acc.email)}
+                        className="rounded-lg border border-[#e8863c]/50 bg-[#e8863c]/15 px-2.5 py-1 text-[11px] font-bold text-[#e8863c] hover:bg-[#e8863c] hover:text-[#120d0a] cursor-pointer"
+                      >
+                        Switch Account
+                      </button>
+                    )}
+                  </div>
+
+                  <div className="mt-2.5 flex flex-wrap gap-1.5">
+                    {calSubscribed ? (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setSelectedCalId(isCurrent ? 'primary' : acc.calendarId);
+                          setActiveTab('CALENDAR');
+                        }}
+                        className="inline-flex items-center gap-1 rounded-lg border border-[#463327] bg-[#211813] px-2 py-1 text-[10px] font-semibold text-[#f4eae0] hover:border-[#e8863c] cursor-pointer"
+                      >
+                        <CalendarIcon className="h-3 w-3 text-[#e8863c]" /> View Calendar
+                      </button>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => promptSubscribeLinkedCalendar(acc)}
+                        className="inline-flex items-center gap-1 rounded-lg border border-[#e8863c]/40 bg-[#e8863c]/15 px-2 py-1 text-[10px] font-bold text-[#e8863c] hover:bg-[#e8863c] hover:text-[#120d0a] cursor-pointer"
+                      >
+                        <CalendarIcon className="h-3 w-3" /> Link Calendar
+                      </button>
+                    )}
+
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setDriveFolderFilter('');
+                        setDriveAccountFilter(acc.email);
+                        setActiveTab('DRIVE');
+                      }}
+                      className="inline-flex items-center gap-1 rounded-lg border border-[#463327] bg-[#211813] px-2 py-1 text-[10px] font-semibold text-[#f4eae0] hover:border-[#e8863c] cursor-pointer"
+                    >
+                      <HardDrive className="h-3 w-3 text-[#7aa8ff]" /> Shared Drive Files
+                    </button>
+
+                    {acc.driveFolderId && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setDriveAccountFilter('ALL');
+                          setDriveFolderFilter(acc.driveFolderId);
+                          setActiveTab('DRIVE');
+                        }}
+                        className="inline-flex items-center gap-1 rounded-lg border border-[#b38b42]/40 bg-[#b38b42]/10 px-2 py-1 text-[10px] font-semibold text-[#d8b165] hover:border-[#e8863c] cursor-pointer"
+                      >
+                        <Folder className="h-3 w-3" /> {acc.driveFolderLabel || 'Pinned Folder'}
+                      </button>
+                    )}
+
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setPinFolderAccount(acc);
+                        setPinFolderInput(acc.driveFolderId);
+                        setPinFolderLabelInput(acc.driveFolderLabel);
+                      }}
+                      className="inline-flex items-center gap-1 rounded-lg border border-[#3a2a20] bg-[#140e0b] px-2 py-1 text-[10px] text-[#b5a699] hover:border-[#e8863c] hover:text-[#f4eae0] cursor-pointer"
+                    >
+                      {acc.driveFolderId ? 'Edit Folder Link' : 'Pin Drive Folder'}
+                    </button>
+                  </div>
+                </div>
+              );
+            })}
           </div>
         </div>
 
@@ -678,6 +1098,11 @@ export const GoogleWorkspaceScreen: React.FC = () => {
             label="Gmail"
             selected={activeTab === 'GMAIL'}
             onClick={() => setActiveTab('GMAIL')}
+          />
+          <SelectablePill
+            label="Google Tasks"
+            selected={activeTab === 'TASKS'}
+            onClick={() => setActiveTab('TASKS')}
           />
         </div>
       </LukuluGlassCard>
@@ -744,6 +1169,35 @@ export const GoogleWorkspaceScreen: React.FC = () => {
             </button>
           </form>
 
+          <div className="mt-2.5 flex flex-wrap gap-1.5">
+            <SelectablePill
+              label="All Drive Files"
+              selected={driveAccountFilter === 'ALL' && !driveFolderFilter}
+              onClick={() => {
+                setDriveAccountFilter('ALL');
+                setDriveFolderFilter('');
+              }}
+            />
+            {linkedAccounts.map((acc) => (
+              <SelectablePill
+                key={acc.email}
+                label={acc.email}
+                selected={driveAccountFilter === acc.email && !driveFolderFilter}
+                onClick={() => {
+                  setDriveFolderFilter('');
+                  setDriveAccountFilter(acc.email);
+                }}
+              />
+            ))}
+            {driveFolderFilter && (
+              <SelectablePill
+                label="Pinned Folder Active ×"
+                selected
+                onClick={() => setDriveFolderFilter('')}
+              />
+            )}
+          </div>
+
           {driveError && (
             <div className="mt-3 flex items-center justify-between rounded-xl border border-[#ff6b5a]/40 bg-[#ff6b5a]/10 px-3 py-2 text-xs text-[#ffb0a6]">
               <span>{driveError}</span>
@@ -787,6 +1241,18 @@ export const GoogleWorkspaceScreen: React.FC = () => {
                       </div>
                     </div>
                     <div className="flex shrink-0 items-center gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setShareFileTarget(file);
+                          setShareEmail('lukulurecordings@gmail.com');
+                          setShareRole('writer');
+                        }}
+                        className="rounded-lg border border-[#3a2a20] bg-[#18120e] p-2 text-[#d8b165] hover:border-[#e8863c] cursor-pointer"
+                        title="Share permanently with Lukulu / Phushi Plan"
+                      >
+                        <Share2 className="h-3.5 w-3.5" />
+                      </button>
                       {file.webViewLink && (
                         <button
                           type="button"
@@ -1126,6 +1592,152 @@ export const GoogleWorkspaceScreen: React.FC = () => {
         </LukuluGlassCard>
       )}
 
+      {/* TAB 4: GOOGLE TASKS */}
+      {activeTab === 'TASKS' && (
+        <LukuluGlassCard>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 className="font-display text-lg font-bold text-[#f4eae0]">GOOGLE TASKS CHECKLISTS</h2>
+              <p className="text-xs text-[#cbb8a4]">Track label deliverables, splits, mastering &amp; radio actions</p>
+            </div>
+            <div className="flex flex-wrap gap-1.5">
+              {taskLists.length > 0 && (
+                <select
+                  value={selectedTaskListId}
+                  onChange={(e) => setSelectedTaskListId(e.target.value)}
+                  className="rounded-[10px] border border-[#3a2a20] bg-[#120d0a] px-2.5 py-1.5 text-xs text-[#f4eae0]"
+                >
+                  {taskLists.map((list) => (
+                    <option key={list.id} value={list.id}>
+                      {list.title}
+                    </option>
+                  ))}
+                </select>
+              )}
+              <button
+                type="button"
+                onClick={loadGoogleTasks}
+                className="inline-flex items-center gap-1 rounded-[10px] border border-[#463327] bg-[#211813] px-2.5 py-1.5 text-[11px] font-semibold text-[#f4eae0] hover:border-[#e8863c] cursor-pointer"
+              >
+                <RefreshCw className={`h-3.5 w-3.5 ${tasksLoading ? 'animate-spin' : ''}`} /> Refresh
+              </button>
+              <button
+                type="button"
+                onClick={() => setNewListModalOpen(true)}
+                className="inline-flex items-center gap-1 rounded-[10px] border border-[#463327] bg-[#211813] px-2.5 py-1.5 text-[11px] font-semibold text-[#d8b165] hover:border-[#e8863c] cursor-pointer"
+              >
+                <ListTodo className="h-3.5 w-3.5" /> New List
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setEditingTaskId(null);
+                  setGTaskTitle('');
+                  setGTaskNotes('');
+                  setGTaskDue(new Date().toISOString().slice(0, 10));
+                  setTaskModalOpen(true);
+                }}
+                className="inline-flex items-center gap-1 rounded-[10px] bg-[#e8863c] px-3 py-1.5 text-[11px] font-bold text-[#120d0a] hover:bg-[#f09a56] cursor-pointer"
+              >
+                <Plus className="h-3.5 w-3.5" /> New Task
+              </button>
+            </div>
+          </div>
+
+          <div className="mt-3 flex flex-wrap gap-1.5">
+            {(['OPEN', 'COMPLETED', 'ALL'] as const).map((f) => (
+              <SelectablePill
+                key={f}
+                label={f === 'OPEN' ? 'Needs Action' : f === 'COMPLETED' ? 'Completed' : 'All Tasks'}
+                selected={taskFilter === f}
+                onClick={() => setTaskFilter(f)}
+              />
+            ))}
+          </div>
+
+          {tasksError && (
+            <div className="mt-3 flex items-center justify-between rounded-xl border border-[#ff6b5a]/40 bg-[#ff6b5a]/10 px-3 py-2 text-xs text-[#ffb0a6]">
+              <span>{tasksError}</span>
+              <button type="button" onClick={loadGoogleTasks} className="font-bold underline cursor-pointer">
+                Retry
+              </button>
+            </div>
+          )}
+
+          {tasksLoading ? (
+            <div className="mt-3 space-y-2">
+              {[1, 2, 3].map((n) => (
+                <div key={n} className="h-14 animate-pulse rounded-xl border border-[#2e221b] bg-[#211813]" />
+              ))}
+            </div>
+          ) : filteredGoogleTasks.length === 0 ? (
+            <div className="mt-4 rounded-xl border border-[#2e221b] bg-[#120d0a] py-10 text-center text-xs text-[#cbb8a4]">
+              No Google Tasks found in this filter.
+            </div>
+          ) : (
+            <div className="mt-3 space-y-2">
+              {filteredGoogleTasks.map((t) => {
+                const isDone = t.status === 'completed';
+                return (
+                  <div
+                    key={t.id}
+                    className="flex items-start justify-between gap-2.5 rounded-xl border border-[#2e221b] bg-[#211813] p-3"
+                  >
+                    <button
+                      type="button"
+                      onClick={() => promptToggleGoogleTask(t)}
+                      className="mt-0.5 shrink-0 cursor-pointer"
+                      title={isDone ? 'Reopen task' : 'Mark completed'}
+                    >
+                      {isDone ? (
+                        <CheckCircle2 className="h-5 w-5 text-[#4ade80]" />
+                      ) : (
+                        <Circle className="h-5 w-5 text-[#826f5e] hover:text-[#e8863c]" />
+                      )}
+                    </button>
+                    <div className="min-w-0 flex-1">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className={`text-xs font-bold ${isDone ? 'text-[#9c8774] line-through' : 'text-[#f4eae0]'}`}>
+                          {t.title || '(Untitled Task)'}
+                        </span>
+                        {t.due && <StatusPill text={`Due ${t.due.slice(0, 10)}`} tone="gold" />}
+                      </div>
+                      {t.notes && (
+                        <div className="mt-1 whitespace-pre-wrap text-[11px] text-[#cbb8a4]">{t.notes}</div>
+                      )}
+                    </div>
+                    <div className="flex shrink-0 items-center gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setEditingTaskId(t.id);
+                          setGTaskTitle(t.title || '');
+                          setGTaskNotes(t.notes || '');
+                          setGTaskDue(t.due ? t.due.slice(0, 10) : '');
+                          setTaskModalOpen(true);
+                        }}
+                        className="rounded-lg border border-[#3a2a20] bg-[#18120e] p-1.5 text-[#f4eae0] hover:border-[#e8863c] cursor-pointer"
+                        title="Edit task"
+                      >
+                        <Edit3 className="h-3.5 w-3.5" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => promptDeleteGoogleTask(t)}
+                        className="rounded-lg border border-[#3a2a20] bg-[#18120e] p-1.5 text-[#ff6b5a] hover:border-[#ff6b5a] cursor-pointer"
+                        title="Delete task"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                      </button>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </LukuluGlassCard>
+      )}
+
       {/* Create Drive Folder Modal */}
       <ModalDialog open={newFolderOpen} onClose={() => setNewFolderOpen(false)} title="New Google Drive Folder">
         <form onSubmit={promptCreateFolder} className="space-y-3">
@@ -1221,6 +1833,148 @@ export const GoogleWorkspaceScreen: React.FC = () => {
             className="w-full rounded-[10px] bg-[#e8863c] py-2 text-xs font-bold text-[#120d0a] hover:bg-[#f09a56] cursor-pointer"
           >
             Review &amp; Send Email
+          </button>
+        </form>
+      </ModalDialog>
+
+      {/* Create Google Task List Modal */}
+      <ModalDialog open={newListModalOpen} onClose={() => setNewListModalOpen(false)} title="New Google Task List">
+        <form onSubmit={promptCreateTaskList} className="space-y-3">
+          <input
+            value={newListTitle}
+            onChange={(e) => setNewListTitle(e.target.value)}
+            placeholder="Task list title (e.g. Digital Retro 2026 Rollout)"
+            className="w-full rounded-[10px] border border-[#3a2a20] bg-[#120d0a] px-3 py-2 text-xs text-[#f4eae0]"
+            required
+          />
+          <button
+            type="submit"
+            className="w-full rounded-[10px] bg-[#e8863c] py-2 text-xs font-bold text-[#120d0a] hover:bg-[#f09a56] cursor-pointer"
+          >
+            Review &amp; Create List
+          </button>
+        </form>
+      </ModalDialog>
+
+      {/* Create / Edit Google Task Modal */}
+      <ModalDialog
+        open={taskModalOpen}
+        onClose={() => setTaskModalOpen(false)}
+        title={editingTaskId ? 'Edit Google Task' : 'New Google Task'}
+      >
+        <form onSubmit={promptSaveGoogleTask} className="space-y-3">
+          <input
+            value={gTaskTitle}
+            onChange={(e) => setGTaskTitle(e.target.value)}
+            placeholder="Task title *"
+            className="w-full rounded-[10px] border border-[#3a2a20] bg-[#120d0a] px-3 py-2 text-xs text-[#f4eae0]"
+            required
+          />
+          <label className="block text-[11px] text-[#b5a699]">
+            Due Date
+            <input
+              type="date"
+              value={gTaskDue}
+              onChange={(e) => setGTaskDue(e.target.value)}
+              className="mt-1 w-full rounded-[10px] border border-[#3a2a20] bg-[#120d0a] px-3 py-2 text-xs text-[#f4eae0]"
+            />
+          </label>
+          <textarea
+            value={gTaskNotes}
+            onChange={(e) => setGTaskNotes(e.target.value)}
+            rows={3}
+            placeholder="Task notes, PRO details, release links..."
+            className="w-full rounded-[10px] border border-[#3a2a20] bg-[#120d0a] px-3 py-2 text-xs text-[#f4eae0]"
+          />
+          <button
+            type="submit"
+            className="w-full rounded-[10px] bg-[#e8863c] py-2 text-xs font-bold text-[#120d0a] hover:bg-[#f09a56] cursor-pointer"
+          >
+            {editingTaskId ? 'Review & Update Task' : 'Review & Create Task'}
+          </button>
+        </form>
+      </ModalDialog>
+
+      {/* Pin Drive Folder to Linked Label Account */}
+      <ModalDialog
+        open={Boolean(pinFolderAccount)}
+        onClose={() => setPinFolderAccount(null)}
+        title={`Link Drive Folder — ${pinFolderAccount?.email || ''}`}
+      >
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (!pinFolderAccount) return;
+            const folderId = parseDriveFolderId(pinFolderInput);
+            updateLinkedAccount(pinFolderAccount.email, {
+              driveFolderId: folderId,
+              driveFolderLabel: pinFolderLabelInput.trim() || `${pinFolderAccount.label} Drive`,
+            });
+            setPinFolderAccount(null);
+            notify(`Saved permanent Drive folder link for ${pinFolderAccount.email}.`, 'success');
+          }}
+          className="space-y-3"
+        >
+          <input
+            value={pinFolderLabelInput}
+            onChange={(e) => setPinFolderLabelInput(e.target.value)}
+            placeholder="Folder label (e.g. Phushi Plan Masters)"
+            className="w-full rounded-[10px] border border-[#3a2a20] bg-[#120d0a] px-3 py-2 text-xs text-[#f4eae0]"
+          />
+          <input
+            value={pinFolderInput}
+            onChange={(e) => setPinFolderInput(e.target.value)}
+            placeholder="Paste Google Drive folder URL or Folder ID..."
+            className="w-full rounded-[10px] border border-[#3a2a20] bg-[#120d0a] px-3 py-2 text-xs text-[#f4eae0]"
+          />
+          <button
+            type="submit"
+            className="w-full rounded-[10px] bg-[#e8863c] py-2 text-xs font-bold text-[#120d0a] hover:bg-[#f09a56] cursor-pointer"
+          >
+            Save Permanent Folder Link
+          </button>
+        </form>
+      </ModalDialog>
+
+      {/* Share Drive File With Linked Label Accounts */}
+      <ModalDialog
+        open={Boolean(shareFileTarget)}
+        onClose={() => setShareFileTarget(null)}
+        title="Link Drive File with Label Account"
+        subtitle={shareFileTarget?.name}
+      >
+        <form onSubmit={promptShareDriveFileWithAccount} className="space-y-3">
+          <div className="flex flex-wrap gap-1.5">
+            {linkedAccounts.map((acc) => (
+              <SelectablePill
+                key={acc.email}
+                label={acc.email}
+                selected={shareEmail === acc.email}
+                onClick={() => setShareEmail(acc.email)}
+              />
+            ))}
+          </div>
+          <input
+            type="email"
+            value={shareEmail}
+            onChange={(e) => setShareEmail(e.target.value)}
+            placeholder="Google account email *"
+            className="w-full rounded-[10px] border border-[#3a2a20] bg-[#120d0a] px-3 py-2 text-xs text-[#f4eae0]"
+            required
+          />
+          <select
+            value={shareRole}
+            onChange={(e) => setShareRole(e.target.value as 'writer' | 'reader')}
+            className="w-full rounded-[10px] border border-[#3a2a20] bg-[#120d0a] px-3 py-2 text-xs text-[#f4eae0]"
+          >
+            <option value="writer">Editor access (Permanent Collaborator)</option>
+            <option value="reader">Viewer access (Read-only)</option>
+          </select>
+          <button
+            type="submit"
+            className="w-full rounded-[10px] bg-[#e8863c] py-2 text-xs font-bold text-[#120d0a] hover:bg-[#f09a56] cursor-pointer"
+          >
+            Review &amp; Grant Access
           </button>
         </form>
       </ModalDialog>

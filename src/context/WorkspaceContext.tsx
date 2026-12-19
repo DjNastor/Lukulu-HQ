@@ -7,7 +7,7 @@ import {
   logoutWorkspace,
 } from '../services/googleWorkspaceAuth';
 
-export type WorkspaceTab = 'DRIVE' | 'CALENDAR' | 'GMAIL';
+export type WorkspaceTab = 'DRIVE' | 'CALENDAR' | 'GMAIL' | 'TASKS';
 
 export interface GmailDraftPrefill {
   to: string;
@@ -20,6 +20,40 @@ export interface CalendarEventPrefill {
   description: string;
   date: string;
 }
+
+export interface TaskPrefill {
+  title: string;
+  notes: string;
+  due: string;
+}
+
+export interface LinkedProjectGoogleAccount {
+  email: string;
+  label: string;
+  role: string;
+  calendarId: string;
+  driveFolderId: string;
+  driveFolderLabel: string;
+}
+
+export const DEFAULT_LINKED_PROJECT_ACCOUNTS: LinkedProjectGoogleAccount[] = [
+  {
+    email: 'lukulurecordings@gmail.com',
+    label: 'Lukulu Recordings Desk',
+    role: 'Label Operations & Master Hub',
+    calendarId: 'lukulurecordings@gmail.com',
+    driveFolderId: '16LVFypCvQ8MzEhLheVG7CZD805pCFZ8M',
+    driveFolderLabel: 'Lukulu Master Drive Hub',
+  },
+  {
+    email: 'phushiplan@gmail.com',
+    label: 'Phushi Plan Music (DJ Nastor)',
+    role: 'Founder / Publishing & A&R',
+    calendarId: 'phushiplan@gmail.com',
+    driveFolderId: '',
+    driveFolderLabel: 'Phushi Plan Shared Drive',
+  },
+];
 
 interface WorkspaceContextValue {
   isCheckingAuth: boolean;
@@ -34,12 +68,34 @@ interface WorkspaceContextValue {
   setGmailPrefill: (draft: GmailDraftPrefill | null) => void;
   calendarPrefill: CalendarEventPrefill | null;
   setCalendarPrefill: (ev: CalendarEventPrefill | null) => void;
-  handleLogin: () => Promise<boolean>;
+  taskPrefill: TaskPrefill | null;
+  setTaskPrefill: (task: TaskPrefill | null) => void;
+  linkedAccounts: LinkedProjectGoogleAccount[];
+  updateLinkedAccount: (email: string, patch: Partial<LinkedProjectGoogleAccount>) => void;
+  handleLogin: (loginHint?: string) => Promise<boolean>;
   handleLogout: () => Promise<void>;
   markAuthExpired: (reason?: string) => void;
 }
 
 const WorkspaceContext = createContext<WorkspaceContextValue | null>(null);
+
+const LINKED_ACCOUNTS_STORAGE_KEY = 'lukulu_hq_linked_google_accounts_v1';
+
+function loadSavedLinkedAccounts(): LinkedProjectGoogleAccount[] {
+  try {
+    const raw = localStorage.getItem(LINKED_ACCOUNTS_STORAGE_KEY);
+    if (!raw) return DEFAULT_LINKED_PROJECT_ACCOUNTS;
+    const parsed = JSON.parse(raw) as LinkedProjectGoogleAccount[];
+    if (!Array.isArray(parsed) || parsed.length === 0) return DEFAULT_LINKED_PROJECT_ACCOUNTS;
+    const byEmail = new Map(parsed.map((item) => [item.email.toLowerCase(), item]));
+    return DEFAULT_LINKED_PROJECT_ACCOUNTS.map((def) => ({
+      ...def,
+      ...(byEmail.get(def.email.toLowerCase()) || {}),
+    }));
+  } catch {
+    return DEFAULT_LINKED_PROJECT_ACCOUNTS;
+  }
+}
 
 export const WorkspaceProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [isCheckingAuth, setIsCheckingAuth] = useState(true);
@@ -51,6 +107,25 @@ export const WorkspaceProvider: React.FC<{ children: React.ReactNode }> = ({ chi
   const [activeTab, setActiveTab] = useState<WorkspaceTab>('DRIVE');
   const [gmailPrefill, setGmailPrefill] = useState<GmailDraftPrefill | null>(null);
   const [calendarPrefill, setCalendarPrefill] = useState<CalendarEventPrefill | null>(null);
+  const [taskPrefill, setTaskPrefill] = useState<TaskPrefill | null>(null);
+  const [linkedAccounts, setLinkedAccounts] = useState<LinkedProjectGoogleAccount[]>(loadSavedLinkedAccounts);
+
+  const updateLinkedAccount = useCallback(
+    (email: string, patch: Partial<LinkedProjectGoogleAccount>) => {
+      setLinkedAccounts((prev) => {
+        const next = prev.map((acc) =>
+          acc.email.toLowerCase() === email.toLowerCase() ? { ...acc, ...patch } : acc
+        );
+        try {
+          localStorage.setItem(LINKED_ACCOUNTS_STORAGE_KEY, JSON.stringify(next));
+        } catch {
+          // Ignore storage quota errors
+        }
+        return next;
+      });
+    },
+    []
+  );
 
   useEffect(() => {
     const unsubscribe = initWorkspaceAuth(
@@ -71,11 +146,11 @@ export const WorkspaceProvider: React.FC<{ children: React.ReactNode }> = ({ chi
     return unsubscribe;
   }, []);
 
-  const handleLogin = useCallback(async (): Promise<boolean> => {
+  const handleLogin = useCallback(async (loginHint?: string): Promise<boolean> => {
     setIsLoggingIn(true);
     setAuthNotice(null);
     try {
-      const result = await googleSignIn();
+      const result = await googleSignIn(loginHint);
       setToken(result.accessToken);
       setUser(result.user);
       setNeedsAuth(false);
@@ -121,6 +196,10 @@ export const WorkspaceProvider: React.FC<{ children: React.ReactNode }> = ({ chi
       setGmailPrefill,
       calendarPrefill,
       setCalendarPrefill,
+      taskPrefill,
+      setTaskPrefill,
+      linkedAccounts,
+      updateLinkedAccount,
       handleLogin,
       handleLogout,
       markAuthExpired,
@@ -135,6 +214,9 @@ export const WorkspaceProvider: React.FC<{ children: React.ReactNode }> = ({ chi
       activeTab,
       gmailPrefill,
       calendarPrefill,
+      taskPrefill,
+      linkedAccounts,
+      updateLinkedAccount,
       handleLogin,
       handleLogout,
       markAuthExpired,

@@ -18,7 +18,7 @@ const PAGE_SIZE = 50;
 
 export const CalendarTasksScreen: React.FC = () => {
   const { tasks, addTask, toggleTaskStatus, markTasksDone, deleteTask, exportTasksIcs, setRoute, notify } = useLukulu();
-  const { setCalendarPrefill } = useWorkspace();
+  const { setCalendarPrefill, setTaskPrefill } = useWorkspace();
 
   const [query, setQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState<'Open' | 'Done' | 'All'>('Open');
@@ -212,6 +212,21 @@ export const CalendarTasksScreen: React.FC = () => {
                   title="Schedule in Google Calendar"
                 >
                   + GCal
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setTaskPrefill({
+                      title: task.title,
+                      notes: `${task.organization ? `[${task.organization}] ` : ''}${task.notes || task.source}`,
+                      due: task.date || new Date().toISOString().slice(0, 10),
+                    });
+                    setRoute('GoogleWorkspace');
+                  }}
+                  className="rounded-xl border border-[#7aa8ff]/40 bg-[#7aa8ff]/15 px-2 py-1.5 text-[10px] font-bold text-[#7aa8ff] hover:bg-[#7aa8ff] hover:text-[#120d0a] cursor-pointer"
+                  title="Add to Google Tasks"
+                >
+                  + GTask
                 </button>
                 <button
                   type="button"

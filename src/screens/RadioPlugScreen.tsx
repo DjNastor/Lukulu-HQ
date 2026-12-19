@@ -1,9 +1,11 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   CalendarPlus,
   Loader2,
   Mail,
   Plus,
+  Search,
+  Send,
   Sparkles,
   Trash2,
 } from 'lucide-react';
@@ -11,6 +13,7 @@ import { RadioPitchEntity, VaultConstants } from '../types/models';
 import { useLukulu } from '../context/LukuluContext';
 import { useWorkspace } from '../context/WorkspaceContext';
 import { buildIcsEvent, copyTextToClipboard, downloadTextFile, openMailto } from '../utils/browserActions';
+import { loadMusicCrmDirectory, MusicCrmContact } from '../utils/musicCrmDirectory';
 import {
   LukuluGlassCard,
   ModalDialog,
@@ -24,7 +27,7 @@ const STATUS_CYCLE = ['Draft', 'QC pending', 'Approved to send', 'Sent', 'Replie
 
 export const RadioPlugScreen: React.FC = () => {
   const { radioPitches, addRadioPitch, updateRadioPitch, deleteRadioPitch, setRoute, notify } = useLukulu();
-  const { setGmailPrefill } = useWorkspace();
+  const { setActiveTab, setGmailPrefill } = useWorkspace();
 
   const [filter, setFilter] = useState('All');
   const [addOpen, setAddOpen] = useState(false);
@@ -33,6 +36,33 @@ export const RadioPlugScreen: React.FC = () => {
   const [email, setEmail] = useState('');
   const [followUpDate, setFollowUpDate] = useState(new Date().toISOString().slice(0, 10));
   const [notes, setNotes] = useState('');
+
+  // CRM quick picker inside Add Radio Pitch modal
+  const [crmContacts, setCrmContacts] = useState<MusicCrmContact[]>([]);
+  const [crmPickerQuery, setCrmPickerQuery] = useState('');
+
+  useEffect(() => {
+    if (!addOpen || crmContacts.length > 0) return;
+    loadMusicCrmDirectory()
+      .then((res) => setCrmContacts(res.contacts.filter((c) => !c.isFlagged)))
+      .catch(() => {
+        // Non-blocking fallback when offline/unavailable
+      });
+  }, [addOpen, crmContacts.length]);
+
+  const crmMatches = useMemo(() => {
+    if (crmContacts.length === 0) return [];
+    const q = crmPickerQuery.trim().toLowerCase();
+    const pool = q
+      ? crmContacts.filter(
+          (c) =>
+            c.email.includes(q) ||
+            c.outletLabel.toLowerCase().includes(q) ||
+            c.segment.toLowerCase().includes(q)
+        )
+      : crmContacts.filter((c) => c.segment === 'Radio & TV' || c.segment === 'Press & Media');
+    return pool.slice(0, 8);
+  }, [crmContacts, crmPickerQuery]);
 
   const [draftOpen, setDraftOpen] = useState(false);
   const [draftText, setDraftText] = useState('');
@@ -64,6 +94,7 @@ export const RadioPlugScreen: React.FC = () => {
     setOutlet('');
     setEmail('');
     setNotes('');
+    setCrmPickerQuery('');
     setAddOpen(false);
   };
 
@@ -109,7 +140,7 @@ export const RadioPlugScreen: React.FC = () => {
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h1 className="font-display text-lg font-bold text-[#f4eae0]">RADIO PLUG DESK ({filtered.length})</h1>
-            <p className="text-[10px] text-[#cbb8a4]">Compiler pitches, QC status, AI drafts & mailto dispatch</p>
+            <p className="text-[10px] text-[#cbb8a4]">Compiler pitches, QC status, AI drafts & Gmail dispatch</p>
           </div>
           <button
             type="button"
@@ -166,15 +197,32 @@ export const RadioPlugScreen: React.FC = () => {
                   <Sparkles className="h-3.5 w-3.5" /> AI Pitch
                 </button>
                 {p.recipientEmail && (
-                  <button
-                    type="button"
-                    onClick={() =>
-                      openMailto(p.recipientEmail, `Radio Submission — ${p.track}`, p.notes || '')
-                    }
-                    className="inline-flex items-center gap-1 rounded-xl border border-[#463327] bg-[#211813] px-2.5 py-1.5 text-[11px] font-semibold text-[#f4eae0] cursor-pointer"
-                  >
-                    <Mail className="h-3.5 w-3.5" /> Email
-                  </button>
+                  <>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setGmailPrefill({
+                          to: p.recipientEmail,
+                          subject: `Radio Submission — ${p.track}`,
+                          body: `Hi Music Compiler at ${p.outlet},\n\nSharing our AfroTech / Afro House single "${p.track}" from Lukulu Recordings.\n\n${p.notes || 'WAV + radio edit attached / ready on request.'}\n\nBest,\nDJ Nastor • Lukulu Recordings`,
+                        });
+                        setActiveTab('GMAIL');
+                        setRoute('GoogleWorkspace');
+                      }}
+                      className="inline-flex items-center gap-1 rounded-xl border border-[#FF9A1A]/40 bg-[#FF9A1A]/15 px-2.5 py-1.5 text-[11px] font-bold text-[#FFB84D] hover:bg-[#FF9A1A] hover:text-black cursor-pointer"
+                    >
+                      <Send className="h-3.5 w-3.5" /> Gmail
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        openMailto(p.recipientEmail, `Radio Submission — ${p.track}`, p.notes || '')
+                      }
+                      className="inline-flex items-center gap-1 rounded-xl border border-[#463327] bg-[#211813] px-2.5 py-1.5 text-[11px] font-semibold text-[#f4eae0] cursor-pointer"
+                    >
+                      <Mail className="h-3.5 w-3.5" /> Mail App
+                    </button>
+                  </>
                 )}
                 <button
                   type="button"
@@ -202,6 +250,39 @@ export const RadioPlugScreen: React.FC = () => {
 
       <ModalDialog open={addOpen} onClose={() => setAddOpen(false)} title="Add Radio Pitch">
         <form onSubmit={handleAdd} className="space-y-3">
+          {crmContacts.length > 0 && (
+            <div className="rounded-xl border border-[#2e221b] bg-[#120d0a] p-2.5 space-y-2">
+              <div className="text-[10px] font-bold uppercase tracking-wider text-[#FFB84D]">
+                Quick-Fill from Global Music CRM
+              </div>
+              <div className="relative">
+                <Search className="absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#cbb8a4]" />
+                <input
+                  value={crmPickerQuery}
+                  onChange={(e) => setCrmPickerQuery(e.target.value)}
+                  placeholder="Search radio/compiler (e.g. gagasi, sabc, yfm, kaya)..."
+                  className="w-full rounded-lg border border-[#2e221b] bg-[#1b1410] py-1.5 pl-8 pr-2.5 text-[11px] text-[#f4eae0]"
+                />
+              </div>
+              <div className="flex max-h-28 flex-wrap gap-1 overflow-y-auto">
+                {crmMatches.map((c) => (
+                  <button
+                    key={c.email}
+                    type="button"
+                    onClick={() => {
+                      setOutlet(c.outletLabel);
+                      setEmail(c.email);
+                    }}
+                    className="rounded-lg border border-[#463327] bg-[#211813] px-2 py-1 text-left text-[10px] text-[#f4eae0] hover:border-[#e8863c] cursor-pointer"
+                  >
+                    <span className="font-semibold text-[#FFB84D]">{c.outletLabel}</span>{' '}
+                    <span className="text-[#cbb8a4]">({c.email})</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+
           <input value={track} onChange={(e) => setTrack(e.target.value)} placeholder="Track title *" className="w-full rounded-xl border border-[#2e221b] bg-[#120d0a] px-3 py-2 text-xs text-[#f4eae0]" required />
           <input value={outlet} onChange={(e) => setOutlet(e.target.value)} placeholder="Station / Show *" className="w-full rounded-xl border border-[#2e221b] bg-[#120d0a] px-3 py-2 text-xs text-[#f4eae0]" required />
           <input value={email} onChange={(e) => setEmail(e.target.value)} placeholder="Compiler email" className="w-full rounded-xl border border-[#2e221b] bg-[#120d0a] px-3 py-2 text-xs text-[#f4eae0]" />
@@ -251,6 +332,7 @@ export const RadioPlugScreen: React.FC = () => {
                         body: draftText,
                       });
                       setDraftOpen(false);
+                      setActiveTab('GMAIL');
                       setRoute('GoogleWorkspace');
                     }}
                     className="flex-1 rounded-xl bg-[#e8863c] py-2 text-xs font-bold text-[#120d0a] cursor-pointer"

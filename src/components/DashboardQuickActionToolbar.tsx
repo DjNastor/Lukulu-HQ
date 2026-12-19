@@ -287,6 +287,15 @@ export const DashboardQuickActionToolbar: React.FC = () => {
                 Metricool
                 <ExternalLink className="h-3 w-3" />
               </button>
+
+              <button
+                type="button"
+                onClick={() => openExternalUrl(ActiveUrls.WHATSAPP_CHANNEL)}
+                className="inline-flex items-center gap-1 rounded-lg border border-[#4ade80]/30 bg-[#18120e] px-2.5 py-1.5 text-xs font-medium text-[#4ade80] hover:border-[#4ade80] cursor-pointer"
+              >
+                WhatsApp Channel
+                <ExternalLink className="h-3 w-3" />
+              </button>
             </div>
           </div>
         </div>

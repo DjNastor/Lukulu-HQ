@@ -441,7 +441,7 @@ Return JSON { "audits": [{ "targetId", "title", "score", "verdict", "rationale",
     });
   } else {
     const vite = await createViteServer({
-      server: { middlewareMode: true, host: HOST, port: PORT, allowedHosts: true },
+      server: { middlewareMode: true, host: HOST, port: PORT, allowedHosts: true, hmr: false, ws: false },
       appType: 'spa',
     });
     app.use(vite.middlewares);

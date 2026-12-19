@@ -11,6 +11,7 @@ import {
   Globe,
   HardDrive,
   KeyRound,
+  ListTodo,
   Mail,
   Megaphone,
   Radio,
@@ -45,7 +46,7 @@ const LAUNCHPAD: Array<{
   { route: 'InviteFollowUp', title: 'Invite Follow-Up CRM', subtitle: 'Fans/DJs & 4-day nudges', accent: 'text-[#e8863c]', icon: UserPlus },
   { route: 'RoyaltiesDeals', title: 'Royalties & Deals', subtitle: 'Content Connect & Expand', accent: 'text-[#d8b165]', icon: Wallet },
   { route: 'Forms', title: 'Forms & Rights Desk', subtitle: '100% splits & PRO evidence', accent: 'text-[#e8863c]', icon: FileCheck2 },
-  { route: 'GoogleWorkspace', title: 'Google Drive, Calendar & Gmail', subtitle: 'Files, schedule & label inbox', accent: 'text-[#7aa8ff]', icon: HardDrive },
+  { route: 'GoogleWorkspace', title: 'Google Workspace (Drive · Cal · Gmail · Tasks)', subtitle: 'lukulurecordings & phushiplan linked', accent: 'text-[#7aa8ff]', icon: HardDrive },
   { route: 'EcosystemHub', title: 'Ecosystem Hub', subtitle: 'GitHub, Drive & 23 portals', accent: 'text-[#4ade80]', icon: Globe },
 ];
 
@@ -322,16 +323,16 @@ export const DashboardScreen: React.FC = () => {
               Google Workspace Integration
             </div>
             <h2 className="font-display text-base font-bold text-[#f4eae0]">
-              Google Drive · Google Calendar · Gmail
+              Google Drive · Calendar · Gmail · Tasks
             </h2>
             <p className="text-xs text-[#b5a699]">
               {needsAuth
-                ? 'Sign in with Google to access Drive masters, Calendar events & Gmail inbox directly in Lukulu HQ.'
+                ? 'Connect Google for Drive masters, Calendar sprints, Gmail & Google Tasks (lukulurecordings & phushiplan linked).'
                 : `Connected as ${user?.email || user?.displayName}`}
             </p>
           </div>
           {needsAuth ? (
-            <GoogleSignInButton onClick={handleLogin} loading={isLoggingIn} />
+            <GoogleSignInButton onClick={() => handleLogin()} loading={isLoggingIn} />
           ) : (
             <div className="flex flex-wrap gap-2">
               <button
@@ -360,9 +361,19 @@ export const DashboardScreen: React.FC = () => {
                   setActiveTab('GMAIL');
                   setRoute('GoogleWorkspace');
                 }}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-[#463327] bg-[#221914] px-3 py-1.5 text-xs font-semibold text-[#f4eae0] hover:border-[#e8863c] cursor-pointer"
+              >
+                <Mail className="h-3.5 w-3.5 text-[#e8863c]" /> Gmail
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setActiveTab('TASKS');
+                  setRoute('GoogleWorkspace');
+                }}
                 className="inline-flex items-center gap-1.5 rounded-lg bg-[#e8863c] px-3 py-1.5 text-xs font-bold text-[#120d0a] hover:bg-[#f29d5b] cursor-pointer"
               >
-                <Mail className="h-3.5 w-3.5" /> Gmail
+                <ListTodo className="h-3.5 w-3.5" /> Tasks
               </button>
             </div>
           )}

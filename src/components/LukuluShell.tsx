@@ -29,7 +29,7 @@ const HEADER_LINKS: Array<{ id: AppRoute; label: string }> = [
   { id: 'Dashboard', label: 'Overview' },
   { id: 'Catalog', label: 'Distribution' },
   { id: 'SocialDesk', label: 'Social Media' },
-  { id: 'GoogleWorkspace', label: 'Drive · Cal · Gmail' },
+  { id: 'GoogleWorkspace', label: 'Google Workspace' },
   { id: 'PlatformVault', label: 'Vault' },
   { id: 'EcosystemHub', label: 'Connections' },
 ];
@@ -166,7 +166,7 @@ export const LukuluShell: React.FC<{ children: React.ReactNode }> = ({ children 
                     ? 'border-[#463327] bg-[#221914] text-[#cbb8a4] hover:border-[#e8863c] hover:text-[#f4eae0]'
                     : 'border-[#4ADE80]/40 bg-[#4ADE80]/10 text-[#4ADE80]'
                 }`}
-                title={needsAuth ? 'Connect Google Drive, Calendar & Gmail' : `Connected: ${user?.email || ''}`}
+                title={needsAuth ? 'Connect Google Drive, Calendar, Gmail & Tasks' : `Connected: ${user?.email || ''}`}
               >
                 <span>{needsAuth ? 'Connect Google' : 'Google Live'}</span>
               </button>

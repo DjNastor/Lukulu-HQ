@@ -36,7 +36,7 @@ export const APP_ROUTES: RouteMeta[] = [
   { id: 'ApprovalsReports', label: 'Approvals & Reports', shortLabel: 'Approvals', topLevel: false, contextHint: 'Approvals', group: 'Business & Hub' },
   { id: 'InviteFollowUp', label: 'Invite Follow-Up CRM', shortLabel: 'Invites', topLevel: false, contextHint: 'CRM', group: 'Business & Hub' },
   { id: 'RoyaltiesDeals', label: 'Royalties & Deals', shortLabel: 'Royalties', topLevel: false, contextHint: 'Royalties', group: 'Business & Hub' },
-  { id: 'GoogleWorkspace', label: 'Google Drive, Calendar & Gmail', shortLabel: 'Google', topLevel: false, contextHint: 'Workspace', group: 'Business & Hub' },
+  { id: 'GoogleWorkspace', label: 'Google Workspace (Drive · Cal · Gmail · Tasks)', shortLabel: 'Google', topLevel: false, contextHint: 'Workspace', group: 'Business & Hub' },
   { id: 'EcosystemHub', label: 'Ecosystem Hub', shortLabel: 'Hub', topLevel: false, contextHint: 'Ecosystem', group: 'Business & Hub' },
 ];
 
@@ -356,6 +356,7 @@ export const ActiveUrls = {
   INSTAGRAM: 'https://www.instagram.com',
   TIKTOK: 'https://www.tiktok.com',
   YOUTUBE: 'https://www.youtube.com',
+  WHATSAPP_CHANNEL: 'https://whatsapp.com/channel/0029VbECoXDJUM2i3Dz9Tu3D',
   STRIPE_DASHBOARD: 'https://dashboard.stripe.com',
 } as const;
 

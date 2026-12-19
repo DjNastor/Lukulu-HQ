@@ -54,6 +54,7 @@ const SOCIAL_CHANNELS = [
   { label: 'Meta Suite', url: ActiveUrls.META_BUSINESS_SUITE },
   { label: 'Metricool', url: ActiveUrls.METRICOOL },
   { label: 'TikTok', url: ActiveUrls.TIKTOK },
+  { label: 'WhatsApp Channel', url: ActiveUrls.WHATSAPP_CHANNEL },
 ];
 
 export const SocialDeskScreen: React.FC = () => {

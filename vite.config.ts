@@ -3,8 +3,28 @@ import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 import { VitePWA } from 'vite-plugin-pwa';
 
+function lukuluDisableHmrWsPlugin() {
+  let wsDisabled = false;
+  return {
+    name: 'lukulu-disable-hmr-ws',
+    configResolved(config: { server?: { hmr?: unknown; ws?: unknown } }) {
+      wsDisabled = config.server?.hmr === false || config.server?.ws === false;
+    },
+    transform(code: string, id: string) {
+      if (!wsDisabled) return null;
+      const cleanId = id.split('?')[0].replace(/\\/g, '/');
+      if (!cleanId.endsWith('/vite/dist/client/client.mjs')) return null;
+      return code
+        .replace(/await wsTransport\.connect\(handlers\);/g, 'return;')
+        .replace(/await wsTransport\.disconnect\(\);/g, 'return;')
+        .replace(/wsTransport\.send\(data\);/g, 'return;');
+    },
+  };
+}
+
 export default defineConfig({
   plugins: [
+    lukuluDisableHmrWsPlugin(),
     react(),
     tailwindcss(),
     VitePWA({
@@ -85,6 +105,8 @@ export default defineConfig({
     host: '0.0.0.0',
     port: 3000,
     allowedHosts: true,
+    hmr: false,
+    ws: false,
   },
   build: {
     outDir: 'dist',
