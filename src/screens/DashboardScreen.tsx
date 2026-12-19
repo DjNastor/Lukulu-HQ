@@ -25,6 +25,7 @@ import { useLukulu } from '../context/LukuluContext';
 import { useWorkspace } from '../context/WorkspaceContext';
 import { DashboardAnalyticsCard, DashboardPortalsCard } from '../components/DashboardSections';
 import { DashboardQuickActionToolbar } from '../components/DashboardQuickActionToolbar';
+import { LabelPresetSquare } from '../components/LabelPresetSquare';
 import { GoogleSignInButton } from '../components/GoogleSignInButton';
 import { LukuluGlassCard, SelectablePill, StatusPill, VinylDiscGraphic } from '../components/LukuluUI';
 import { openExternalUrl } from '../utils/browserActions';
@@ -219,6 +220,9 @@ export const DashboardScreen: React.FC = () => {
 
       {/* Instant Music Distribution & Social Desk Quick-Action Toolbar */}
       <DashboardQuickActionToolbar />
+
+      {/* Calm Preset-Based Performance & Google Drive One-Square */}
+      <LabelPresetSquare />
 
       {/* Three Business Divisions (Lukulu Recordings Core Structure) */}
       <section className="space-y-3">

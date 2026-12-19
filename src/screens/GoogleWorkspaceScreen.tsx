@@ -28,6 +28,11 @@ import {
 import { useLukulu } from '../context/LukuluContext';
 import { LinkedProjectGoogleAccount, useWorkspace } from '../context/WorkspaceContext';
 import { WorkspaceAuthError, workspaceApiFetch } from '../services/googleWorkspaceAuth';
+import {
+  DriveAnalyticsSnapshot,
+  fetchDriveAnalytics,
+  formatStorageBytes,
+} from '../services/googleDriveAnalytics';
 import { openExternalUrl } from '../utils/browserActions';
 import { GoogleSignInButton } from '../components/GoogleSignInButton';
 import { LukuluGlassCard, ModalDialog, SelectablePill, StatusPill } from '../components/LukuluUI';
@@ -204,6 +209,8 @@ export const GoogleWorkspaceScreen: React.FC = () => {
 
   // --- Drive State ---
   const [driveFiles, setDriveFiles] = useState<DriveFile[]>([]);
+  const [driveAnalytics, setDriveAnalytics] = useState<DriveAnalyticsSnapshot | null>(null);
+  const [driveBreadcrumbs, setDriveBreadcrumbs] = useState<Array<{ id: string; name: string }>>([]);
   const [driveQuery, setDriveQuery] = useState('');
   const [driveAccountFilter, setDriveAccountFilter] = useState<string>('ALL');
   const [driveFolderFilter, setDriveFolderFilter] = useState<string>('');
@@ -335,8 +342,15 @@ export const GoogleWorkspaceScreen: React.FC = () => {
       url.searchParams.set('q', qParts.join(' and '));
       url.searchParams.set('fields', 'files(id,name,mimeType,modifiedTime,size,webViewLink)');
 
-      const data = await workspaceApiFetch<{ files?: DriveFile[] }>(url.toString());
+      const [data, analyticsData] = await Promise.all([
+        workspaceApiFetch<{ files?: DriveFile[] }>(url.toString()),
+        fetchDriveAnalytics().catch((err) => {
+          if (err instanceof WorkspaceAuthError) throw err;
+          return null;
+        }),
+      ]);
       setDriveFiles(Array.isArray(data.files) ? data.files : []);
+      if (analyticsData) setDriveAnalytics(analyticsData);
     } catch (err) {
       handleApiError(err, setDriveError);
     } finally {
@@ -1109,137 +1123,268 @@ export const GoogleWorkspaceScreen: React.FC = () => {
 
       {/* TAB 1: GOOGLE DRIVE */}
       {activeTab === 'DRIVE' && (
-        <LukuluGlassCard>
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 className="font-display text-lg font-bold text-[#f4eae0]">GOOGLE DRIVE FILES</h2>
-            <div className="flex flex-wrap gap-1.5">
-              <input ref={driveUploadRef} type="file" className="hidden" onChange={handleDriveFilePick} />
-              <button
-                type="button"
-                onClick={loadDriveFiles}
-                className="inline-flex items-center gap-1 rounded-[10px] border border-[#463327] bg-[#211813] px-2.5 py-1.5 text-[11px] font-semibold text-[#f4eae0] hover:border-[#e8863c] cursor-pointer"
-              >
-                <RefreshCw className={`h-3.5 w-3.5 ${driveLoading ? 'animate-spin' : ''}`} /> Refresh
-              </button>
-              <button
-                type="button"
-                onClick={() => setNewFolderOpen(true)}
-                className="inline-flex items-center gap-1 rounded-[10px] border border-[#463327] bg-[#211813] px-2.5 py-1.5 text-[11px] font-semibold text-[#f4eae0] hover:border-[#e8863c] cursor-pointer"
-              >
-                <FolderPlus className="h-3.5 w-3.5 text-[#e8863c]" /> New Folder
-              </button>
-              <button
-                type="button"
-                onClick={handleUploadCatalogSnapshot}
-                className="inline-flex items-center gap-1 rounded-[10px] border border-[#b38b42]/50 bg-[#b38b42]/15 px-2.5 py-1.5 text-[11px] font-semibold text-[#f4eae0] hover:border-[#e8863c] cursor-pointer"
-              >
-                <Upload className="h-3.5 w-3.5 text-[#b38b42]" /> Save Catalog CSV to Drive
-              </button>
-              <button
-                type="button"
-                onClick={() => driveUploadRef.current?.click()}
-                className="inline-flex items-center gap-1 rounded-[10px] bg-[#e8863c] px-3 py-1.5 text-[11px] font-bold text-[#120d0a] hover:bg-[#f09a56] cursor-pointer"
-              >
-                <Upload className="h-3.5 w-3.5" /> Upload File
-              </button>
-            </div>
-          </div>
+        <div className="space-y-4">
+          {driveAnalytics && (
+            <LukuluGlassCard borderAccent="border-[#b38b42]/35">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <div className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[#d8b165]">
+                    Google Drive Performance &amp; Activity
+                  </div>
+                  <h2 className="font-display text-base font-bold text-[#f4eae0]">
+                    CLOUD STORAGE &amp; CATALOG ASSETS
+                  </h2>
+                </div>
+                <StatusPill
+                  text={driveAnalytics.activitySource === 'drive-activity-api' ? 'LIVE DRIVE ACTIVITY' : 'DRIVE TIMELINE'}
+                  tone="green"
+                />
+              </div>
 
-          <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              loadDriveFiles();
-            }}
-            className="mt-3 flex gap-2"
-          >
-            <div className="relative flex-1">
-              <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#9c8774]" />
-              <input
-                value={driveQuery}
-                onChange={(e) => setDriveQuery(e.target.value)}
-                placeholder="Search Drive files by name..."
-                className="w-full rounded-[10px] border border-[#3a2a20] bg-[#120d0a] py-2 pl-9 pr-3 text-xs text-[#f4eae0] focus:border-[#e8863c] focus:outline-none"
-              />
-            </div>
-            <button
-              type="submit"
-              className="rounded-[10px] border border-[#463327] bg-[#211813] px-3 py-2 text-xs font-semibold text-[#f4eae0] hover:border-[#e8863c] cursor-pointer"
-            >
-              Search
-            </button>
-          </form>
+              <div className="mt-3 grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+                <div className="rounded-xl border border-[#2e221b] bg-[#120d0a] p-3">
+                  <div className="text-[10px] text-[#cbb8a4]">Storage Used</div>
+                  <div className="font-tech mt-1 text-base font-bold text-[#e8863c]">
+                    {formatStorageBytes(driveAnalytics.storage.usageBytes)}
+                  </div>
+                  <div className="text-[10px] text-[#9c8774]">
+                    {driveAnalytics.storage.limitBytes > 0
+                      ? `${driveAnalytics.storage.usagePct}% of ${formatStorageBytes(driveAnalytics.storage.limitBytes)}`
+                      : 'Active Drive storage'}
+                  </div>
+                </div>
+                <div className="rounded-xl border border-[#2e221b] bg-[#120d0a] p-3">
+                  <div className="text-[10px] text-[#cbb8a4]">Audio / Masters</div>
+                  <div className="font-tech mt-1 text-base font-bold text-[#4ade80]">
+                    {driveAnalytics.assets.audioMasters}
+                  </div>
+                  <div className="text-[10px] text-[#9c8774]">
+                    {driveAnalytics.assets.folders} folders · {driveAnalytics.assets.artworkAndMedia} artwork
+                  </div>
+                </div>
+                <div className="rounded-xl border border-[#2e221b] bg-[#120d0a] p-3">
+                  <div className="text-[10px] text-[#cbb8a4]">Docs, Splits &amp; CSVs</div>
+                  <div className="font-tech mt-1 text-base font-bold text-[#d8b165]">
+                    {driveAnalytics.assets.docsAndSheets}
+                  </div>
+                  <div className="text-[10px] text-[#9c8774]">of {driveAnalytics.assets.totalFiles} recent items</div>
+                </div>
+                <div className="rounded-xl border border-[#2e221b] bg-[#120d0a] p-3">
+                  <div className="text-[10px] text-[#cbb8a4]">Recent Activity</div>
+                  <div className="font-tech mt-1 text-base font-bold text-[#7aa8ff]">
+                    {driveAnalytics.recentActivities.length}
+                  </div>
+                  <div className="truncate text-[10px] text-[#9c8774]">
+                    {driveAnalytics.recentActivities[0]?.title || 'Synced'}
+                  </div>
+                </div>
+              </div>
 
-          <div className="mt-2.5 flex flex-wrap gap-1.5">
-            <SelectablePill
-              label="All Drive Files"
-              selected={driveAccountFilter === 'ALL' && !driveFolderFilter}
-              onClick={() => {
-                setDriveAccountFilter('ALL');
-                setDriveFolderFilter('');
-              }}
-            />
-            {linkedAccounts.map((acc) => (
-              <SelectablePill
-                key={acc.email}
-                label={acc.email}
-                selected={driveAccountFilter === acc.email && !driveFolderFilter}
-                onClick={() => {
-                  setDriveFolderFilter('');
-                  setDriveAccountFilter(acc.email);
-                }}
-              />
-            ))}
-            {driveFolderFilter && (
-              <SelectablePill
-                label="Pinned Folder Active ×"
-                selected
-                onClick={() => setDriveFolderFilter('')}
-              />
-            )}
-          </div>
-
-          {driveError && (
-            <div className="mt-3 flex items-center justify-between rounded-xl border border-[#ff6b5a]/40 bg-[#ff6b5a]/10 px-3 py-2 text-xs text-[#ffb0a6]">
-              <span>{driveError}</span>
-              <button type="button" onClick={loadDriveFiles} className="font-bold underline cursor-pointer">
-                Retry
-              </button>
-            </div>
+              {driveAnalytics.recentActivities.length > 0 && (
+                <div className="mt-3 rounded-xl border border-[#2e221b] bg-[#120d0a] p-2.5">
+                  <div className="mb-1.5 text-[10px] font-semibold uppercase tracking-wider text-[#9c8774]">
+                    Recent Drive Changes
+                  </div>
+                  <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-2">
+                    {driveAnalytics.recentActivities.slice(0, 4).map((act) => (
+                      <div
+                        key={act.id}
+                        className="flex items-center justify-between gap-2 rounded-lg border border-[#241a14] bg-[#18120e] px-2.5 py-1.5 text-[11px]"
+                      >
+                        <div className="min-w-0 truncate">
+                          <span className="font-semibold text-[#f4eae0]">{act.title}</span>
+                          <span className="ml-1.5 text-[10px] text-[#d8b165]">{act.action}</span>
+                        </div>
+                        <span className="shrink-0 font-tech text-[10px] text-[#9c8774]">{act.timestamp.slice(0, 10)}</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </LukuluGlassCard>
           )}
 
-          {driveLoading ? (
-            <div className="mt-3 space-y-2">
-              {[1, 2, 3, 4].map((n) => (
-                <div key={n} className="h-14 animate-pulse rounded-xl border border-[#2e221b] bg-[#211813]" />
+          <LukuluGlassCard>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h2 className="font-display text-lg font-bold text-[#f4eae0]">GOOGLE DRIVE FILES</h2>
+              <div className="flex flex-wrap gap-1.5">
+                <input ref={driveUploadRef} type="file" className="hidden" onChange={handleDriveFilePick} />
+                <button
+                  type="button"
+                  onClick={loadDriveFiles}
+                  className="inline-flex items-center gap-1 rounded-[10px] border border-[#463327] bg-[#211813] px-2.5 py-1.5 text-[11px] font-semibold text-[#f4eae0] hover:border-[#e8863c] cursor-pointer"
+                >
+                  <RefreshCw className={`h-3.5 w-3.5 ${driveLoading ? 'animate-spin' : ''}`} /> Refresh
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setNewFolderOpen(true)}
+                  className="inline-flex items-center gap-1 rounded-[10px] border border-[#463327] bg-[#211813] px-2.5 py-1.5 text-[11px] font-semibold text-[#f4eae0] hover:border-[#e8863c] cursor-pointer"
+                >
+                  <FolderPlus className="h-3.5 w-3.5 text-[#e8863c]" /> New Folder
+                </button>
+                <button
+                  type="button"
+                  onClick={handleUploadCatalogSnapshot}
+                  className="inline-flex items-center gap-1 rounded-[10px] border border-[#b38b42]/50 bg-[#b38b42]/15 px-2.5 py-1.5 text-[11px] font-semibold text-[#f4eae0] hover:border-[#e8863c] cursor-pointer"
+                >
+                  <Upload className="h-3.5 w-3.5 text-[#b38b42]" /> Save Catalog CSV to Drive
+                </button>
+                <button
+                  type="button"
+                  onClick={() => driveUploadRef.current?.click()}
+                  className="inline-flex items-center gap-1 rounded-[10px] bg-[#e8863c] px-3 py-1.5 text-[11px] font-bold text-[#120d0a] hover:bg-[#f09a56] cursor-pointer"
+                >
+                  <Upload className="h-3.5 w-3.5" /> Upload File
+                </button>
+              </div>
+            </div>
+
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                loadDriveFiles();
+              }}
+              className="mt-3 flex gap-2"
+            >
+              <div className="relative flex-1">
+                <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#9c8774]" />
+                <input
+                  value={driveQuery}
+                  onChange={(e) => setDriveQuery(e.target.value)}
+                  placeholder="Search Drive files by name..."
+                  className="w-full rounded-[10px] border border-[#3a2a20] bg-[#120d0a] py-2 pl-9 pr-3 text-xs text-[#f4eae0] focus:border-[#e8863c] focus:outline-none"
+                />
+              </div>
+              <button
+                type="submit"
+                className="rounded-[10px] border border-[#463327] bg-[#211813] px-3 py-2 text-xs font-semibold text-[#f4eae0] hover:border-[#e8863c] cursor-pointer"
+              >
+                Search
+              </button>
+            </form>
+
+            <div className="mt-2.5 flex flex-wrap gap-1.5">
+              <SelectablePill
+                label="All Drive Files"
+                selected={driveAccountFilter === 'ALL' && !driveFolderFilter}
+                onClick={() => {
+                  setDriveAccountFilter('ALL');
+                  setDriveFolderFilter('');
+                  setDriveBreadcrumbs([]);
+                }}
+              />
+              {linkedAccounts.map((acc) => (
+                <SelectablePill
+                  key={acc.email}
+                  label={acc.email}
+                  selected={driveAccountFilter === acc.email && !driveFolderFilter}
+                  onClick={() => {
+                    setDriveFolderFilter('');
+                    setDriveBreadcrumbs([]);
+                    setDriveAccountFilter(acc.email);
+                  }}
+                />
               ))}
+              {driveFolderFilter && driveBreadcrumbs.length === 0 && (
+                <SelectablePill
+                  label="Pinned Folder Active ×"
+                  selected
+                  onClick={() => setDriveFolderFilter('')}
+                />
+              )}
             </div>
-          ) : driveFiles.length === 0 ? (
-            <div className="mt-4 rounded-xl border border-[#2e221b] bg-[#120d0a] py-10 text-center text-xs text-[#cbb8a4]">
-              No Google Drive files matched this search.
-            </div>
-          ) : (
-            <div className="mt-3 space-y-2">
-              {driveFiles.map((file) => {
-                const isFolder = file.mimeType === 'application/vnd.google-apps.folder';
-                return (
-                  <div
-                    key={file.id}
-                    className="flex items-center justify-between gap-2 rounded-xl border border-[#2e221b] bg-[#211813] p-3"
-                  >
-                    <div className="flex min-w-0 flex-1 items-center gap-2.5">
-                      {isFolder ? (
-                        <Folder className="h-4 w-4 shrink-0 text-[#e8863c]" />
-                      ) : (
-                        <FileText className="h-4 w-4 shrink-0 text-[#b38b42]" />
-                      )}
-                      <div className="min-w-0 flex-1">
-                        <div className="truncate text-xs font-bold text-[#f4eae0]">{file.name}</div>
-                        <div className="font-tech text-[10px] text-[#9c8774]">
-                          {isFolder ? 'Folder' : formatBytes(file.size) || 'Workspace Doc'} ·{' '}
-                          {file.modifiedTime ? file.modifiedTime.slice(0, 10) : ''}
+
+            {driveBreadcrumbs.length > 0 && (
+              <div className="mt-2.5 flex flex-wrap items-center gap-1.5 rounded-lg border border-[#2e221b] bg-[#120d0a] px-3 py-1.5 text-[11px]">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setDriveBreadcrumbs([]);
+                    setDriveFolderFilter('');
+                  }}
+                  className="font-semibold text-[#e8863c] hover:underline cursor-pointer"
+                >
+                  Drive Root
+                </button>
+                {driveBreadcrumbs.map((crumb, idx) => (
+                  <React.Fragment key={crumb.id}>
+                    <span className="text-[#847366]">/</span>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setDriveBreadcrumbs((prev) => prev.slice(0, idx + 1));
+                        setDriveFolderFilter(crumb.id);
+                      }}
+                      className={`cursor-pointer ${
+                        idx === driveBreadcrumbs.length - 1
+                          ? 'font-bold text-[#f4eae0]'
+                          : 'text-[#cbb8a4] hover:text-[#e8863c]'
+                      }`}
+                    >
+                      {crumb.name}
+                    </button>
+                  </React.Fragment>
+                ))}
+              </div>
+            )}
+
+            {driveError && (
+              <div className="mt-3 flex items-center justify-between rounded-xl border border-[#ff6b5a]/40 bg-[#ff6b5a]/10 px-3 py-2 text-xs text-[#ffb0a6]">
+                <span>{driveError}</span>
+                <button type="button" onClick={loadDriveFiles} className="font-bold underline cursor-pointer">
+                  Retry
+                </button>
+              </div>
+            )}
+
+            {driveLoading ? (
+              <div className="mt-3 space-y-2">
+                {[1, 2, 3, 4].map((n) => (
+                  <div key={n} className="h-14 animate-pulse rounded-xl border border-[#2e221b] bg-[#211813]" />
+                ))}
+              </div>
+            ) : driveFiles.length === 0 ? (
+              <div className="mt-4 rounded-xl border border-[#2e221b] bg-[#120d0a] py-10 text-center text-xs text-[#cbb8a4]">
+                No Google Drive files matched this search.
+              </div>
+            ) : (
+              <div className="mt-3 space-y-2">
+                {driveFiles.map((file) => {
+                  const isFolder = file.mimeType === 'application/vnd.google-apps.folder';
+                  return (
+                    <div
+                      key={file.id}
+                      className="flex items-center justify-between gap-2 rounded-xl border border-[#2e221b] bg-[#211813] p-3"
+                    >
+                      <button
+                        type="button"
+                        disabled={!isFolder}
+                        onClick={() => {
+                          if (!isFolder) return;
+                          setDriveBreadcrumbs((prev) => [...prev, { id: file.id, name: file.name }]);
+                          setDriveFolderFilter(file.id);
+                        }}
+                        className={`flex min-w-0 flex-1 items-center gap-2.5 text-left ${
+                          isFolder ? 'cursor-pointer hover:opacity-90' : ''
+                        }`}
+                      >
+                        {isFolder ? (
+                          <Folder className="h-4 w-4 shrink-0 text-[#e8863c]" />
+                        ) : (
+                          <FileText className="h-4 w-4 shrink-0 text-[#b38b42]" />
+                        )}
+                        <div className="min-w-0 flex-1">
+                          <div className="truncate text-xs font-bold text-[#f4eae0]">
+                            {file.name}
+                            {isFolder && <span className="ml-1.5 text-[10px] font-normal text-[#e8863c]">Open →</span>}
+                          </div>
+                          <div className="font-tech text-[10px] text-[#9c8774]">
+                            {isFolder ? 'Folder' : formatBytes(file.size) || 'Workspace Doc'} ·{' '}
+                            {file.modifiedTime ? file.modifiedTime.slice(0, 10) : ''}
+                          </div>
                         </div>
-                      </div>
-                    </div>
+                      </button>
                     <div className="flex shrink-0 items-center gap-1.5">
                       <button
                         type="button"
@@ -1273,11 +1418,12 @@ export const GoogleWorkspaceScreen: React.FC = () => {
                       </button>
                     </div>
                   </div>
-                );
-              })}
-            </div>
-          )}
-        </LukuluGlassCard>
+                  );
+                })}
+              </div>
+            )}
+          </LukuluGlassCard>
+        </div>
       )}
 
       {/* TAB 2: GOOGLE CALENDAR */}

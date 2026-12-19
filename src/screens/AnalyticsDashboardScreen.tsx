@@ -13,9 +13,16 @@ import {
   XAxis,
   YAxis,
 } from 'recharts';
-import { Download, Plus } from 'lucide-react';
+import { Download, HardDrive, Loader2, Plus, RefreshCw } from 'lucide-react';
 import { RoyaltyStatementEntity } from '../types/models';
 import { useLukulu } from '../context/LukuluContext';
+import { useWorkspace } from '../context/WorkspaceContext';
+import {
+  DriveAnalyticsSnapshot,
+  fetchDriveAnalytics,
+  formatStorageBytes,
+} from '../services/googleDriveAnalytics';
+import { WorkspaceAuthError } from '../services/googleWorkspaceAuth';
 import {
   AnalyticsTimeframe,
   CONTENT_CONNECT_THRESHOLD_ZAR,
@@ -24,9 +31,11 @@ import {
   formatZar,
 } from '../utils/analytics';
 import { downloadTextFile } from '../utils/browserActions';
+import { GoogleSignInButton } from '../components/GoogleSignInButton';
 import { LukuluGlassCard, ModalDialog, SelectablePill, StatusPill } from '../components/LukuluUI';
 
 const DONUT_COLORS = ['#e8863c', '#4ADE80', '#b38b42', '#64B5F6', '#B388FF', '#FF9A1A'];
+type AnalyticsPreset = 'ALL' | 'ROYALTIES' | 'DISTRIBUTION' | 'REACH' | 'DRIVE';
 
 export const AnalyticsDashboardScreen: React.FC = () => {
   const {
@@ -39,10 +48,37 @@ export const AnalyticsDashboardScreen: React.FC = () => {
     setRoute,
     notify,
   } = useLukulu();
+  const { needsAuth, isLoggingIn, handleLogin, markAuthExpired, setActiveTab } = useWorkspace();
 
+  const [preset, setPreset] = useState<AnalyticsPreset>('ALL');
   const [timeframe, setTimeframe] = useState<AnalyticsTimeframe>('12M');
   const [selectedGenre, setSelectedGenre] = useState('All');
   const [royaltyMode, setRoyaltyMode] = useState<'ZAR' | 'Progress' | 'Eligible'>('ZAR');
+
+  const [driveAnalytics, setDriveAnalytics] = useState<DriveAnalyticsSnapshot | null>(null);
+  const [driveLoading, setDriveLoading] = useState(false);
+  const [driveErr, setDriveErr] = useState<string | null>(null);
+
+  const loadDriveStats = React.useCallback(async () => {
+    if (needsAuth) return;
+    setDriveLoading(true);
+    setDriveErr(null);
+    try {
+      const data = await fetchDriveAnalytics();
+      setDriveAnalytics(data);
+    } catch (err) {
+      if (err instanceof WorkspaceAuthError) markAuthExpired(err.message);
+      setDriveErr(err instanceof Error ? err.message : 'Unable to fetch Google Drive metrics.');
+    } finally {
+      setDriveLoading(false);
+    }
+  }, [needsAuth, markAuthExpired]);
+
+  React.useEffect(() => {
+    if (!needsAuth) {
+      void loadDriveStats();
+    }
+  }, [needsAuth, loadDriveStats]);
 
   const [editingStmt, setEditingStmt] = useState<RoyaltyStatementEntity | null>(null);
   const [stmtOpen, setStmtOpen] = useState(false);
@@ -114,7 +150,21 @@ export const AnalyticsDashboardScreen: React.FC = () => {
           </button>
         </div>
 
-        <div className="mt-3 flex flex-wrap gap-1.5">
+        <div className="mt-3 flex flex-wrap gap-1.5 border-t border-[#2e221b] pt-3">
+          {(
+            [
+              ['ALL', 'All Performance'],
+              ['ROYALTIES', 'Royalties & Payouts'],
+              ['DISTRIBUTION', 'Distribution & Catalog'],
+              ['REACH', 'Interaction & Reach'],
+              ['DRIVE', 'Google Drive Cloud'],
+            ] as const
+          ).map(([id, label]) => (
+            <SelectablePill key={id} label={label} selected={preset === id} onClick={() => setPreset(id)} />
+          ))}
+        </div>
+
+        <div className="mt-2.5 flex flex-wrap gap-1.5">
           {(['6M', '12M', 'ALL'] as AnalyticsTimeframe[]).map((tf) => (
             <SelectablePill
               key={tf}
@@ -153,7 +203,103 @@ export const AnalyticsDashboardScreen: React.FC = () => {
         </div>
       </LukuluGlassCard>
 
+      {/* Google Drive Cloud Performance Card */}
+      {(preset === 'ALL' || preset === 'DRIVE') && (
+        <LukuluGlassCard borderAccent="border-[#7aa8ff]/35">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <div className="text-[10px] font-semibold uppercase tracking-wider text-[#7aa8ff]">
+                Cloud Masters &amp; Workspace Storage
+              </div>
+              <h2 className="font-display text-base font-bold text-[#f4eae0]">
+                GOOGLE DRIVE ANALYTICS
+              </h2>
+            </div>
+            {!needsAuth && (
+              <div className="flex gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => void loadDriveStats()}
+                  className="inline-flex items-center gap-1 rounded-xl border border-[#463327] bg-[#211813] px-2.5 py-1.5 text-[11px] font-semibold text-[#f4eae0] hover:border-[#e8863c] cursor-pointer"
+                >
+                  <RefreshCw className={`h-3.5 w-3.5 ${driveLoading ? 'animate-spin' : ''}`} /> Refresh
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setActiveTab('DRIVE');
+                    setRoute('GoogleWorkspace');
+                  }}
+                  className="rounded-xl bg-[#e8863c] px-3 py-1.5 text-[11px] font-bold text-[#120d0a] cursor-pointer"
+                >
+                  Open Drive →
+                </button>
+              </div>
+            )}
+          </div>
+
+          {needsAuth ? (
+            <div className="mt-3 flex flex-col items-start justify-between gap-3 rounded-xl border border-[#2e221b] bg-[#120d0a] p-4 sm:flex-row sm:items-center">
+              <div className="flex items-center gap-2.5">
+                <HardDrive className="h-5 w-5 text-[#7aa8ff]" />
+                <div>
+                  <div className="text-xs font-bold text-[#f4eae0]">Connect Google Drive for live storage &amp; file activity</div>
+                  <div className="text-[11px] text-[#cbb8a4]">View quota usage, master audio counts, and real Drive edit history.</div>
+                </div>
+              </div>
+              <GoogleSignInButton onClick={() => handleLogin()} loading={isLoggingIn} />
+            </div>
+          ) : driveLoading && !driveAnalytics ? (
+            <div className="mt-3 flex items-center gap-2 py-5 text-xs text-[#e8863c]">
+              <Loader2 className="h-4 w-4 animate-spin" /> Loading live Google Drive analytics...
+            </div>
+          ) : driveErr && !driveAnalytics ? (
+            <div className="mt-3 rounded-xl border border-[#ff6b5a]/40 bg-[#ff6b5a]/10 px-3 py-2 text-xs text-[#ffb0a6]">
+              {driveErr}
+            </div>
+          ) : driveAnalytics ? (
+            <div className="mt-3 grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+              <div className="rounded-xl border border-[#2e221b] bg-[#120d0a] p-3">
+                <div className="text-[10px] text-[#cbb8a4]">DRIVE STORAGE</div>
+                <div className="font-tech mt-1 text-base font-bold text-[#7aa8ff]">
+                  {formatStorageBytes(driveAnalytics.storage.usageBytes)}
+                </div>
+                <div className="text-[10px] text-[#826f5e]">
+                  {driveAnalytics.storage.limitBytes > 0
+                    ? `${driveAnalytics.storage.usagePct}% of ${formatStorageBytes(driveAnalytics.storage.limitBytes)}`
+                    : 'Drive Storage Used'}
+                </div>
+              </div>
+              <div className="rounded-xl border border-[#2e221b] bg-[#120d0a] p-3">
+                <div className="text-[10px] text-[#cbb8a4]">AUDIO MASTERS</div>
+                <div className="font-tech mt-1 text-base font-bold text-[#4ADE80]">
+                  {driveAnalytics.assets.audioMasters}
+                </div>
+                <div className="text-[10px] text-[#826f5e]">{driveAnalytics.assets.folders} folders</div>
+              </div>
+              <div className="rounded-xl border border-[#2e221b] bg-[#120d0a] p-3">
+                <div className="text-[10px] text-[#cbb8a4]">ARTWORK &amp; DOCS</div>
+                <div className="font-tech mt-1 text-base font-bold text-[#d8b165]">
+                  {driveAnalytics.assets.artworkAndMedia + driveAnalytics.assets.docsAndSheets}
+                </div>
+                <div className="text-[10px] text-[#826f5e]">{driveAnalytics.assets.docsAndSheets} splits/CSVs</div>
+              </div>
+              <div className="rounded-xl border border-[#2e221b] bg-[#120d0a] p-3">
+                <div className="text-[10px] text-[#cbb8a4]">RECENT ACTIVITY</div>
+                <div className="font-tech mt-1 text-base font-bold text-[#e8863c]">
+                  {driveAnalytics.recentActivities.length}
+                </div>
+                <div className="truncate text-[10px] text-[#826f5e]">
+                  {driveAnalytics.recentActivities[0]?.action}: {driveAnalytics.recentActivities[0]?.title || 'Ready'}
+                </div>
+              </div>
+            </div>
+          ) : null}
+        </LukuluGlassCard>
+      )}
+
       {/* Royalty Trends */}
+      {(preset === 'ALL' || preset === 'ROYALTIES') && (
       <LukuluGlassCard>
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
@@ -258,8 +404,10 @@ export const AnalyticsDashboardScreen: React.FC = () => {
           Open Royalties & Brand Deals Desk →
         </button>
       </LukuluGlassCard>
+      )}
 
       {/* Distribution Cadence & Genre Breakdown */}
+      {(preset === 'ALL' || preset === 'DISTRIBUTION') && (
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <LukuluGlassCard>
           <h2 className="font-display text-base font-bold text-[#f4eae0]">DISTRIBUTION CADENCE</h2>
@@ -323,8 +471,10 @@ export const AnalyticsDashboardScreen: React.FC = () => {
           </div>
         </LukuluGlassCard>
       </div>
+      )}
 
       {/* Active Campaign Reach */}
+      {(preset === 'ALL' || preset === 'REACH') && (
       <LukuluGlassCard>
         <div className="flex items-center justify-between">
           <div>
@@ -349,6 +499,7 @@ export const AnalyticsDashboardScreen: React.FC = () => {
           ))}
         </div>
       </LukuluGlassCard>
+      )}
 
       {/* Log/Edit Royalty Statement Modal */}
       <ModalDialog

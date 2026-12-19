@@ -390,6 +390,80 @@ Return a JSON object with key "results": array of { id, reason, score (0-100 int
     }
   });
 
+  app.post('/api/ai/growth-playbook', async (req: Request, res: Response) => {
+    const ai = getAiClient();
+    if (!ai) {
+      res.status(503).json({ error: 'GEMINI_API_KEY is not configured on the server.' });
+      return;
+    }
+    try {
+      const {
+        presetFocus = 'Overview',
+        totalTracks = 0,
+        releasedTracks = 0,
+        missingMetaCount = 0,
+        socialScheduled = 0,
+        radioPitches = 0,
+        invitesCount = 0,
+        reportedZar = 0,
+        activeDeals = 0,
+      } = req.body ?? {};
+
+      const system =
+        'You are the Executive Growth & Revenue Director for Lukulu Recordings (South Africa — Afro House, AfroTech, 3-Step, Gqom). Use Google Search to surface current 2026 industry tactics, monetization streams, sync/publishing collection opportunities, and high-engagement social/radio fan growth skills. Return ONLY a valid JSON object matching { "headline": string, "techniques": [{ "title": string, "pillar": "INTERACTION"|"REVENUE"|"OPERATIONS", "impact": string, "skillNote": string, "taskTitle": string, "targetRoute": "Catalog"|"SocialDesk"|"RadioPlug"|"RoyaltiesDeals"|"Forms"|"InviteFollowUp"|"GoogleWorkspace" }] } with 4 distinct techniques.';
+
+      const input = `Focus Preset: ${presetFocus}
+Current Lukulu HQ Metrics:
+- Catalog Tracks: ${totalTracks} (${releasedTracks} released, ${missingMetaCount} missing ISRC/UPC)
+- Social Posts Queued/Published: ${socialScheduled}
+- Radio Pitches Active: ${radioPitches}
+- CRM Invites: ${invitesCount}
+- Tracked Royalties: R${reportedZar} | Active Brand Deals: ${activeDeals}
+
+Create 4 practical, modern 2026 skills & techniques tailored specifically to grow Lukulu Recordings fan interaction and label revenue from these exact numbers.`;
+
+      const result = await runTextInteraction(ai, 'gemini-4-hydrogen', system, input, [
+        { type: 'google_search' },
+      ]);
+
+      let parsed: {
+        headline?: string;
+        techniques?: Array<{
+          title: string;
+          pillar: string;
+          impact: string;
+          skillNote: string;
+          taskTitle: string;
+          targetRoute: string;
+        }>;
+      } | null = null;
+
+      try {
+        const cleaned = result.text
+          .replace(/^```json\s*/i, '')
+          .replace(/^```\s*/i, '')
+          .replace(/```\s*$/i, '')
+          .trim();
+        const jsonStart = cleaned.indexOf('{');
+        const jsonEnd = cleaned.lastIndexOf('}');
+        if (jsonStart >= 0 && jsonEnd > jsonStart) {
+          parsed = JSON.parse(cleaned.slice(jsonStart, jsonEnd + 1));
+        }
+      } catch {
+        parsed = null;
+      }
+
+      res.json({
+        headline: parsed?.headline || `2026 Growth & Revenue Playbook (${presetFocus})`,
+        techniques: Array.isArray(parsed?.techniques) ? parsed!.techniques.slice(0, 4) : [],
+        rawMarkdown: !parsed?.techniques?.length ? result.text : undefined,
+        citations: result.citations,
+      });
+    } catch (err) {
+      handleAiError(res, err);
+    }
+  });
+
   app.post('/api/ai/score-decide', async (req: Request, res: Response) => {
     const ai = getAiClient();
     if (!ai) {
