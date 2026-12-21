@@ -47,7 +47,7 @@ const LAUNCHPAD: Array<{
   { route: 'InviteFollowUp', title: 'Invite Follow-Up CRM', subtitle: 'Fans/DJs & 4-day nudges', accent: 'text-[#e8863c]', icon: UserPlus },
   { route: 'RoyaltiesDeals', title: 'Royalties & Deals', subtitle: 'Content Connect & Expand', accent: 'text-[#d8b165]', icon: Wallet },
   { route: 'Forms', title: 'Forms & Rights Desk', subtitle: '100% splits & PRO evidence', accent: 'text-[#e8863c]', icon: FileCheck2 },
-  { route: 'GoogleWorkspace', title: 'Google Workspace (Drive · Cal · Gmail · Tasks)', subtitle: 'lukulurecordings & phushiplan linked', accent: 'text-[#7aa8ff]', icon: HardDrive },
+  { route: 'GoogleWorkspace', title: 'Google Workspace (Drive · Cal · Gmail · Tasks · Contacts)', subtitle: 'lukulurecordings & phushiplan linked', accent: 'text-[#7aa8ff]', icon: HardDrive },
   { route: 'EcosystemHub', title: 'Ecosystem Hub', subtitle: 'GitHub, Drive & 23 portals', accent: 'text-[#4ade80]', icon: Globe },
 ];
 

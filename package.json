@@ -30,5 +30,8 @@
     "vite": "^8.4.4",
     "vite-plugin-pwa": "^2.0.0"
   },
-  "devDependencies": {}
+  "devDependencies": {
+    "@firebase/eslint-plugin-security-rules": "^0.0.2",
+    "eslint": "^10.17.0"
+  }
 }

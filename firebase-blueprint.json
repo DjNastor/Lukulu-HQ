@@ -1,0 +1,158 @@
+{
+  "databaseId": "ai-studio-lukuluhq-08546735-8826-41f2-8466-59e7eb06a61d",
+  "projectId": "browseruse-518118",
+  "region": "europe-west2",
+  "securityNotes": "All label records are strictly owner-isolated under users/{userId}. Platform Access Vault credentials remain local-only encrypted in IndexedDB and are never persisted to Firestore.",
+  "entities": {
+    "UserAccount": {
+      "path": "users/{userId}",
+      "description": "Owner profile metadata for cloud-synced Lukulu HQ workspace.",
+      "fields": {
+        "ownerId": { "type": "string", "required": true, "immutable": true, "maxLength": 128 },
+        "email": { "type": "string", "required": true, "maxLength": 254 },
+        "displayName": { "type": "string", "required": true, "maxLength": 120 },
+        "activePreset": { "type": "string", "required": true, "maxLength": 48 },
+        "linkedEmails": { "type": "list", "required": false, "maxItems": 10 },
+        "createdAt": { "type": "timestamp", "required": true, "immutable": true },
+        "updatedAt": { "type": "timestamp", "required": true }
+      }
+    },
+    "SyncState": {
+      "path": "users/{userId}/meta/{docId}",
+      "description": "Cloud sync checkpoint and workspace preferences (profile, syncState).",
+      "fields": {
+        "ownerId": { "type": "string", "required": true, "immutable": true, "maxLength": 128 },
+        "lastSyncedByClient": { "type": "string", "required": true, "maxLength": 80 },
+        "trackCount": { "type": "number", "required": true },
+        "taskCount": { "type": "number", "required": true },
+        "inviteCount": { "type": "number", "required": true },
+        "radioPitchCount": { "type": "number", "required": true },
+        "activePreset": { "type": "string", "required": false, "maxLength": 48 },
+        "createdAt": { "type": "timestamp", "required": true, "immutable": true },
+        "updatedAt": { "type": "timestamp", "required": true }
+      }
+    },
+    "Track": {
+      "path": "users/{userId}/tracks/{trackId}",
+      "description": "Catalog release metadata synced from Lukulu HQ.",
+      "fields": {
+        "ownerId": { "type": "string", "required": true, "immutable": true, "maxLength": 128 },
+        "title": { "type": "string", "required": true, "maxLength": 200 },
+        "artist": { "type": "string", "required": true, "maxLength": 200 },
+        "isrc": { "type": "string", "required": true, "maxLength": 32 },
+        "upc": { "type": "string", "required": true, "maxLength": 32 },
+        "releaseDate": { "type": "string", "required": true, "maxLength": 32 },
+        "genre": { "type": "string", "required": true, "maxLength": 80 },
+        "stage": { "type": "string", "required": true, "maxLength": 64 },
+        "notes": { "type": "string", "required": true, "maxLength": 2000 },
+        "createdAt": { "type": "timestamp", "required": true, "immutable": true },
+        "updatedAt": { "type": "timestamp", "required": true }
+      }
+    },
+    "Task": {
+      "path": "users/{userId}/tasks/{taskId}",
+      "description": "Actionable label operations, PRO reviews, and growth tasks.",
+      "fields": {
+        "ownerId": { "type": "string", "required": true, "immutable": true, "maxLength": 128 },
+        "title": { "type": "string", "required": true, "maxLength": 240 },
+        "date": { "type": "string", "required": true, "maxLength": 32 },
+        "status": { "type": "string", "required": true, "maxLength": 32 },
+        "owner": { "type": "string", "required": true, "maxLength": 120 },
+        "source": { "type": "string", "required": true, "maxLength": 120 },
+        "notes": { "type": "string", "required": true, "maxLength": 2000 },
+        "trackId": { "type": "string", "required": true, "maxLength": 128 },
+        "organization": { "type": "string", "required": true, "maxLength": 120 },
+        "generated": { "type": "boolean", "required": true },
+        "createdAt": { "type": "timestamp", "required": true, "immutable": true },
+        "updatedAt": { "type": "timestamp", "required": true }
+      }
+    },
+    "Invite": {
+      "path": "users/{userId}/invites/{inviteId}",
+      "description": "Fan, DJ, and industry CRM invite follow-up entries.",
+      "fields": {
+        "ownerId": { "type": "string", "required": true, "immutable": true, "maxLength": 128 },
+        "name": { "type": "string", "required": true, "maxLength": 160 },
+        "platform": { "type": "string", "required": true, "maxLength": 80 },
+        "dateInvited": { "type": "string", "required": true, "maxLength": 32 },
+        "source": { "type": "string", "required": true, "maxLength": 120 },
+        "notes": { "type": "string", "required": true, "maxLength": 1000 },
+        "status": { "type": "string", "required": true, "maxLength": 48 },
+        "createdAt": { "type": "timestamp", "required": true, "immutable": true },
+        "updatedAt": { "type": "timestamp", "required": true }
+      }
+    },
+    "RadioPitch": {
+      "path": "users/{userId}/radioPitches/{pitchId}",
+      "description": "Radio, TV, and playlist curator pitch tracking.",
+      "fields": {
+        "ownerId": { "type": "string", "required": true, "immutable": true, "maxLength": 128 },
+        "track": { "type": "string", "required": true, "maxLength": 200 },
+        "outlet": { "type": "string", "required": true, "maxLength": 160 },
+        "recipientEmail": { "type": "string", "required": true, "maxLength": 254 },
+        "status": { "type": "string", "required": true, "maxLength": 48 },
+        "followUpDate": { "type": "string", "required": true, "maxLength": 32 },
+        "notes": { "type": "string", "required": true, "maxLength": 1500 },
+        "createdAt": { "type": "timestamp", "required": true, "immutable": true },
+        "updatedAt": { "type": "timestamp", "required": true }
+      }
+    },
+    "BrandDeal": {
+      "path": "users/{userId}/brandDeals/{dealId}",
+      "description": "Commercial brand partnerships and sonic branding deals.",
+      "fields": {
+        "ownerId": { "type": "string", "required": true, "immutable": true, "maxLength": 128 },
+        "brand": { "type": "string", "required": true, "maxLength": 160 },
+        "description": { "type": "string", "required": true, "maxLength": 1000 },
+        "status": { "type": "string", "required": true, "maxLength": 64 },
+        "actionNote": { "type": "string", "required": true, "maxLength": 1000 },
+        "atRisk": { "type": "boolean", "required": true },
+        "createdAt": { "type": "timestamp", "required": true, "immutable": true },
+        "updatedAt": { "type": "timestamp", "required": true }
+      }
+    },
+    "SocialPost": {
+      "path": "users/{userId}/socialPosts/{postId}",
+      "description": "Scheduled social campaign posts and content blueprints.",
+      "fields": {
+        "ownerId": { "type": "string", "required": true, "immutable": true, "maxLength": 128 },
+        "publishDate": { "type": "string", "required": true, "maxLength": 32 },
+        "platform": { "type": "string", "required": true, "maxLength": 80 },
+        "format": { "type": "string", "required": true, "maxLength": 80 },
+        "topic": { "type": "string", "required": true, "maxLength": 240 },
+        "copyBlueprint": { "type": "string", "required": true, "maxLength": 2000 },
+        "completed": { "type": "boolean", "required": true },
+        "createdAt": { "type": "timestamp", "required": true, "immutable": true },
+        "updatedAt": { "type": "timestamp", "required": true }
+      }
+    },
+    "RoyaltyStatement": {
+      "path": "users/{userId}/royaltyStatements/{statementId}",
+      "description": "Aggregator and PRO royalty collection tracking statements.",
+      "fields": {
+        "ownerId": { "type": "string", "required": true, "immutable": true, "maxLength": 128 },
+        "carrier": { "type": "string", "required": true, "maxLength": 160 },
+        "amountLabel": { "type": "string", "required": true, "maxLength": 80 },
+        "period": { "type": "string", "required": true, "maxLength": 80 },
+        "note": { "type": "string", "required": true, "maxLength": 1000 },
+        "progressPct": { "type": "number", "required": true },
+        "createdAt": { "type": "timestamp", "required": true, "immutable": true },
+        "updatedAt": { "type": "timestamp", "required": true }
+      }
+    },
+    "Approval": {
+      "path": "users/{userId}/approvals/{approvalId}",
+      "description": "Label operational approval gates and review statuses.",
+      "fields": {
+        "ownerId": { "type": "string", "required": true, "immutable": true, "maxLength": 128 },
+        "title": { "type": "string", "required": true, "maxLength": 200 },
+        "area": { "type": "string", "required": true, "maxLength": 80 },
+        "owner": { "type": "string", "required": true, "maxLength": 120 },
+        "dueDate": { "type": "string", "required": true, "maxLength": 32 },
+        "status": { "type": "string", "required": true, "maxLength": 48 },
+        "createdAt": { "type": "timestamp", "required": true, "immutable": true },
+        "updatedAt": { "type": "timestamp", "required": true }
+      }
+    }
+  }
+}

@@ -1,0 +1,375 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Core identity & schema primitives
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isVerifiedOwner(userId) {
+      return isVerifiedUser() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isShortString(val, maxLen) {
+      return val is string && val.size() <= maxLen;
+    }
+
+    function hasImmutableCreateMeta(userId) {
+      return incoming().ownerId == userId
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+    }
+
+    function hasImmutableUpdateMeta(userId) {
+      return incoming().ownerId == existing().ownerId
+        && incoming().ownerId == userId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time;
+    }
+
+    // Entity validators (strict keys, types, and bounds)
+    function isValidUserAccount(data) {
+      return data.keys().hasAll(['ownerId', 'email', 'displayName', 'activePreset', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['ownerId', 'email', 'displayName', 'activePreset', 'linkedEmails', 'createdAt', 'updatedAt'])
+        && isShortString(data.ownerId, 128)
+        && isShortString(data.email, 254)
+        && isShortString(data.displayName, 120)
+        && isShortString(data.activePreset, 48)
+        && (!('linkedEmails' in data) || (data.linkedEmails is list && data.linkedEmails.size() <= 10))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidSyncState(data) {
+      return data.keys().hasAll(['ownerId', 'lastSyncedByClient', 'trackCount', 'taskCount', 'inviteCount', 'radioPitchCount', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['ownerId', 'lastSyncedByClient', 'trackCount', 'taskCount', 'inviteCount', 'radioPitchCount', 'activePreset', 'createdAt', 'updatedAt'])
+        && isShortString(data.ownerId, 128)
+        && isShortString(data.lastSyncedByClient, 80)
+        && data.trackCount is number && data.trackCount >= 0 && data.trackCount <= 50000
+        && data.taskCount is number && data.taskCount >= 0 && data.taskCount <= 50000
+        && data.inviteCount is number && data.inviteCount >= 0 && data.inviteCount <= 50000
+        && data.radioPitchCount is number && data.radioPitchCount >= 0 && data.radioPitchCount <= 50000
+        && (!('activePreset' in data) || isShortString(data.activePreset, 48))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidTrack(data) {
+      return data.keys().hasAll(['ownerId', 'title', 'artist', 'isrc', 'upc', 'releaseDate', 'genre', 'stage', 'notes', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['ownerId', 'title', 'artist', 'isrc', 'upc', 'releaseDate', 'genre', 'stage', 'notes', 'createdAt', 'updatedAt'])
+        && isShortString(data.ownerId, 128)
+        && isShortString(data.title, 200)
+        && isShortString(data.artist, 200)
+        && isShortString(data.isrc, 32)
+        && isShortString(data.upc, 32)
+        && isShortString(data.releaseDate, 32)
+        && isShortString(data.genre, 80)
+        && isShortString(data.stage, 64)
+        && isShortString(data.notes, 2000)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidTask(data) {
+      return data.keys().hasAll(['ownerId', 'title', 'date', 'status', 'owner', 'source', 'notes', 'trackId', 'organization', 'generated', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['ownerId', 'title', 'date', 'status', 'owner', 'source', 'notes', 'trackId', 'organization', 'generated', 'createdAt', 'updatedAt'])
+        && isShortString(data.ownerId, 128)
+        && isShortString(data.title, 240)
+        && isShortString(data.date, 32)
+        && isShortString(data.status, 32)
+        && isShortString(data.owner, 120)
+        && isShortString(data.source, 120)
+        && isShortString(data.notes, 2000)
+        && isShortString(data.trackId, 128)
+        && isShortString(data.organization, 120)
+        && data.generated is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidInvite(data) {
+      return data.keys().hasAll(['ownerId', 'name', 'platform', 'dateInvited', 'source', 'notes', 'status', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['ownerId', 'name', 'platform', 'dateInvited', 'source', 'notes', 'status', 'createdAt', 'updatedAt'])
+        && isShortString(data.ownerId, 128)
+        && isShortString(data.name, 160)
+        && isShortString(data.platform, 80)
+        && isShortString(data.dateInvited, 32)
+        && isShortString(data.source, 120)
+        && isShortString(data.notes, 1000)
+        && isShortString(data.status, 48)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidRadioPitch(data) {
+      return data.keys().hasAll(['ownerId', 'track', 'outlet', 'recipientEmail', 'status', 'followUpDate', 'notes', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['ownerId', 'track', 'outlet', 'recipientEmail', 'status', 'followUpDate', 'notes', 'createdAt', 'updatedAt'])
+        && isShortString(data.ownerId, 128)
+        && isShortString(data.track, 200)
+        && isShortString(data.outlet, 160)
+        && isShortString(data.recipientEmail, 254)
+        && isShortString(data.status, 48)
+        && isShortString(data.followUpDate, 32)
+        && isShortString(data.notes, 1500)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidBrandDeal(data) {
+      return data.keys().hasAll(['ownerId', 'brand', 'description', 'status', 'actionNote', 'atRisk', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['ownerId', 'brand', 'description', 'status', 'actionNote', 'atRisk', 'createdAt', 'updatedAt'])
+        && isShortString(data.ownerId, 128)
+        && isShortString(data.brand, 160)
+        && isShortString(data.description, 1000)
+        && isShortString(data.status, 64)
+        && isShortString(data.actionNote, 1000)
+        && data.atRisk is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidSocialPost(data) {
+      return data.keys().hasAll(['ownerId', 'publishDate', 'platform', 'format', 'topic', 'copyBlueprint', 'completed', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['ownerId', 'publishDate', 'platform', 'format', 'topic', 'copyBlueprint', 'completed', 'createdAt', 'updatedAt'])
+        && isShortString(data.ownerId, 128)
+        && isShortString(data.publishDate, 32)
+        && isShortString(data.platform, 80)
+        && isShortString(data.format, 80)
+        && isShortString(data.topic, 240)
+        && isShortString(data.copyBlueprint, 2000)
+        && data.completed is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidRoyaltyStatement(data) {
+      return data.keys().hasAll(['ownerId', 'carrier', 'amountLabel', 'period', 'note', 'progressPct', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['ownerId', 'carrier', 'amountLabel', 'period', 'note', 'progressPct', 'createdAt', 'updatedAt'])
+        && isShortString(data.ownerId, 128)
+        && isShortString(data.carrier, 160)
+        && isShortString(data.amountLabel, 80)
+        && isShortString(data.period, 80)
+        && isShortString(data.note, 1000)
+        && data.progressPct is number && data.progressPct >= 0 && data.progressPct <= 100
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidApproval(data) {
+      return data.keys().hasAll(['ownerId', 'title', 'area', 'owner', 'dueDate', 'status', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['ownerId', 'title', 'area', 'owner', 'dueDate', 'status', 'createdAt', 'updatedAt'])
+        && isShortString(data.ownerId, 128)
+        && isShortString(data.title, 200)
+        && isShortString(data.area, 80)
+        && isShortString(data.owner, 120)
+        && isShortString(data.dueDate, 32)
+        && isShortString(data.status, 48)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // Owner-isolated user account root
+    match /users/{userId} {
+      allow get: if isValidId(userId) && isOwner(userId);
+      allow list: if false;
+      allow create: if isVerifiedOwner(userId)
+        && isValidId(userId)
+        && isValidUserAccount(incoming())
+        && hasImmutableCreateMeta(userId);
+      allow update: if isVerifiedOwner(userId)
+        && isValidId(userId)
+        && isValidUserAccount(incoming())
+        && hasImmutableUpdateMeta(userId)
+        && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'activePreset', 'linkedEmails', 'updatedAt']);
+      allow delete: if isVerifiedOwner(userId) && isValidId(userId);
+
+      // Sync checkpoint and metadata
+      match /meta/{docId} {
+        allow get: if isValidId(userId) && isValidId(docId) && isOwner(userId);
+        allow list: if isValidId(userId) && isOwner(userId) && existing().ownerId == request.auth.uid;
+        allow create: if isVerifiedOwner(userId)
+          && isValidId(userId)
+          && isValidId(docId)
+          && isValidSyncState(incoming())
+          && hasImmutableCreateMeta(userId);
+        allow update: if isVerifiedOwner(userId)
+          && isValidId(userId)
+          && isValidId(docId)
+          && isValidSyncState(incoming())
+          && hasImmutableUpdateMeta(userId)
+          && incoming().diff(existing()).affectedKeys().hasOnly(['lastSyncedByClient', 'trackCount', 'taskCount', 'inviteCount', 'radioPitchCount', 'activePreset', 'updatedAt']);
+        allow delete: if isVerifiedOwner(userId) && isValidId(userId) && isValidId(docId);
+      }
+
+      // Catalog tracks
+      match /tracks/{trackId} {
+        allow get: if isValidId(userId) && isValidId(trackId) && isOwner(userId);
+        allow list: if isValidId(userId) && isOwner(userId) && existing().ownerId == request.auth.uid;
+        allow create: if isVerifiedOwner(userId)
+          && isValidId(userId)
+          && isValidId(trackId)
+          && isValidTrack(incoming())
+          && hasImmutableCreateMeta(userId);
+        allow update: if isVerifiedOwner(userId)
+          && isValidId(userId)
+          && isValidId(trackId)
+          && isValidTrack(incoming())
+          && hasImmutableUpdateMeta(userId)
+          && incoming().diff(existing()).affectedKeys().hasOnly(['title', 'artist', 'isrc', 'upc', 'releaseDate', 'genre', 'stage', 'notes', 'updatedAt']);
+        allow delete: if isVerifiedOwner(userId) && isValidId(userId) && isValidId(trackId);
+      }
+
+      // Label tasks & action items
+      match /tasks/{taskId} {
+        allow get: if isValidId(userId) && isValidId(taskId) && isOwner(userId);
+        allow list: if isValidId(userId) && isOwner(userId) && existing().ownerId == request.auth.uid;
+        allow create: if isVerifiedOwner(userId)
+          && isValidId(userId)
+          && isValidId(taskId)
+          && isValidTask(incoming())
+          && hasImmutableCreateMeta(userId);
+        allow update: if isVerifiedOwner(userId)
+          && isValidId(userId)
+          && isValidId(taskId)
+          && isValidTask(incoming())
+          && hasImmutableUpdateMeta(userId)
+          && incoming().diff(existing()).affectedKeys().hasOnly(['title', 'date', 'status', 'owner', 'source', 'notes', 'trackId', 'organization', 'generated', 'updatedAt']);
+        allow delete: if isVerifiedOwner(userId) && isValidId(userId) && isValidId(taskId);
+      }
+
+      // Invite follow-up CRM
+      match /invites/{inviteId} {
+        allow get: if isValidId(userId) && isValidId(inviteId) && isOwner(userId);
+        allow list: if isValidId(userId) && isOwner(userId) && existing().ownerId == request.auth.uid;
+        allow create: if isVerifiedOwner(userId)
+          && isValidId(userId)
+          && isValidId(inviteId)
+          && isValidInvite(incoming())
+          && hasImmutableCreateMeta(userId);
+        allow update: if isVerifiedOwner(userId)
+          && isValidId(userId)
+          && isValidId(inviteId)
+          && isValidInvite(incoming())
+          && hasImmutableUpdateMeta(userId)
+          && incoming().diff(existing()).affectedKeys().hasOnly(['name', 'platform', 'dateInvited', 'source', 'notes', 'status', 'updatedAt']);
+        allow delete: if isVerifiedOwner(userId) && isValidId(userId) && isValidId(inviteId);
+      }
+
+      // Radio & curator pitches
+      match /radioPitches/{pitchId} {
+        allow get: if isValidId(userId) && isValidId(pitchId) && isOwner(userId);
+        allow list: if isValidId(userId) && isOwner(userId) && existing().ownerId == request.auth.uid;
+        allow create: if isVerifiedOwner(userId)
+          && isValidId(userId)
+          && isValidId(pitchId)
+          && isValidRadioPitch(incoming())
+          && hasImmutableCreateMeta(userId);
+        allow update: if isVerifiedOwner(userId)
+          && isValidId(userId)
+          && isValidId(pitchId)
+          && isValidRadioPitch(incoming())
+          && hasImmutableUpdateMeta(userId)
+          && incoming().diff(existing()).affectedKeys().hasOnly(['track', 'outlet', 'recipientEmail', 'status', 'followUpDate', 'notes', 'updatedAt']);
+        allow delete: if isVerifiedOwner(userId) && isValidId(userId) && isValidId(pitchId);
+      }
+
+      // Brand deals
+      match /brandDeals/{dealId} {
+        allow get: if isValidId(userId) && isValidId(dealId) && isOwner(userId);
+        allow list: if isValidId(userId) && isOwner(userId) && existing().ownerId == request.auth.uid;
+        allow create: if isVerifiedOwner(userId)
+          && isValidId(userId)
+          && isValidId(dealId)
+          && isValidBrandDeal(incoming())
+          && hasImmutableCreateMeta(userId);
+        allow update: if isVerifiedOwner(userId)
+          && isValidId(userId)
+          && isValidId(dealId)
+          && isValidBrandDeal(incoming())
+          && hasImmutableUpdateMeta(userId)
+          && incoming().diff(existing()).affectedKeys().hasOnly(['brand', 'description', 'status', 'actionNote', 'atRisk', 'updatedAt']);
+        allow delete: if isVerifiedOwner(userId) && isValidId(userId) && isValidId(dealId);
+      }
+
+      // Social campaign posts
+      match /socialPosts/{postId} {
+        allow get: if isValidId(userId) && isValidId(postId) && isOwner(userId);
+        allow list: if isValidId(userId) && isOwner(userId) && existing().ownerId == request.auth.uid;
+        allow create: if isVerifiedOwner(userId)
+          && isValidId(userId)
+          && isValidId(postId)
+          && isValidSocialPost(incoming())
+          && hasImmutableCreateMeta(userId);
+        allow update: if isVerifiedOwner(userId)
+          && isValidId(userId)
+          && isValidId(postId)
+          && isValidSocialPost(incoming())
+          && hasImmutableUpdateMeta(userId)
+          && incoming().diff(existing()).affectedKeys().hasOnly(['publishDate', 'platform', 'format', 'topic', 'copyBlueprint', 'completed', 'updatedAt']);
+        allow delete: if isVerifiedOwner(userId) && isValidId(userId) && isValidId(postId);
+      }
+
+      // Royalty tracking statements
+      match /royaltyStatements/{statementId} {
+        allow get: if isValidId(userId) && isValidId(statementId) && isOwner(userId);
+        allow list: if isValidId(userId) && isOwner(userId) && existing().ownerId == request.auth.uid;
+        allow create: if isVerifiedOwner(userId)
+          && isValidId(userId)
+          && isValidId(statementId)
+          && isValidRoyaltyStatement(incoming())
+          && hasImmutableCreateMeta(userId);
+        allow update: if isVerifiedOwner(userId)
+          && isValidId(userId)
+          && isValidId(statementId)
+          && isValidRoyaltyStatement(incoming())
+          && hasImmutableUpdateMeta(userId)
+          && incoming().diff(existing()).affectedKeys().hasOnly(['carrier', 'amountLabel', 'period', 'note', 'progressPct', 'updatedAt']);
+        allow delete: if isVerifiedOwner(userId) && isValidId(userId) && isValidId(statementId);
+      }
+
+      // Approval gates
+      match /approvals/{approvalId} {
+        allow get: if isValidId(userId) && isValidId(approvalId) && isOwner(userId);
+        allow list: if isValidId(userId) && isOwner(userId) && existing().ownerId == request.auth.uid;
+        allow create: if isVerifiedOwner(userId)
+          && isValidId(userId)
+          && isValidId(approvalId)
+          && isValidApproval(incoming())
+          && hasImmutableCreateMeta(userId);
+        allow update: if isVerifiedOwner(userId)
+          && isValidId(userId)
+          && isValidId(approvalId)
+          && isValidApproval(incoming())
+          && hasImmutableUpdateMeta(userId)
+          && incoming().diff(existing()).affectedKeys().hasOnly(['title', 'area', 'owner', 'dueDate', 'status', 'updatedAt']);
+        allow delete: if isVerifiedOwner(userId) && isValidId(userId) && isValidId(approvalId);
+      }
+    }
+  }
+}

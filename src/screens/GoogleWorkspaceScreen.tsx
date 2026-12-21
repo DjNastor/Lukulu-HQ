@@ -35,6 +35,8 @@ import {
 } from '../services/googleDriveAnalytics';
 import { openExternalUrl } from '../utils/browserActions';
 import { GoogleSignInButton } from '../components/GoogleSignInButton';
+import { FirebaseCloudSyncCard } from '../components/FirebaseCloudSyncCard';
+import { GoogleContactsPanel } from '../components/GoogleContactsPanel';
 import { LukuluGlassCard, ModalDialog, SelectablePill, StatusPill } from '../components/LukuluUI';
 
 function parseDriveFolderId(raw: string): string {
@@ -961,6 +963,7 @@ export const GoogleWorkspaceScreen: React.FC = () => {
 
   return (
     <div className="space-y-4">
+      <FirebaseCloudSyncCard />
       {/* Connected Header */}
       <LukuluGlassCard hero borderAccent="border-[#c87a32]/40">
         <div className="flex flex-wrap items-center justify-between gap-3">
@@ -969,7 +972,7 @@ export const GoogleWorkspaceScreen: React.FC = () => {
               Connected Google Workspace
             </div>
             <h1 className="mt-0.5 font-display text-xl font-bold text-[#f4eae0]">
-              DRIVE · CALENDAR · GMAIL · TASKS
+              DRIVE · CALENDAR · GMAIL · TASKS · CONTACTS
             </h1>
             <p className="text-xs text-[#cbb8a4]">
               Signed in as <strong className="text-[#f4eae0]">{user?.email || user?.displayName}</strong>
@@ -1117,6 +1120,11 @@ export const GoogleWorkspaceScreen: React.FC = () => {
             label="Google Tasks"
             selected={activeTab === 'TASKS'}
             onClick={() => setActiveTab('TASKS')}
+          />
+          <SelectablePill
+            label="Google Contacts"
+            selected={activeTab === 'CONTACTS'}
+            onClick={() => setActiveTab('CONTACTS')}
           />
         </div>
       </LukuluGlassCard>
@@ -1883,6 +1891,9 @@ export const GoogleWorkspaceScreen: React.FC = () => {
           )}
         </LukuluGlassCard>
       )}
+
+      {/* TAB 5: GOOGLE CONTACTS */}
+      {activeTab === 'CONTACTS' && <GoogleContactsPanel />}
 
       {/* Create Drive Folder Modal */}
       <ModalDialog open={newFolderOpen} onClose={() => setNewFolderOpen(false)} title="New Google Drive Folder">

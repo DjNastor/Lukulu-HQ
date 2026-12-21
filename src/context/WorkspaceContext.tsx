@@ -7,7 +7,7 @@ import {
   logoutWorkspace,
 } from '../services/googleWorkspaceAuth';
 
-export type WorkspaceTab = 'DRIVE' | 'CALENDAR' | 'GMAIL' | 'TASKS';
+export type WorkspaceTab = 'DRIVE' | 'CALENDAR' | 'GMAIL' | 'TASKS' | 'CONTACTS';
 
 export interface GmailDraftPrefill {
   to: string;

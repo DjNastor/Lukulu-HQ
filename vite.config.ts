@@ -15,6 +15,9 @@ function lukuluDisableHmrWsPlugin() {
       const cleanId = id.split('?')[0].replace(/\\/g, '/');
       if (!cleanId.endsWith('/vite/dist/client/client.mjs')) return null;
       return code
+        .replace(/let isConnected = !invokeableTransport\.connect;/g, 'let isConnected = true;')
+        .replace(/else throw new SendBeforeConnectError\("send was called before connect"\);/g, 'else return;')
+        .replace(/else throw new SendBeforeConnectError\("invoke was called before connect"\);/g, 'else return undefined;')
         .replace(/await wsTransport\.connect\(handlers\);/g, 'return;')
         .replace(/await wsTransport\.disconnect\(\);/g, 'return;')
         .replace(/wsTransport\.send\(data\);/g, 'return;');

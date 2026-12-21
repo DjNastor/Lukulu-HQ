@@ -18,6 +18,8 @@ import { RoyaltiesDealsScreen } from './screens/RoyaltiesDealsScreen';
 import { EcosystemHubScreen } from './screens/EcosystemHubScreen';
 import { GoogleWorkspaceScreen } from './screens/GoogleWorkspaceScreen';
 import { WorkspaceProvider } from './context/WorkspaceContext';
+import { ErrorBoundary } from './components/ErrorBoundary';
+import { testConnection } from './services/firebaseDb';
 
 const RouterView: React.FC = () => {
   const { loading, route } = useLukulu();
@@ -95,12 +97,18 @@ const RouterView: React.FC = () => {
 };
 
 export function App() {
+  React.useEffect(() => {
+    void testConnection();
+  }, []);
+
   return (
-    <LukuluProvider>
-      <WorkspaceProvider>
-        <RouterView />
-      </WorkspaceProvider>
-    </LukuluProvider>
+    <ErrorBoundary>
+      <LukuluProvider>
+        <WorkspaceProvider>
+          <RouterView />
+        </WorkspaceProvider>
+      </LukuluProvider>
+    </ErrorBoundary>
   );
 }
 
