@@ -47,6 +47,7 @@ import {
   saveConsolidatedHqState,
 } from '../utils/consolidatedHq';
 import { LukuluGlassCard, SelectablePill, StatusPill } from './LukuluUI';
+import { Catalog464AnalyticsCharts, MetadataIssueFilter } from './Catalog464AnalyticsCharts';
 
 const STANDALONE_HTML_URL = '/assets/aistudio/Lukulu-Consolidated-Final-Hq_c1fbfac9.html';
 
@@ -191,6 +192,7 @@ export const ConsolidatedProHqPanel: React.FC = () => {
   // Table search / filter / pagination state
   const [trackSearch, setTrackSearch] = useState('');
   const [genreFilter, setGenreFilter] = useState('ALL');
+  const [issueFilter, setIssueFilter] = useState<MetadataIssueFilter>('ALL');
   const [trackPage, setTrackPage] = useState(0);
   const PAGE_SIZE = 25;
 
@@ -504,6 +506,9 @@ export const ConsolidatedProHqPanel: React.FC = () => {
   const filteredCatalog = useMemo(() => {
     const q = trackSearch.trim().toLowerCase();
     return CONSOLIDATED_CATALOG_464.filter((t) => {
+      if (issueFilter === 'MISSING_GENRE' && (t.genre || '').trim()) return false;
+      if (issueFilter === 'MISSING_DATE' && (t.date || '').trim()) return false;
+      if (issueFilter === 'MISSING_UPC' && (t.upc || '').trim()) return false;
       const g = t.genre || 'Unclassified';
       if (genreFilter !== 'ALL' && g !== genreFilter) return false;
       if (!q) return true;
@@ -514,7 +519,7 @@ export const ConsolidatedProHqPanel: React.FC = () => {
         t.upc.toLowerCase().includes(q)
       );
     });
-  }, [trackSearch, genreFilter]);
+  }, [trackSearch, genreFilter, issueFilter]);
 
   const totalCatalogPages = Math.max(1, Math.ceil(filteredCatalog.length / PAGE_SIZE));
   const pagedCatalog = filteredCatalog.slice(trackPage * PAGE_SIZE, (trackPage + 1) * PAGE_SIZE);
@@ -608,19 +613,34 @@ export const ConsolidatedProHqPanel: React.FC = () => {
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
             {[
               { label: 'Unique ISRCs', value: CONSOLIDATED_CATALOG_STATS.unique_isrc.toLocaleString(), sub: `${CONSOLIDATED_CATALOG_STATS.duplicates_removed} duplicates merged` },
-              { label: 'Total PRO Actions', value: (CONSOLIDATED_CATALOG_STATS.unique_isrc * 3 + 2).toLocaleString(), sub: 'SAMRO • CAPASSO • SAMPRA' },
+              { label: 'Total PRO Actions', value: (CONSOLIDATED_CATALOG_STATS.unique_isrc * 3 + 2).toLocaleString(), sub: 'SAMRO · CAPASSO · SAMPRA' },
               { label: 'Steady / Aggressive', value: '37 / 93', sub: 'submissions per day' },
-              { label: 'Data Completeness', value: `${CONSOLIDATED_CATALOG_STATS.missing_upc_after_merge} missing UPC`, sub: `${CONSOLIDATED_CATALOG_STATS.missing_genre_after_merge} genre • ${CONSOLIDATED_CATALOG_STATS.missing_date_after_merge} date` },
+              { label: 'Data Completeness', value: `${CONSOLIDATED_CATALOG_STATS.missing_upc_after_merge} missing UPC`, sub: `${CONSOLIDATED_CATALOG_STATS.missing_genre_after_merge} genre · ${CONSOLIDATED_CATALOG_STATS.missing_date_after_merge} date` },
             ].map((kpi) => (
-              <LukuluGlassCard key={kpi.label} className="!p-3.5">
+              <div
+                key={kpi.label}
+                className="lukulu-kpi-tile rounded-[16px] border border-[#33251d] p-3.5"
+              >
                 <div className="text-[10px] font-semibold uppercase tracking-wider text-[#b5a699]">
                   {kpi.label}
                 </div>
-                <div className="mt-1 font-display text-lg font-bold text-[#f4eae0]">{kpi.value}</div>
+                <div className="font-tech mt-1 text-lg font-bold text-[#f4eae0]">{kpi.value}</div>
                 <div className="mt-0.5 text-[10px] text-[#cbb8a4]">{kpi.sub}</div>
-              </LukuluGlassCard>
+              </div>
             ))}
           </div>
+
+          <Catalog464AnalyticsCharts
+            schedule={hqState.schedule}
+            isSigned={hqState.signature.isSigned}
+            onJumpToIssue={(issue) => {
+              setIssueFilter(issue);
+              setGenreFilter('ALL');
+              setTrackPage(0);
+              setActiveTab('SAMPRA');
+            }}
+            onJumpToAction={(tab) => setActiveTab(tab)}
+          />
 
           {/* Install & Local Desktop Run Strip */}
           <LukuluGlassCard borderAccent="border-[#b38b42]/40">
@@ -688,7 +708,7 @@ export const ConsolidatedProHqPanel: React.FC = () => {
                 </thead>
                 <tbody className="divide-y divide-[#2e221b] bg-[#120d0a]">
                   {PRO_BODIES.map((b) => (
-                    <tr key={b.key}>
+                    <tr key={b.key} className="lukulu-row-hover">
                       <td className="px-3 py-2.5 font-semibold text-[#f4eae0]">
                         <span className="inline-flex items-center gap-2">
                           <span
@@ -724,48 +744,6 @@ export const ConsolidatedProHqPanel: React.FC = () => {
             </div>
           </LukuluGlassCard>
 
-          {/* Breakdown: Genres & Top Artists */}
-          <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-            <LukuluGlassCard>
-              <h3 className="font-display text-sm font-bold text-[#f4eae0]">Catalog by Genre (Top 8)</h3>
-              <div className="mt-3 space-y-2">
-                {CONSOLIDATED_CATALOG_STATS.by_genre.slice(0, 8).map(([genre, count]) => {
-                  const pct = Math.max(2, Math.round((count / CONSOLIDATED_CATALOG_STATS.unique_isrc) * 100));
-                  return (
-                    <div key={genre || 'unclassified'}>
-                      <div className="flex justify-between text-[11px]">
-                        <span className="text-[#f4eae0]">{genre || 'Unclassified'}</span>
-                        <span className="font-mono text-[#cbb8a4]">{count}</span>
-                      </div>
-                      <div className="mt-1 h-1.5 w-full overflow-hidden rounded-full bg-[#2e221b]">
-                        <div className="h-full rounded-full bg-[#e8863c]" style={{ width: `${pct}%` }} />
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            </LukuluGlassCard>
-
-            <LukuluGlassCard>
-              <h3 className="font-display text-sm font-bold text-[#f4eae0]">Top Credited Artists (Top 8)</h3>
-              <div className="mt-3 space-y-2">
-                {CONSOLIDATED_CATALOG_STATS.top_artists.slice(0, 8).map(([artist, count]) => {
-                  const pct = Math.max(2, Math.round((count / CONSOLIDATED_CATALOG_STATS.unique_isrc) * 100));
-                  return (
-                    <div key={artist}>
-                      <div className="flex justify-between text-[11px]">
-                        <span className="text-[#f4eae0]">{artist}</span>
-                        <span className="font-mono text-[#d8b165]">{count}</span>
-                      </div>
-                      <div className="mt-1 h-1.5 w-full overflow-hidden rounded-full bg-[#2e221b]">
-                        <div className="h-full rounded-full bg-[#d8b165]" style={{ width: `${pct}%` }} />
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            </LukuluGlassCard>
-          </div>
         </div>
       )}
 
@@ -1326,6 +1304,19 @@ export const ConsolidatedProHqPanel: React.FC = () => {
                 </option>
               ))}
             </select>
+            <select
+              value={issueFilter}
+              onChange={(e) => {
+                setIssueFilter(e.target.value as MetadataIssueFilter);
+                setTrackPage(0);
+              }}
+              className="rounded-xl border border-[#2e221b] bg-[#120d0a] px-3 py-2 text-xs text-[#f4eae0] focus:border-[#e8863c] focus:outline-none"
+            >
+              <option value="ALL">All Records</option>
+              <option value="MISSING_GENRE">Missing Genre</option>
+              <option value="MISSING_DATE">Missing Date</option>
+              <option value="MISSING_UPC">Missing UPC</option>
+            </select>
           </div>
 
           <div className="mt-3 overflow-x-auto rounded-xl border border-[#2e221b]">
@@ -1343,7 +1334,7 @@ export const ConsolidatedProHqPanel: React.FC = () => {
               </thead>
               <tbody className="divide-y divide-[#2e221b] bg-[#120d0a]">
                 {pagedCatalog.map((t) => (
-                  <tr key={t.id} className="hover:bg-[#1a130f]">
+                  <tr key={t.id} className="lukulu-row-hover">
                     <td className="px-3 py-2 font-medium text-[#f4eae0]">{t.title}</td>
                     <td className="px-3 py-2 text-[#cbb8a4]">{t.artist}</td>
                     <td className="px-3 py-2 font-mono text-[11px] text-[#e8863c]">{t.isrc}</td>

@@ -25,8 +25,8 @@ export const LukuluGlassCard: React.FC<{
   return (
     <div
       className={`rounded-[18px] border p-4 sm:p-5 ${
-        hero ? 'bg-[#1a130f]' : 'bg-[#18120e]'
-      } ${borderAccent ?? 'border-[#2e221b]'} ${className}`}
+        hero ? 'lukulu-surface-hero' : 'lukulu-surface-card'
+      } ${borderAccent ?? 'border-[#33251d]'} ${className}`}
     >
       {children}
     </div>
@@ -39,19 +39,19 @@ export const StatusPill: React.FC<{
   tone?: 'lime' | 'gold' | 'green' | 'coral' | 'amber' | 'blue' | 'pink' | 'muted' | 'solidLime';
 }> = ({ text, className = '', tone = 'amber' }) => {
   const styles: Record<string, string> = {
-    lime: 'bg-[#e8863c]/15 text-[#e8863c] border-[#e8863c]/40',
+    lime: 'bg-[#e8863c]/15 text-[#f2a86e] border-[#e8863c]/35',
     solidLime: 'bg-[#e8863c] text-[#120d0a] border-[#e8863c]',
-    gold: 'bg-[#b38b42]/15 text-[#d8b165] border-[#b38b42]/40',
-    green: 'bg-[#4ade80]/15 text-[#4ade80] border-[#4ade80]/40',
-    coral: 'bg-[#ff6b5a]/15 text-[#ff6b5a] border-[#ff6b5a]/40',
-    amber: 'bg-[#c87a32]/15 text-[#e8863c] border-[#c87a32]/40',
-    blue: 'bg-[#7aa8ff]/15 text-[#7aa8ff] border-[#7aa8ff]/40',
-    pink: 'bg-[#ff8ab5]/15 text-[#ff8ab5] border-[#ff8ab5]/40',
-    muted: 'bg-[#221914] text-[#b5a699] border-[#2e221b]',
+    gold: 'bg-[#b38b42]/15 text-[#e2c278] border-[#b38b42]/38',
+    green: 'bg-[#4ade80]/12 text-[#6ee79c] border-[#4ade80]/32',
+    coral: 'bg-[#ff6b5a]/14 text-[#ff9386] border-[#ff6b5a]/35',
+    amber: 'bg-[#c87a32]/15 text-[#f2a86e] border-[#c87a32]/36',
+    blue: 'bg-[#7aa8ff]/12 text-[#9dc0ff] border-[#7aa8ff]/32',
+    pink: 'bg-[#ff8ab5]/14 text-[#ffa6c8] border-[#ff8ab5]/35',
+    muted: 'bg-[#221914]/90 text-[#c4b5a7] border-[#33251d]',
   };
   return (
     <span
-      className={`inline-flex items-center whitespace-nowrap rounded-md border px-2 py-0.5 text-[10px] font-semibold tracking-wide ${styles[tone]} ${className}`}
+      className={`inline-flex items-center whitespace-nowrap rounded-md border px-2 py-0.5 text-[10px] font-semibold tracking-wide tabular-nums ${styles[tone]} ${className}`}
     >
       {text}
     </span>
@@ -78,10 +78,10 @@ export const SelectablePill: React.FC<{
     <button
       type="button"
       onClick={onClick}
-      className={`inline-flex items-center justify-center whitespace-nowrap rounded-lg border px-3 py-1.5 text-[11px] font-medium transition-colors cursor-pointer ${
+      className={`inline-flex items-center justify-center whitespace-nowrap rounded-lg border px-3 py-1.5 text-[11px] font-medium cursor-pointer ${
         selected
-          ? 'border-[#e8863c] bg-[#e8863c] text-[#120d0a] font-bold'
-          : 'border-[#3a2a20] bg-[#221914] text-[#f4eae0] hover:border-[#c87a32]'
+          ? 'lukulu-btn-primary border-[#f2a86e]/60 text-[#120d0a] font-bold'
+          : 'lukulu-btn-secondary border-[#3a2a20] text-[#f4eae0] hover:border-[#c87a32]/70'
       } ${className}`}
     >
       {label}

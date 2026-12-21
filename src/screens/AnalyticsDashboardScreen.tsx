@@ -33,9 +33,12 @@ import {
 import { downloadTextFile } from '../utils/browserActions';
 import { GoogleSignInButton } from '../components/GoogleSignInButton';
 import { LukuluGlassCard, ModalDialog, SelectablePill, StatusPill } from '../components/LukuluUI';
+import { Catalog464AnalyticsCharts } from '../components/Catalog464AnalyticsCharts';
+import { CONSOLIDATED_CATALOG_464 } from '../data/consolidatedCatalog464';
+import { loadConsolidatedHqState } from '../utils/consolidatedHq';
 
 const DONUT_COLORS = ['#e8863c', '#4ADE80', '#b38b42', '#64B5F6', '#B388FF', '#FF9A1A'];
-type AnalyticsPreset = 'ALL' | 'ROYALTIES' | 'DISTRIBUTION' | 'REACH' | 'DRIVE';
+type AnalyticsPreset = 'ALL' | 'MASTER464' | 'ROYALTIES' | 'DISTRIBUTION' | 'REACH' | 'DRIVE';
 
 export const AnalyticsDashboardScreen: React.FC = () => {
   const {
@@ -87,6 +90,11 @@ export const AnalyticsDashboardScreen: React.FC = () => {
   const [period, setPeriod] = useState('');
   const [note, setNote] = useState('');
   const [progressPct, setProgressPct] = useState(10);
+
+  const hqSnapshot = useMemo(
+    () => loadConsolidatedHqState(CONSOLIDATED_CATALOG_464[0]),
+    [preset]
+  );
 
   const snapshot = useMemo(
     () =>
@@ -154,6 +162,7 @@ export const AnalyticsDashboardScreen: React.FC = () => {
           {(
             [
               ['ALL', 'All Performance'],
+              ['MASTER464', 'Master Catalog (464)'],
               ['ROYALTIES', 'Royalties & Payouts'],
               ['DISTRIBUTION', 'Distribution & Catalog'],
               ['REACH', 'Interaction & Reach'],
@@ -189,19 +198,29 @@ export const AnalyticsDashboardScreen: React.FC = () => {
         {/* 4 KPI Cards */}
         <div className="mt-4 grid grid-cols-2 gap-2.5 sm:grid-cols-4">
           {[
-            { label: 'ROYALTIES', value: formatZar(snapshot.royalty.totalReportedZar), sub: `${snapshot.royalty.thresholdProgressPct}% of R1k min`, color: 'text-[#b38b42]' },
-            { label: 'RELEASED', value: snapshot.distribution.releasedCount.toLocaleString(), sub: `of ${snapshot.distribution.totalTracks} tracks`, color: 'text-[#4ADE80]' },
-            { label: 'DSP READY', value: `${snapshot.distribution.dspReadyRatePct}%`, sub: `Meta health ${snapshot.distribution.metadataHealthPct}%`, color: 'text-[#e8863c]' },
-            { label: 'REACH', value: `${snapshot.campaignReach.overallExecutionPct}%`, sub: `Invites ${snapshot.campaignReach.inviteConversionPct}% conv`, color: 'text-[#FF9A1A]' },
+            { label: 'ROYALTIES', value: formatZar(snapshot.royalty.totalReportedZar), sub: `${snapshot.royalty.thresholdProgressPct}% of R1k min`, color: 'text-[#e2c278]' },
+            { label: 'RELEASED', value: snapshot.distribution.releasedCount.toLocaleString(), sub: `of ${snapshot.distribution.totalTracks} tracks`, color: 'text-[#6ee79c]' },
+            { label: 'DSP READY', value: `${snapshot.distribution.dspReadyRatePct}%`, sub: `Meta health ${snapshot.distribution.metadataHealthPct}%`, color: 'text-[#f2a86e]' },
+            { label: 'REACH', value: `${snapshot.campaignReach.overallExecutionPct}%`, sub: `Invites ${snapshot.campaignReach.inviteConversionPct}% conv`, color: 'text-[#f5b178]' },
           ].map((kpi) => (
-            <div key={kpi.label} className="rounded-[14px] border border-[#2e221b] bg-[#120d0a] p-3">
+            <div key={kpi.label} className="lukulu-kpi-tile rounded-[14px] border border-[#33251d] p-3">
               <div className="text-[10px] font-semibold uppercase tracking-wider text-[#cbb8a4]">{kpi.label}</div>
-              <div className={`mt-1 font-display text-lg font-extrabold ${kpi.color}`}>{kpi.value}</div>
-              <div className="text-[10px] text-[#826f5e]">{kpi.sub}</div>
+              <div className={`font-tech mt-1 text-lg font-extrabold ${kpi.color}`}>{kpi.value}</div>
+              <div className="text-[10px] text-[#9e8b7a]">{kpi.sub}</div>
             </div>
           ))}
         </div>
       </LukuluGlassCard>
+
+      {/* Auto-Surfaced 464-Track Master Backlog Visualizations */}
+      {(preset === 'ALL' || preset === 'MASTER464' || preset === 'DISTRIBUTION') && (
+        <Catalog464AnalyticsCharts
+          schedule={hqSnapshot.schedule}
+          isSigned={hqSnapshot.signature.isSigned}
+          compact={preset === 'ALL'}
+          onJumpToAction={() => setRoute('Forms')}
+        />
+      )}
 
       {/* Google Drive Cloud Performance Card */}
       {(preset === 'ALL' || preset === 'DRIVE') && (
@@ -363,15 +382,15 @@ export const AnalyticsDashboardScreen: React.FC = () => {
         </div>
 
         {/* Threshold Progress */}
-        <div className="mt-3 rounded-[12px] border border-[#2e221b] bg-[#211813] p-3">
+        <div className="lukulu-surface-inset mt-3 rounded-[12px] border border-[#2e221b] p-3">
           <div className="mb-1.5 flex justify-between text-[11px]">
             <span className="text-[#cbb8a4]">Payout Threshold (R{CONTENT_CONNECT_THRESHOLD_ZAR.toLocaleString()} min)</span>
-            <span className="font-bold text-[#b38b42]">
+            <span className="font-tech font-bold text-[#e2c278]">
               {formatZar(snapshot.royalty.totalReportedZar)} / R1,000 ({snapshot.royalty.thresholdProgressPct}%)
             </span>
           </div>
-          <div className="h-2 overflow-hidden rounded-full bg-[#2e221b]">
-            <div style={{ width: `${snapshot.royalty.thresholdProgressPct}%` }} className="h-full rounded-full bg-[#b38b42]" />
+          <div className="lukulu-bar-track h-2 overflow-hidden rounded-full">
+            <div style={{ width: `${snapshot.royalty.thresholdProgressPct}%` }} className="lukulu-bar-fill-gold h-full rounded-full" />
           </div>
         </div>
 
@@ -492,8 +511,8 @@ export const AnalyticsDashboardScreen: React.FC = () => {
                   {ch.published}/{ch.total} ({ch.completionPct}%)
                 </span>
               </div>
-              <div className="h-2 overflow-hidden rounded-full bg-[#2e221b]">
-                <div style={{ width: `${ch.completionPct}%` }} className="h-full rounded-full bg-[#e8863c]" />
+              <div className="lukulu-bar-track h-2 overflow-hidden rounded-full">
+                <div style={{ width: `${ch.completionPct}%` }} className="lukulu-bar-fill-amber h-full rounded-full" />
               </div>
             </div>
           ))}
