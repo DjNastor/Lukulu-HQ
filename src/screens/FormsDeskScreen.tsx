@@ -14,6 +14,7 @@ import {
   StatusPill,
   VaultQuickAccessStrip,
 } from '../components/LukuluUI';
+import { ConsolidatedProHqPanel } from '../components/ConsolidatedProHqPanel';
 
 const REG_STATUS_CYCLE = ['Not started', 'Submitted', 'Registered', 'Issue'];
 
@@ -35,6 +36,7 @@ export const FormsDeskScreen: React.FC = () => {
   const checklistDone = checklistStates.filter(Boolean).length;
   const checklistPct = Math.round((checklistDone / LabelReferenceData.todayChecklistLabels.length) * 100);
 
+  const [deskMode, setDeskMode] = useState<'hq' | 'splits'>('hq');
   const [selectedTrackId, setSelectedTrackId] = useState<string>('');
   const [splitType, setSplitType] = useState<'Composition' | 'Master'>('Composition');
   const [splits, setSplits] = useState<WriterSplit[]>([{ name: 'Dj Nastor', role: 'Composer / Producer', percentage: 100 }]);
@@ -111,6 +113,23 @@ export const FormsDeskScreen: React.FC = () => {
         categories={[VaultConstants.CAT_RIGHTS_ROYALTIES]}
       />
 
+      <div className="flex flex-wrap gap-2">
+        <SelectablePill
+          label="Consolidated PRO HQ (464)"
+          selected={deskMode === 'hq'}
+          onClick={() => setDeskMode('hq')}
+        />
+        <SelectablePill
+          label="Checklist & Track Splits"
+          selected={deskMode === 'splits'}
+          onClick={() => setDeskMode('splits')}
+        />
+      </div>
+
+      {deskMode === 'hq' ? (
+        <ConsolidatedProHqPanel />
+      ) : (
+        <>
       {/* Today's Automated Checklist */}
       <LukuluGlassCard hero>
         <div className="flex items-center justify-between gap-2">
@@ -285,6 +304,8 @@ export const FormsDeskScreen: React.FC = () => {
           </button>
         </div>
       </LukuluGlassCard>
+        </>
+      )}
     </div>
   );
 };
