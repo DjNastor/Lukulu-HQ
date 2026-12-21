@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   ArrowLeft,
   Calendar,
@@ -46,13 +46,22 @@ export const LukuluShell: React.FC<{ children: React.ReactNode }> = ({ children 
   const { needsAuth, user } = useWorkspace();
   const [hubMenuOpen, setHubMenuOpen] = useState(false);
 
+  useEffect(() => {
+    if (!hubMenuOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setHubMenuOpen(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [hubMenuOpen]);
+
   const currentMeta = APP_ROUTES.find((r) => r.id === route) ?? APP_ROUTES[0];
   const isTopLevel = currentMeta.topLevel;
 
   return (
     <div className="flex min-h-screen text-[#f4eae0]">
       {/* Left Navigation Rail (md+) */}
-      <aside className="hidden md:flex md:w-[78px] md:shrink-0 md:flex-col md:items-center md:border-r md:border-[#2e221b] md:bg-[#15100d]/95 md:py-4 md:sticky md:top-0 md:h-screen">
+      <aside className="lukulu-nav-rail hidden md:flex md:w-[78px] md:shrink-0 md:flex-col md:items-center md:py-4 md:sticky md:top-0 md:h-screen">
         <button
           type="button"
           onClick={() => setRoute('Dashboard')}
@@ -75,10 +84,10 @@ export const LukuluShell: React.FC<{ children: React.ReactNode }> = ({ children 
                 key={tab.id}
                 type="button"
                 onClick={() => setRoute(tab.id)}
-                className={`flex w-14 flex-col items-center gap-1 rounded-xl py-2.5 text-[10px] font-medium transition-colors cursor-pointer ${
+                className={`flex w-14 flex-col items-center gap-1 rounded-xl border py-2.5 text-[10px] font-medium transition cursor-pointer ${
                   active
-                    ? 'bg-[#e8863c]/20 text-[#e8863c] font-semibold'
-                    : 'text-[#b5a699] hover:bg-[#221914] hover:text-[#f4eae0]'
+                    ? 'border-[#e8863c]/50 bg-[#e8863c]/18 text-[#f2a86e] font-semibold shadow-[0_0_16px_-4px_rgba(232,134,60,0.45)]'
+                    : 'border-transparent text-[#b5a699] hover:border-[#c87a32]/25 hover:bg-[#221914]/70 hover:text-[#f4eae0]'
                 }`}
               >
                 <Icon className="h-5 w-5" />
@@ -91,10 +100,10 @@ export const LukuluShell: React.FC<{ children: React.ReactNode }> = ({ children 
         <button
           type="button"
           onClick={() => setRoute('EcosystemHub')}
-          className={`flex w-14 flex-col items-center gap-1 rounded-xl py-2.5 text-[10px] font-medium transition-colors cursor-pointer ${
+          className={`flex w-14 flex-col items-center gap-1 rounded-xl border py-2.5 text-[10px] font-medium transition cursor-pointer ${
             route === 'EcosystemHub'
-              ? 'bg-[#e8863c]/20 text-[#e8863c] font-semibold'
-              : 'text-[#b5a699] hover:bg-[#221914] hover:text-[#f4eae0]'
+              ? 'border-[#e8863c]/50 bg-[#e8863c]/18 text-[#f2a86e] font-semibold shadow-[0_0_16px_-4px_rgba(232,134,60,0.45)]'
+              : 'border-transparent text-[#b5a699] hover:border-[#c87a32]/25 hover:bg-[#221914]/70 hover:text-[#f4eae0]'
           }`}
           title="All Connections & Hub"
         >
@@ -144,10 +153,10 @@ export const LukuluShell: React.FC<{ children: React.ReactNode }> = ({ children 
                     key={link.id}
                     type="button"
                     onClick={() => setRoute(link.id)}
-                    className={`py-1 text-xs font-medium transition-colors cursor-pointer ${
+                    className={`whitespace-nowrap shrink-0 py-1 text-xs font-medium transition-colors cursor-pointer ${
                       active
                         ? 'border-b-2 border-[#e8863c] text-[#f4eae0]'
-                        : 'text-[#b5a699] hover:text-[#f4eae0]'
+                        : 'border-b-2 border-transparent text-[#b5a699] hover:text-[#f4eae0]'
                     }`}
                   >
                     {link.label}
@@ -174,11 +183,11 @@ export const LukuluShell: React.FC<{ children: React.ReactNode }> = ({ children 
                 <button
                   type="button"
                   onClick={() => setHubMenuOpen((v) => !v)}
-                  className="flex items-center gap-1.5 rounded-lg border border-[#c87a32]/50 bg-[#221914] px-3 py-1.5 text-xs font-semibold text-[#f4eae0] hover:border-[#e8863c] cursor-pointer"
+                  className="lukulu-btn-secondary flex items-center gap-1.5 whitespace-nowrap shrink-0 rounded-lg border border-[#c87a32]/45 px-3 py-1.5 text-xs font-semibold text-[#f4eae0] cursor-pointer"
                 >
                   <LayoutGrid className="h-3.5 w-3.5 text-[#e8863c]" />
                   <span>Workspaces</span>
-                  <ChevronDown className="h-3.5 w-3.5 text-[#b5a699]" />
+                  <ChevronDown className={`h-3.5 w-3.5 text-[#b5a699] transition-transform duration-150 ${hubMenuOpen ? 'rotate-180' : ''}`} />
                 </button>
 
                 {hubMenuOpen && (
@@ -187,7 +196,7 @@ export const LukuluShell: React.FC<{ children: React.ReactNode }> = ({ children 
                       className="fixed inset-0 z-40"
                       onClick={() => setHubMenuOpen(false)}
                     />
-                    <div className="absolute right-0 z-50 mt-2 max-h-[75vh] w-64 overflow-y-auto rounded-2xl border border-[#463327] bg-[#18120e] p-2 shadow-2xl">
+                    <div className="lukulu-popover absolute right-0 z-50 mt-2 max-h-[75vh] w-64 overflow-y-auto rounded-2xl p-2">
                       {(['Core', 'Analytics & Security', 'Release & Promo', 'Business & Hub'] as const).map(
                         (group) => (
                           <div key={group} className="mb-2 last:mb-0">
@@ -236,13 +245,13 @@ export const LukuluShell: React.FC<{ children: React.ReactNode }> = ({ children 
         </header>
 
         {/* Page Content */}
-        <main className="mx-auto w-full max-w-[1200px] flex-1 px-4 pb-28 pt-5 md:pb-24">
+        <main key={route} className="lukulu-page-enter mx-auto w-full max-w-[1200px] flex-1 px-4 pb-28 pt-5 md:pb-24">
           {children}
         </main>
       </div>
 
       {/* Bottom Navigation Bar (< md) */}
-      <nav className="fixed bottom-0 left-0 right-0 z-30 flex items-center justify-around border-t border-[#2e221b] bg-[#15100d]/95 px-2 py-2 backdrop-blur-md md:hidden">
+      <nav className="lukulu-nav-bottom fixed bottom-0 left-0 right-0 z-30 flex items-center justify-around px-2 py-2 md:hidden">
         {TOP_TABS.map((tab) => {
           const Icon = tab.icon;
           const active = route === tab.id;
@@ -266,7 +275,7 @@ export const LukuluShell: React.FC<{ children: React.ReactNode }> = ({ children 
       <button
         type="button"
         onClick={() => setIntelligenceOpen(true)}
-        className="fixed bottom-20 right-4 z-30 flex h-14 w-14 items-center justify-center rounded-2xl bg-[#e8863c] text-[#120d0a] shadow-lg shadow-[#e8863c]/25 hover:bg-[#f29d5b] md:bottom-6 md:right-6 cursor-pointer"
+        className="lukulu-btn-primary fixed bottom-20 right-4 z-30 flex h-14 w-14 items-center justify-center rounded-2xl border border-[#f5c79e]/45 text-[#120d0a] shadow-[0_10px_28px_-6px_rgba(232,134,60,0.65)] md:bottom-6 md:right-6 cursor-pointer"
         title="Open Intelligence Suite"
         aria-label="Open Intelligence Suite"
       >
@@ -278,12 +287,12 @@ export const LukuluShell: React.FC<{ children: React.ReactNode }> = ({ children 
         {toasts.map((t) => (
           <div
             key={t.id}
-            className={`pointer-events-auto flex items-center justify-between gap-2 rounded-xl border px-3.5 py-2.5 text-xs shadow-xl backdrop-blur-md ${
+            className={`lukulu-popover pointer-events-auto flex items-center justify-between gap-2 rounded-xl px-3.5 py-2.5 text-xs ${
               t.tone === 'success'
-                ? 'border-[#4ade80]/40 bg-[#18120e]/95 text-[#4ade80]'
+                ? 'border-[#4ade80]/50 text-[#6ee79c]'
                 : t.tone === 'error'
-                  ? 'border-[#ff6b5a]/40 bg-[#1e1210]/95 text-[#ff6b5a]'
-                  : 'border-[#463327] bg-[#18120e]/95 text-[#f4eae0]'
+                  ? 'border-[#ff6b5a]/50 text-[#ff9386]'
+                  : 'text-[#f4eae0]'
             }`}
           >
             <span className="leading-snug">{t.message}</span>

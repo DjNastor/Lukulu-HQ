@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   ArrowRight,
   CheckCircle2,
@@ -78,6 +78,20 @@ export const IntelligenceSheet: React.FC = () => {
   const [decideError, setDecideError] = useState('');
 
   const contextHint = useMemo(() => APP_ROUTES.find((r) => r.id === route)?.contextHint ?? 'Overview', [route]);
+
+  useEffect(() => {
+    if (!intelligenceOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setIntelligenceOpen(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [intelligenceOpen, setIntelligenceOpen]);
 
   if (!intelligenceOpen) return null;
 
@@ -487,21 +501,28 @@ export const IntelligenceSheet: React.FC = () => {
   })();
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/80 backdrop-blur-sm sm:items-center sm:p-4">
-      <div className="flex h-[92vh] w-full max-w-3xl flex-col rounded-t-[24px] border border-[#463327] bg-[#120d0a] text-[#f4eae0] shadow-2xl sm:rounded-[24px]">
+    <div
+      className="lukulu-modal-backdrop fixed inset-0 z-50 flex items-end justify-center bg-black/80 backdrop-blur-sm sm:items-center sm:p-4"
+      onClick={() => setIntelligenceOpen(false)}
+    >
+      <div
+        className="lukulu-popover lukulu-modal-panel flex h-[92vh] w-full max-w-3xl flex-col rounded-t-[24px] text-[#f4eae0] sm:rounded-[24px]"
+        onClick={(e) => e.stopPropagation()}
+      >
         {/* Header */}
-        <div className="flex items-center justify-between gap-3 border-b border-[#2e221b] px-5 py-4">
+        <div className="flex items-center justify-between gap-3 border-b border-[#c87a32]/25 px-5 py-4">
           <div className="min-w-0">
             <div className="flex items-center gap-2">
               <h2 className="font-display text-lg font-bold text-white">Intelligence Suite</h2>
               <StatusPill text={contextHint} tone="lime" />
             </div>
-            <p className="text-[10px] text-[#cbb8a4]">Smart Match • Deep Research • Score & Decide</p>
+            <p className="text-[10px] text-[#cbb8a4]">Smart Match · Deep Research · Score &amp; Decide</p>
           </div>
           <button
             type="button"
             onClick={() => setIntelligenceOpen(false)}
-            className="rounded-xl border border-[#2e221b] bg-[#18120e] p-2 text-[#cbb8a4] hover:text-white cursor-pointer"
+            className="lukulu-btn-secondary rounded-xl border border-[#3a2a20] p-2 text-[#cbb8a4] hover:text-white cursor-pointer"
+            aria-label="Close Intelligence Suite"
           >
             <X className="h-4 w-4" />
           </button>

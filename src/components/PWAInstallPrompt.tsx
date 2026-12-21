@@ -1,10 +1,19 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Download, MonitorSmartphone, X } from 'lucide-react';
 import { useOnlineStatus, usePWAInstall } from '../hooks/usePWAInstall';
 
 export const PWAInstallButton: React.FC = () => {
   const { isInstallable, isInstalled, isIOS, isEmbedded, install } = usePWAInstall();
   const [guideOpen, setGuideOpen] = useState(false);
+
+  useEffect(() => {
+    if (!guideOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setGuideOpen(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [guideOpen]);
 
   if (isInstalled) {
     return null;
@@ -36,11 +45,11 @@ export const PWAInstallButton: React.FC = () => {
 
       {guideOpen && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm"
+          className="lukulu-modal-backdrop fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm"
           onClick={() => setGuideOpen(false)}
         >
           <div
-            className="w-full max-w-md rounded-2xl border border-[#463327] bg-[#18120e] p-5 shadow-2xl"
+            className="lukulu-popover lukulu-modal-panel w-full max-w-md rounded-2xl p-5"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-start justify-between gap-3">
@@ -89,7 +98,7 @@ export const PWAInstallButton: React.FC = () => {
             <button
               type="button"
               onClick={() => setGuideOpen(false)}
-              className="mt-4 w-full rounded-[10px] bg-[#e8863c] py-2 text-xs font-bold text-[#120d0a] hover:bg-[#f09a56] cursor-pointer"
+              className="lukulu-btn-primary mt-4 w-full rounded-[10px] py-2 text-xs font-bold text-[#120d0a] cursor-pointer"
             >
               Got It
             </button>

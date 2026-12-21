@@ -26,7 +26,7 @@ export const LukuluGlassCard: React.FC<{
     <div
       className={`rounded-[18px] border p-4 sm:p-5 ${
         hero ? 'lukulu-surface-hero' : 'lukulu-surface-card'
-      } ${borderAccent ?? 'border-[#33251d]'} ${className}`}
+      } ${borderAccent ?? ''} ${className}`}
     >
       {children}
     </div>
@@ -127,17 +127,33 @@ export const ModalDialog: React.FC<{
   maxWidthClass?: string;
   children: React.ReactNode;
 }> = ({ open, title, subtitle, onClose, maxWidthClass = 'max-w-xl', children }) => {
+  useEffect(() => {
+    if (!open) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [open, onClose]);
+
   if (!open) return null;
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm"
+      className="lukulu-modal-backdrop fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm"
       role="dialog"
       aria-modal="true"
+      onClick={onClose}
     >
       <div
-        className={`flex max-h-[90vh] w-full ${maxWidthClass} flex-col rounded-[20px] border border-[#463327] bg-[#18120e] text-[#f4eae0] shadow-2xl`}
+        className={`lukulu-popover lukulu-modal-panel flex max-h-[90vh] w-full ${maxWidthClass} flex-col rounded-[20px] text-[#f4eae0]`}
+        onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-start justify-between gap-3 border-b border-[#2e221b] px-5 py-4">
+        <div className="flex items-start justify-between gap-3 border-b border-[#c87a32]/25 px-5 py-4">
           <div className="min-w-0">
             <h2 className="font-display text-lg font-bold tracking-tight text-[#f4eae0]">{title}</h2>
             {subtitle && <p className="mt-0.5 text-[11px] text-[#b5a699]">{subtitle}</p>}
@@ -145,7 +161,7 @@ export const ModalDialog: React.FC<{
           <button
             type="button"
             onClick={onClose}
-            className="rounded-lg border border-[#2e221b] bg-[#221914] p-2 text-[#b5a699] hover:text-[#f4eae0] cursor-pointer"
+            className="lukulu-btn-secondary rounded-lg border border-[#3a2a20] p-2 text-[#b5a699] hover:text-[#f4eae0] cursor-pointer"
             aria-label="Close modal"
           >
             <X className="h-4 w-4" />

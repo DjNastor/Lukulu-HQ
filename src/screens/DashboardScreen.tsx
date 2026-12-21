@@ -234,7 +234,7 @@ export const DashboardScreen: React.FC = () => {
 
         <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
           {/* 01 — Record Label */}
-          <div className="flex flex-col justify-between rounded-2xl border border-[#2e221b] bg-[#18120e] p-4">
+          <div className="lukulu-surface-card flex flex-col justify-between rounded-2xl border p-4">
             <div>
               <div className="font-tech text-[11px] font-semibold text-[#e8863c]">01 — Record Label</div>
               <h3 className="mt-1 font-display text-base font-bold text-[#f4eae0]">Music, Distribution & Rights</h3>
@@ -256,14 +256,14 @@ export const DashboardScreen: React.FC = () => {
             <button
               type="button"
               onClick={() => setRoute('Catalog')}
-              className="mt-4 w-full rounded-lg bg-[#e8863c] py-2 text-xs font-bold text-[#120d0a] hover:bg-[#f29d5b] cursor-pointer"
+              className="lukulu-btn-primary mt-4 w-full rounded-lg py-2 text-xs font-bold text-[#120d0a] cursor-pointer"
             >
               Open Record Label
             </button>
           </div>
 
           {/* 02 — Academy */}
-          <div className="flex flex-col justify-between rounded-2xl border border-[#2e221b] bg-[#18120e] p-4">
+          <div className="lukulu-surface-card flex flex-col justify-between rounded-2xl border p-4">
             <div>
               <div className="font-tech text-[11px] font-semibold text-[#d8b165]">02 — Academy</div>
               <h3 className="mt-1 font-display text-base font-bold text-[#f4eae0]">Music Production & Business</h3>
@@ -282,14 +282,14 @@ export const DashboardScreen: React.FC = () => {
             <button
               type="button"
               onClick={() => openExternalUrl(ActiveUrls.LAR_MAIN_WEB)}
-              className="mt-4 inline-flex w-full items-center justify-center gap-1.5 rounded-lg bg-[#c87a32] py-2 text-xs font-bold text-[#120d0a] hover:bg-[#e8863c] cursor-pointer"
+              className="lukulu-btn-primary mt-4 inline-flex w-full items-center justify-center gap-1.5 rounded-lg py-2 text-xs font-bold text-[#120d0a] cursor-pointer"
             >
               <ExternalLink className="h-3.5 w-3.5" /> Open Academy Portal
             </button>
           </div>
 
           {/* 03 — Store & Brand Promo */}
-          <div className="flex flex-col justify-between rounded-2xl border border-[#2e221b] bg-[#18120e] p-4">
+          <div className="lukulu-surface-card flex flex-col justify-between rounded-2xl border p-4">
             <div>
               <div className="font-tech text-[11px] font-semibold text-[#4ade80]">03 — Promo & Commerce</div>
               <h3 className="mt-1 font-display text-base font-bold text-[#f4eae0]">Social, Radio, Deals & Store</h3>
@@ -311,7 +311,7 @@ export const DashboardScreen: React.FC = () => {
             <button
               type="button"
               onClick={() => openExternalUrl(ActiveUrls.LUKULU_WEB)}
-              className="mt-4 inline-flex w-full items-center justify-center gap-1.5 rounded-lg border border-[#c87a32]/60 bg-[#221914] py-2 text-xs font-bold text-[#f4eae0] hover:border-[#e8863c] cursor-pointer"
+              className="lukulu-btn-secondary mt-4 inline-flex w-full items-center justify-center gap-1.5 rounded-lg border border-[#c87a32]/50 py-2 text-xs font-bold text-[#f4eae0] cursor-pointer"
             >
               <ExternalLink className="h-3.5 w-3.5" /> Open Lukulu Web
             </button>
@@ -458,7 +458,7 @@ export const DashboardScreen: React.FC = () => {
                 key={item.route}
                 type="button"
                 onClick={() => setRoute(item.route)}
-                className="flex items-center gap-3 rounded-2xl border border-[#2e221b] bg-[#18120e] p-3.5 text-left transition-colors hover:border-[#c87a32] cursor-pointer"
+                className="lukulu-surface-card flex items-center gap-3 rounded-2xl border p-3.5 text-left cursor-pointer"
               >
                 <div className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#2e221b] bg-[#221914] ${item.accent}`}>
                   <Icon className="h-5 w-5" />

@@ -17,6 +17,7 @@
 }
 
 :root {
+  color-scheme: dark;
   --color-base-dark: #120d0a;
   --color-warm-amber: #e8863c;
   --color-ochre: #c87a32;
@@ -82,6 +83,11 @@
 }
 
 @layer base {
+  html {
+    scroll-behavior: smooth;
+    overflow-x: clip;
+  }
+
   html,
   body,
   #root {
@@ -89,6 +95,45 @@
     background-color: var(--color-base-dark);
     color: var(--color-vintage-cream);
     font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  }
+
+  ::selection {
+    background-color: rgba(232, 134, 60, 0.36);
+    color: #f4eae0;
+  }
+
+  button:focus-visible,
+  a:focus-visible,
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible,
+  [tabindex]:focus-visible {
+    outline: 2px solid rgba(232, 134, 60, 0.78);
+    outline-offset: 2px;
+  }
+
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+  select,
+  textarea {
+    color-scheme: dark;
+    transition: border-color 150ms ease, box-shadow 150ms ease, background-color 150ms ease;
+  }
+
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):focus,
+  select:focus,
+  textarea:focus {
+    border-color: rgba(232, 134, 60, 0.68);
+    box-shadow: 0 0 0 3px rgba(232, 134, 60, 0.14);
+  }
+
+  input::placeholder,
+  textarea::placeholder {
+    color: rgba(181, 166, 153, 0.58);
+  }
+
+  option {
+    background-color: #18120e;
+    color: #f4eae0;
   }
 
   body {
@@ -132,64 +177,171 @@
 }
 
 .site-header {
-  background: linear-gradient(180deg, rgba(28, 20, 15, 0.96) 0%, rgba(16, 11, 8, 0.94) 100%);
-  border-bottom: 1px solid rgba(200, 122, 50, 0.34);
+  position: relative;
+  background-color: rgba(18, 12, 9, 0.72);
+  background-image:
+    radial-gradient(ellipse 65% 120% at 15% 0%, rgba(232, 134, 60, 0.16) 0%, transparent 60%),
+    radial-gradient(ellipse 55% 110% at 88% 0%, rgba(216, 177, 101, 0.12) 0%, transparent 58%),
+    linear-gradient(180deg, rgba(36, 25, 18, 0.86) 0%, rgba(20, 14, 10, 0.78) 55%, rgba(13, 9, 7, 0.84) 100%),
+    var(--texture-analog-grain);
+  background-size: 100% 100%, 100% 100%, 100% 100%, var(--texture-grain-size);
+  border-bottom: 1px solid rgba(200, 122, 50, 0.48);
   box-shadow:
-    0 8px 28px rgba(0, 0, 0, 0.52),
-    inset 0 -1px 0 rgba(244, 234, 224, 0.05);
-  backdrop-filter: blur(14px);
+    0 12px 34px -10px rgba(0, 0, 0, 0.78),
+    0 2px 18px -4px rgba(200, 122, 50, 0.24),
+    inset 0 1px 0 rgba(244, 234, 224, 0.12),
+    inset 0 -1px 0 rgba(232, 134, 60, 0.18);
+  backdrop-filter: blur(22px) saturate(150%) contrast(104%);
+  -webkit-backdrop-filter: blur(22px) saturate(150%) contrast(104%);
 }
 
-/* Tactile sculpted espresso/bronze card surfaces */
+.lukulu-nav-rail {
+  background-color: rgba(16, 11, 8, 0.76);
+  background-image:
+    radial-gradient(ellipse 140% 35% at 50% 0%, rgba(232, 134, 60, 0.13) 0%, transparent 65%),
+    radial-gradient(ellipse 120% 30% at 50% 100%, rgba(179, 139, 66, 0.09) 0%, transparent 65%),
+    linear-gradient(180deg, rgba(30, 21, 15, 0.88) 0%, rgba(17, 12, 9, 0.82) 55%, rgba(13, 9, 7, 0.9) 100%),
+    var(--texture-analog-grain);
+  background-size: 100% 100%, 100% 100%, 100% 100%, var(--texture-grain-size);
+  border-right: 1px solid rgba(200, 122, 50, 0.36);
+  box-shadow:
+    6px 0 28px -12px rgba(0, 0, 0, 0.75),
+    1px 0 16px -6px rgba(200, 122, 50, 0.18),
+    inset -1px 0 0 rgba(232, 134, 60, 0.1);
+  backdrop-filter: blur(20px) saturate(145%) contrast(103%);
+  -webkit-backdrop-filter: blur(20px) saturate(145%) contrast(103%);
+}
+
+.lukulu-nav-bottom {
+  background-color: rgba(16, 11, 8, 0.82);
+  background-image:
+    radial-gradient(ellipse 80% 120% at 50% 0%, rgba(232, 134, 60, 0.12) 0%, transparent 68%),
+    linear-gradient(180deg, rgba(32, 22, 16, 0.9) 0%, rgba(14, 10, 8, 0.92) 100%),
+    var(--texture-analog-grain);
+  background-size: 100% 100%, 100% 100%, var(--texture-grain-size);
+  border-top: 1px solid rgba(200, 122, 50, 0.44);
+  box-shadow:
+    0 -10px 30px -10px rgba(0, 0, 0, 0.82),
+    0 -2px 14px -4px rgba(200, 122, 50, 0.2),
+    inset 0 1px 0 rgba(244, 234, 224, 0.08);
+  backdrop-filter: blur(20px) saturate(148%) contrast(104%);
+  -webkit-backdrop-filter: blur(20px) saturate(148%) contrast(104%);
+}
+
+.lukulu-popover {
+  background-color: rgba(20, 14, 10, 0.88);
+  background-image:
+    radial-gradient(ellipse 90% 55% at 10% 0%, rgba(232, 134, 60, 0.11) 0%, transparent 60%),
+    linear-gradient(165deg, rgba(38, 27, 20, 0.92) 0%, rgba(20, 14, 10, 0.95) 60%, rgba(13, 9, 7, 0.97) 100%),
+    var(--texture-analog-grain);
+  background-size: 100% 100%, 100% 100%, var(--texture-grain-size);
+  border: 1px solid rgba(200, 122, 50, 0.46);
+  box-shadow:
+    0 22px 48px -12px rgba(0, 0, 0, 0.88),
+    0 0 22px -6px rgba(200, 122, 50, 0.25),
+    inset 0 1px 0 rgba(244, 234, 224, 0.12);
+  backdrop-filter: blur(24px) saturate(150%) contrast(104%);
+  -webkit-backdrop-filter: blur(24px) saturate(150%) contrast(104%);
+}
+
+/* Tactile sculpted espresso/bronze card surfaces with glowing bronze borders */
 .lukulu-surface-card {
   position: relative;
-  background-color: #18120e;
+  background-color: rgba(22, 16, 12, 0.78);
   background-image:
-    radial-gradient(ellipse 90% 60% at 0% 0%, rgba(232, 134, 60, 0.055) 0%, transparent 55%),
-    radial-gradient(ellipse 75% 55% at 100% 100%, rgba(179, 139, 66, 0.04) 0%, transparent 60%),
-    linear-gradient(165deg, rgba(35, 25, 19, 0.94) 0%, rgba(21, 15, 11, 0.96) 58%, rgba(16, 11, 8, 0.98) 100%);
+    radial-gradient(ellipse 85% 58% at 0% 0%, rgba(232, 134, 60, 0.085) 0%, transparent 56%),
+    radial-gradient(ellipse 75% 55% at 100% 100%, rgba(216, 177, 101, 0.065) 0%, transparent 60%),
+    linear-gradient(160deg, rgba(40, 29, 22, 0.84) 0%, rgba(23, 16, 12, 0.88) 54%, rgba(14, 10, 8, 0.93) 100%),
+    var(--texture-analog-grain);
+  background-size: 100% 100%, 100% 100%, 100% 100%, var(--texture-grain-size);
+  border-color: rgba(200, 122, 50, 0.3);
   box-shadow:
-    0 10px 28px -12px rgba(0, 0, 0, 0.72),
-    0 2px 6px rgba(0, 0, 0, 0.45),
-    inset 0 1px 0 rgba(244, 234, 224, 0.075);
+    0 14px 32px -14px rgba(0, 0, 0, 0.78),
+    0 0 18px -8px rgba(200, 122, 50, 0.22),
+    inset 0 1px 0 rgba(244, 234, 224, 0.1),
+    inset 0 0 24px -18px rgba(232, 134, 60, 0.22);
+  backdrop-filter: blur(18px) saturate(140%) contrast(103%);
+  -webkit-backdrop-filter: blur(18px) saturate(140%) contrast(103%);
   transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1), border-color 180ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 180ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.lukulu-surface-card:hover {
+  border-color: rgba(232, 134, 60, 0.5);
+  box-shadow:
+    0 18px 36px -14px rgba(0, 0, 0, 0.82),
+    0 0 24px -6px rgba(232, 134, 60, 0.26),
+    inset 0 1px 0 rgba(244, 234, 224, 0.14),
+    inset 0 0 28px -18px rgba(232, 134, 60, 0.28);
 }
 
 .lukulu-surface-hero {
   position: relative;
-  background-color: #1a130f;
+  background-color: rgba(24, 17, 13, 0.82);
   background-image:
-    radial-gradient(ellipse 85% 75% at 8% -10%, rgba(232, 134, 60, 0.14) 0%, transparent 54%),
-    radial-gradient(ellipse 70% 60% at 95% 105%, rgba(179, 139, 66, 0.1) 0%, transparent 56%),
-    linear-gradient(145deg, rgba(40, 28, 20, 0.96) 0%, rgba(24, 17, 13, 0.97) 52%, rgba(15, 10, 8, 0.99) 100%);
+    radial-gradient(ellipse 90% 80% at 8% -12%, rgba(232, 134, 60, 0.19) 0%, transparent 54%),
+    radial-gradient(ellipse 75% 65% at 96% 108%, rgba(216, 177, 101, 0.14) 0%, transparent 56%),
+    linear-gradient(142deg, rgba(48, 34, 24, 0.88) 0%, rgba(26, 18, 13, 0.9) 50%, rgba(14, 10, 7, 0.95) 100%),
+    var(--texture-analog-grain);
+  background-size: 100% 100%, 100% 100%, 100% 100%, var(--texture-grain-size);
+  border-color: rgba(216, 149, 72, 0.44);
   box-shadow:
-    0 16px 36px -14px rgba(0, 0, 0, 0.8),
-    0 4px 12px rgba(0, 0, 0, 0.5),
-    inset 0 1px 0 rgba(244, 234, 224, 0.11);
+    0 20px 42px -14px rgba(0, 0, 0, 0.85),
+    0 0 28px -8px rgba(232, 134, 60, 0.28),
+    inset 0 1px 0 rgba(244, 234, 224, 0.15),
+    inset 0 0 36px -22px rgba(216, 177, 101, 0.28);
+  backdrop-filter: blur(22px) saturate(148%) contrast(104%);
+  -webkit-backdrop-filter: blur(22px) saturate(148%) contrast(104%);
   transition: border-color 180ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 180ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-.lukulu-surface-inset {
-  background-image: linear-gradient(180deg, rgba(13, 9, 7, 0.96) 0%, rgba(19, 14, 10, 0.94) 100%);
+.lukulu-surface-hero:hover {
+  border-color: rgba(232, 154, 82, 0.62);
   box-shadow:
-    inset 0 2px 8px rgba(0, 0, 0, 0.52),
-    inset 0 1px 0 rgba(0, 0, 0, 0.35),
-    0 1px 0 rgba(244, 234, 224, 0.03);
+    0 22px 46px -14px rgba(0, 0, 0, 0.88),
+    0 0 34px -6px rgba(232, 134, 60, 0.34),
+    inset 0 1px 0 rgba(244, 234, 224, 0.18),
+    inset 0 0 40px -22px rgba(216, 177, 101, 0.32);
+}
+
+.lukulu-surface-inset {
+  background-color: rgba(12, 8, 6, 0.8);
+  background-image:
+    radial-gradient(ellipse 90% 60% at 50% 0%, rgba(200, 122, 50, 0.045) 0%, transparent 65%),
+    linear-gradient(180deg, rgba(11, 8, 6, 0.94) 0%, rgba(19, 14, 10, 0.9) 100%),
+    var(--texture-analog-grain);
+  background-size: 100% 100%, 100% 100%, var(--texture-grain-size);
+  box-shadow:
+    inset 0 2px 10px rgba(0, 0, 0, 0.6),
+    inset 0 1px 0 rgba(0, 0, 0, 0.4),
+    0 1px 0 rgba(244, 234, 224, 0.045);
+  backdrop-filter: blur(10px) saturate(120%);
+  -webkit-backdrop-filter: blur(10px) saturate(120%);
 }
 
 .lukulu-kpi-tile {
+  background-color: rgba(20, 14, 10, 0.78);
   background-image:
-    radial-gradient(ellipse 100% 70% at 50% 0%, rgba(232, 134, 60, 0.06) 0%, transparent 65%),
-    linear-gradient(175deg, rgba(28, 20, 15, 0.95) 0%, rgba(15, 11, 8, 0.98) 100%);
+    radial-gradient(ellipse 100% 72% at 50% 0%, rgba(232, 134, 60, 0.095) 0%, transparent 66%),
+    linear-gradient(170deg, rgba(34, 24, 18, 0.88) 0%, rgba(15, 11, 8, 0.94) 100%),
+    var(--texture-analog-grain);
+  background-size: 100% 100%, 100% 100%, var(--texture-grain-size);
+  border-color: rgba(200, 122, 50, 0.28);
   box-shadow:
-    inset 0 1px 0 rgba(244, 234, 224, 0.06),
-    0 4px 14px -8px rgba(0, 0, 0, 0.7);
-  transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1), border-color 180ms cubic-bezier(0.16, 1, 0.3, 1);
+    0 8px 20px -10px rgba(0, 0, 0, 0.76),
+    0 0 14px -8px rgba(200, 122, 50, 0.2),
+    inset 0 1px 0 rgba(244, 234, 224, 0.09);
+  backdrop-filter: blur(14px) saturate(135%);
+  -webkit-backdrop-filter: blur(14px) saturate(135%);
+  transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1), border-color 180ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 180ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .lukulu-kpi-tile:hover {
   transform: translateY(-2px);
-  border-color: rgba(232, 134, 60, 0.42);
+  border-color: rgba(232, 134, 60, 0.56);
+  box-shadow:
+    0 12px 26px -10px rgba(0, 0, 0, 0.82),
+    0 0 20px -5px rgba(232, 134, 60, 0.32),
+    inset 0 1px 0 rgba(244, 234, 224, 0.14);
 }
 
 .lukulu-btn-primary {
@@ -210,13 +362,19 @@
 }
 
 .lukulu-btn-secondary {
-  background-image: linear-gradient(180deg, rgba(44, 32, 24, 0.96) 0%, rgba(28, 20, 15, 0.98) 100%);
-  box-shadow: inset 0 1px 0 rgba(244, 234, 224, 0.08);
-  transition: transform 150ms cubic-bezier(0.16, 1, 0.3, 1), border-color 150ms cubic-bezier(0.16, 1, 0.3, 1), color 150ms cubic-bezier(0.16, 1, 0.3, 1);
+  background-image: linear-gradient(180deg, rgba(44, 32, 24, 0.92) 0%, rgba(28, 20, 15, 0.96) 100%);
+  box-shadow:
+    0 4px 12px -6px rgba(0, 0, 0, 0.55),
+    inset 0 1px 0 rgba(244, 234, 224, 0.1);
+  transition: transform 150ms cubic-bezier(0.16, 1, 0.3, 1), border-color 150ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 150ms cubic-bezier(0.16, 1, 0.3, 1), color 150ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .lukulu-btn-secondary:hover:not(:disabled) {
-  border-color: rgba(216, 177, 101, 0.55);
+  border-color: rgba(216, 177, 101, 0.62);
+  box-shadow:
+    0 6px 16px -6px rgba(0, 0, 0, 0.65),
+    0 0 14px -6px rgba(216, 177, 101, 0.35),
+    inset 0 1px 0 rgba(244, 234, 224, 0.14);
   transform: translateY(-1px);
 }
 
@@ -247,14 +405,64 @@
   background-color: rgba(232, 134, 60, 0.06);
 }
 
+@keyframes lukuluFadeRise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes lukuluBackdropIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes lukuluModalIn {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.lukulu-page-enter {
+  animation: lukuluFadeRise 220ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.lukulu-modal-backdrop {
+  animation: lukuluBackdropIn 180ms ease-out;
+}
+
+.lukulu-modal-panel {
+  animation: lukuluModalIn 210ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
 @media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
   .lukulu-surface-card,
   .lukulu-surface-hero,
   .lukulu-kpi-tile,
   .lukulu-btn-primary,
   .lukulu-btn-secondary,
-  .lukulu-row-hover {
+  .lukulu-row-hover,
+  .lukulu-page-enter,
+  .lukulu-modal-backdrop,
+  .lukulu-modal-panel {
     transition: none;
+    animation: none;
   }
   .lukulu-kpi-tile:hover,
   .lukulu-btn-primary:hover:not(:disabled),
