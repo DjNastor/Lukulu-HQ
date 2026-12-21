@@ -11,11 +11,13 @@ import {
   Globe,
   HardDrive,
   KeyRound,
+  ListMusic,
   ListTodo,
   Mail,
   Megaphone,
   Radio,
   ShieldCheck,
+  Sparkles,
   TrendingUp,
   UserPlus,
   Wallet,
@@ -37,13 +39,16 @@ const LAUNCHPAD: Array<{
   accent: string;
   icon: React.ComponentType<{ className?: string }>;
 }> = [
-  { route: 'Catalog', title: 'Music Distribution & Catalog', subtitle: 'Tracks, ISRCs & Symphonic CSV', accent: 'text-[#e8863c]', icon: Disc3 },
+  { route: 'Intelligence', title: 'Lukulu Intelligence', subtitle: 'Priorities, approvals, adapters & rules', accent: 'text-[#e8863c]', icon: Sparkles },
+  { route: 'Catalog', title: 'Music Distribution & Catalog', subtitle: 'Tracks, ISRCs, readiness & Symphonic CSV', accent: 'text-[#e8863c]', icon: Disc3 },
+  { route: 'DjPromotion', title: 'DJ Promotion & Promoly', subtitle: 'Approval-gated promo packs & feedback', accent: 'text-[#f2aa6b]', icon: Megaphone },
+  { route: 'PlaylistIntelligence', title: 'Playlist Intelligence', subtitle: 'Real-catalog matcher & curated compiler', accent: 'text-[#4ade80]', icon: ListMusic },
   { route: 'SocialDesk', title: 'Social Media Desk', subtitle: 'IG/FB campaigns & live launchers', accent: 'text-[#ff8ab5]', icon: Megaphone },
   { route: 'ReleasePlanner', title: 'Release Planner', subtitle: 'Digital Retro 2026 & Symphonic QC', accent: 'text-[#d8b165]', icon: TrendingUp },
-  { route: 'RadioPlug', title: 'Radio Plug Desk', subtitle: 'Compilers, QC & pitches', accent: 'text-[#f2aa6b]', icon: Radio },
+  { route: 'RadioPlug', title: 'Radio Plug Desk', subtitle: 'SABC/indie directory, checklist & pitches', accent: 'text-[#f2aa6b]', icon: Radio },
   { route: 'Analytics', title: 'Analytics Dashboard', subtitle: 'Royalties, cadence & reach', accent: 'text-[#4ade80]', icon: BarChart3 },
   { route: 'PlatformVault', title: 'Platform Access Vault', subtitle: 'Encrypted logins & quick open', accent: 'text-[#4ade80]', icon: KeyRound },
-  { route: 'ApprovalsReports', title: 'Approvals & Reports', subtitle: 'Ops brief & sign-off gates', accent: 'text-[#7aa8ff]', icon: ShieldCheck },
+  { route: 'ApprovalsReports', title: 'Approvals & Reports', subtitle: 'Ops brief, 8 reports & sign-off gates', accent: 'text-[#7aa8ff]', icon: ShieldCheck },
   { route: 'InviteFollowUp', title: 'Invite Follow-Up CRM', subtitle: 'Fans/DJs & 4-day nudges', accent: 'text-[#e8863c]', icon: UserPlus },
   { route: 'RoyaltiesDeals', title: 'Royalties & Deals', subtitle: 'Content Connect & Expand', accent: 'text-[#d8b165]', icon: Wallet },
   { route: 'Forms', title: 'Forms & Rights Desk', subtitle: '100% splits & PRO evidence', accent: 'text-[#e8863c]', icon: FileCheck2 },
@@ -139,17 +144,25 @@ export const DashboardScreen: React.FC = () => {
             <div className="flex flex-wrap gap-2.5 pt-1">
               <button
                 type="button"
-                onClick={() => setRoute('Catalog')}
-                className="rounded-lg bg-[#e8863c] px-4 py-2.5 text-xs font-bold text-[#120d0a] hover:bg-[#f29d5b] cursor-pointer"
+                onClick={() => setRoute('Intelligence')}
+                className="lukulu-btn-primary inline-flex items-center gap-1.5 rounded-lg px-4 py-2.5 text-xs font-bold text-[#120d0a] cursor-pointer"
               >
-                Music Distribution ({tracks.length.toLocaleString()})
+                <Sparkles className="h-3.5 w-3.5" />
+                Lukulu Intelligence
               </button>
               <button
                 type="button"
-                onClick={() => setRoute('SocialDesk')}
+                onClick={() => setRoute('Catalog')}
+                className="rounded-lg bg-[#e8863c]/20 border border-[#e8863c]/50 px-4 py-2.5 text-xs font-bold text-[#f4eae0] hover:bg-[#e8863c]/30 cursor-pointer"
+              >
+                Catalog ({tracks.length.toLocaleString()})
+              </button>
+              <button
+                type="button"
+                onClick={() => setRoute('DjPromotion')}
                 className="rounded-lg border border-[#c87a32]/60 bg-[#221914] px-4 py-2.5 text-xs font-semibold text-[#f4eae0] hover:border-[#e8863c] cursor-pointer"
               >
-                Social Media Desk ({socialPosts.length})
+                DJ Promo & Promoly
               </button>
               <button
                 type="button"

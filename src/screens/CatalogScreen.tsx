@@ -1,8 +1,11 @@
 import React, { useMemo, useRef, useState } from 'react';
 import {
+  AlertCircle,
+  CheckCircle2,
   Download,
   Edit3,
   ExternalLink,
+  Eye,
   FileSpreadsheet,
   Plus,
   RefreshCw,
@@ -13,9 +16,12 @@ import {
 } from 'lucide-react';
 import { ActiveUrls, TrackEntity, VaultConstants } from '../types/models';
 import { useLukulu } from '../context/LukuluContext';
+import { useOperations } from '../context/OperationsContext';
+import { computeReleaseReadiness, safeParseRegistrations, safeParseSplits } from '../utils/releaseReadiness';
 import { openExternalUrl } from '../utils/browserActions';
 import {
   LukuluGlassCard,
+  ModalDialog,
   SelectablePill,
   StageBadge,
   StatusPill,
@@ -38,6 +44,7 @@ const DISTRIBUTION_CONSOLES = [
 export const CatalogScreen: React.FC = () => {
   const {
     tracks,
+    radioPitches,
     saveTrack,
     deleteTrack,
     importCatalogCsv,
@@ -45,9 +52,11 @@ export const CatalogScreen: React.FC = () => {
     exportCatalogCsv,
     exportSymphonicCsv,
     setIntelligenceOpen,
+    setRoute,
     catalogHighlightTrackId,
     setCatalogHighlightTrackId,
   } = useLukulu();
+  const { djCampaigns, playlistOpportunities } = useOperations();
 
   const [query, setQuery] = useState('');
   const [stageFilter, setStageFilter] = useState('All');
@@ -56,6 +65,7 @@ export const CatalogScreen: React.FC = () => {
   const [syncingSymphonic, setSyncingSymphonic] = useState(false);
   const [editorOpen, setEditorOpen] = useState(false);
   const [editingTrack, setEditingTrack] = useState<TrackEntity | null>(null);
+  const [profileTrack, setProfileTrack] = useState<TrackEntity | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
 
   const metrics = useMemo(() => {
@@ -311,6 +321,14 @@ export const CatalogScreen: React.FC = () => {
                 </select>
                 <button
                   type="button"
+                  onClick={() => setProfileTrack(track)}
+                  className="rounded-[10px] border border-[#c87a32]/45 bg-[#211813] p-2 text-[#e8863c] hover:border-[#e8863c] cursor-pointer"
+                  title="Release Profile & Readiness Score"
+                >
+                  <Eye className="h-3.5 w-3.5" />
+                </button>
+                <button
+                  type="button"
                   onClick={() => {
                     setEditingTrack(track);
                     setEditorOpen(true);
@@ -373,6 +391,129 @@ export const CatalogScreen: React.FC = () => {
         initialTrack={editingTrack}
         onClose={() => setEditorOpen(false)}
       />
+
+      {/* Release Profile & Readiness Modal */}
+      <ModalDialog
+        open={Boolean(profileTrack)}
+        onClose={() => setProfileTrack(null)}
+        title={profileTrack ? profileTrack.title : 'Release Profile'}
+        subtitle={profileTrack ? `${profileTrack.artist || 'Lukulu Recordings'} · ${profileTrack.isrc || 'No ISRC'}` : ''}
+      >
+        {profileTrack && (() => {
+          const readiness = computeReleaseReadiness(profileTrack, {
+            djCampaigns,
+            radioPitches,
+            playlistOpportunities,
+          });
+          const splits = safeParseSplits(profileTrack.splitsJson);
+          const regs = safeParseRegistrations(profileTrack.registrationsJson);
+          const tone =
+            readiness.score >= 85 ? 'green' : readiness.score >= 60 ? 'blue' : readiness.score >= 35 ? 'amber' : 'coral';
+
+          return (
+            <div className="space-y-4 text-xs">
+              <div className="flex items-center justify-between rounded-xl border border-[#c87a32]/40 bg-[#120d0a] p-3.5">
+                <div>
+                  <div className="text-[10px] uppercase tracking-wider text-[#b5a699]">Release Readiness Score</div>
+                  <div className="mt-0.5 font-display text-2xl font-bold tabular-nums text-[#e8863c]">
+                    {readiness.score}%
+                  </div>
+                </div>
+                <StatusPill text={readiness.tier} tone={tone} />
+              </div>
+
+              <div className="space-y-1.5">
+                <div className="text-[11px] font-bold uppercase tracking-wider text-[#b38b42]">Checklist Breakdown</div>
+                {readiness.checks.map((c) => (
+                  <div
+                    key={c.key}
+                    className="flex items-center justify-between gap-2 rounded-lg border border-[#2e221b] bg-[#16100c] px-3 py-2"
+                  >
+                    <div className="flex items-center gap-2">
+                      {c.passed ? (
+                        <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-[#4ade80]" />
+                      ) : (
+                        <AlertCircle className="h-3.5 w-3.5 shrink-0 text-[#ff9386]" />
+                      )}
+                      <span className="text-[#f4eae0]">{c.label}</span>
+                    </div>
+                    <span className="truncate text-[10px] text-[#9c8c7e]">{c.detail}</span>
+                  </div>
+                ))}
+              </div>
+
+              {splits.length > 0 && (
+                <div>
+                  <div className="mb-1.5 text-[11px] font-bold uppercase tracking-wider text-[#b38b42]">Writer Splits</div>
+                  <div className="space-y-1">
+                    {splits.map((s, idx) => (
+                      <div key={idx} className="flex justify-between rounded-lg bg-[#16100c] px-3 py-1.5 text-[11px]">
+                        <span className="text-[#f4eae0]">{s.name} ({s.role})</span>
+                        <span className="font-bold tabular-nums text-[#e8863c]">{s.percentage}%</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {Object.keys(regs).length > 0 && (
+                <div>
+                  <div className="mb-1.5 text-[11px] font-bold uppercase tracking-wider text-[#b38b42]">PRO Registrations</div>
+                  <div className="flex flex-wrap gap-1.5">
+                    {Object.entries(regs).map(([k, v]) => (
+                      <StatusPill key={k} text={`${k}: ${v}`} tone="muted" />
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {readiness.recommendations.length > 0 && (
+                <div className="rounded-xl border border-[#463327]/70 bg-[#120d0a] p-3">
+                  <div className="mb-1 text-[11px] font-bold text-[#e8863c]">Recommended Next Actions</div>
+                  <ul className="list-disc space-y-1 pl-4 text-[11px] text-[#cbb8a4]">
+                    {readiness.recommendations.map((rec, i) => (
+                      <li key={i}>{rec}</li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+
+              <div className="flex flex-wrap gap-2 pt-1">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setProfileTrack(null);
+                    setRoute('DjPromotion');
+                  }}
+                  className="lukulu-btn-secondary rounded-lg border border-[#c87a32]/40 px-3 py-1.5 text-[11px] font-semibold text-[#f4eae0] cursor-pointer"
+                >
+                  Open DJ Promotion
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setProfileTrack(null);
+                    setRoute('RadioPlug');
+                  }}
+                  className="lukulu-btn-secondary rounded-lg border border-[#c87a32]/40 px-3 py-1.5 text-[11px] font-semibold text-[#f4eae0] cursor-pointer"
+                >
+                  Open Radio Desk
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setProfileTrack(null);
+                    setRoute('PlaylistIntelligence');
+                  }}
+                  className="lukulu-btn-secondary rounded-lg border border-[#c87a32]/40 px-3 py-1.5 text-[11px] font-semibold text-[#f4eae0] cursor-pointer"
+                >
+                  Open Playlists
+                </button>
+              </div>
+            </div>
+          );
+        })()}
+      </ModalDialog>
     </div>
   );
 };

@@ -1,5 +1,5 @@
 const DB_NAME = 'lukulu_hq_db';
-const DB_VERSION = 1;
+const DB_VERSION = 2;
 
 export const STORE_NAMES = [
   'tracks',
@@ -17,6 +17,12 @@ export const STORE_NAMES = [
   'researchReports',
   'decisionAudits',
   'profile',
+  // v2 Master Platform Upgrade stores
+  'djCampaigns',
+  'radioDirectory',
+  'playlistOpportunities',
+  'compiledPlaylists',
+  'automationRules',
 ] as const;
 
 export type StoreName = (typeof STORE_NAMES)[number];

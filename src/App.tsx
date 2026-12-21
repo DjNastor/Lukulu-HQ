@@ -17,7 +17,11 @@ import { InviteFollowUpScreen } from './screens/InviteFollowUpScreen';
 import { RoyaltiesDealsScreen } from './screens/RoyaltiesDealsScreen';
 import { EcosystemHubScreen } from './screens/EcosystemHubScreen';
 import { GoogleWorkspaceScreen } from './screens/GoogleWorkspaceScreen';
+import { LukuluIntelligenceScreen } from './screens/LukuluIntelligenceScreen';
+import { DjPromotionScreen } from './screens/DjPromotionScreen';
+import { PlaylistIntelligenceScreen } from './screens/PlaylistIntelligenceScreen';
 import { WorkspaceProvider } from './context/WorkspaceContext';
+import { OperationsProvider } from './context/OperationsContext';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { testConnection } from './services/firebaseDb';
 
@@ -45,6 +49,9 @@ const RouterView: React.FC = () => {
     case 'Dashboard':
       screen = <DashboardScreen />;
       break;
+    case 'Intelligence':
+      screen = <LukuluIntelligenceScreen />;
+      break;
     case 'Catalog':
       screen = <CatalogScreen />;
       break;
@@ -60,8 +67,14 @@ const RouterView: React.FC = () => {
     case 'PlatformVault':
       screen = <PlatformAccessVaultScreen />;
       break;
+    case 'DjPromotion':
+      screen = <DjPromotionScreen />;
+      break;
     case 'RadioPlug':
       screen = <RadioPlugScreen />;
+      break;
+    case 'PlaylistIntelligence':
+      screen = <PlaylistIntelligenceScreen />;
       break;
     case 'ApprovalsReports':
       screen = <ApprovalsReportsScreen />;
@@ -104,9 +117,11 @@ export function App() {
   return (
     <ErrorBoundary>
       <LukuluProvider>
-        <WorkspaceProvider>
-          <RouterView />
-        </WorkspaceProvider>
+        <OperationsProvider>
+          <WorkspaceProvider>
+            <RouterView />
+          </WorkspaceProvider>
+        </OperationsProvider>
       </LukuluProvider>
     </ErrorBoundary>
   );

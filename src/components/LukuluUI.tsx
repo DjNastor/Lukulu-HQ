@@ -33,6 +33,28 @@ export const LukuluGlassCard: React.FC<{
   );
 };
 
+export const ScreenHeader: React.FC<{
+  title: string;
+  subtitle?: string;
+  eyebrow?: string;
+  action?: React.ReactNode;
+}> = ({ title, subtitle, eyebrow = 'Lukulu Recordings HQ', action }) => (
+  <LukuluGlassCard hero borderAccent="border-[#c87a32]/40">
+    <div className="flex flex-wrap items-start justify-between gap-3">
+      <div className="min-w-0">
+        <div className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#e8863c]">
+          {eyebrow}
+        </div>
+        <h1 className="mt-0.5 font-display text-xl font-bold tracking-tight text-[#f4eae0]">
+          {title}
+        </h1>
+        {subtitle && <p className="mt-1 max-w-3xl text-xs text-[#cbb8a4]">{subtitle}</p>}
+      </div>
+      {action && <div className="shrink-0">{action}</div>}
+    </div>
+  </LukuluGlassCard>
+);
+
 export const StatusPill: React.FC<{
   text: string;
   className?: string;

@@ -1,6 +1,8 @@
 import React, { useMemo, useState } from 'react';
 import {
   CheckCircle2,
+  Download,
+  FileSpreadsheet,
   Loader2,
   Plus,
   RotateCcw,
@@ -9,6 +11,13 @@ import {
   XCircle,
 } from 'lucide-react';
 import { useLukulu } from '../context/LukuluContext';
+import { useOperations } from '../context/OperationsContext';
+import {
+  exportOpsReportCsv,
+  generateOpsReport,
+  OPS_REPORT_LIST,
+  OpsReportKey,
+} from '../utils/opsReports';
 import { LukuluGlassCard, ModalDialog, StatusPill } from '../components/LukuluUI';
 
 export const ApprovalsReportsScreen: React.FC = () => {
@@ -18,20 +27,37 @@ export const ApprovalsReportsScreen: React.FC = () => {
     approvals,
     brandDeals,
     radioPitches,
+    royaltyStatements,
     addApproval,
     updateApprovalStatus,
     deleteApproval,
     notify,
   } = useLukulu();
+  const { djCampaigns, playlistOpportunities } = useOperations();
 
   const [brief, setBrief] = useState('');
   const [briefLoading, setBriefLoading] = useState(false);
+  const [activeReportKey, setActiveReportKey] = useState<OpsReportKey>('daily_ops');
 
   const [addOpen, setAddOpen] = useState(false);
   const [title, setTitle] = useState('');
   const [area, setArea] = useState('Rights');
   const [owner, setOwner] = useState('DJ Nastor');
   const [dueDate, setDueDate] = useState(new Date().toISOString().slice(0, 10));
+
+  const activeReport = useMemo(
+    () =>
+      generateOpsReport(activeReportKey, {
+        tracks,
+        tasks,
+        approvals,
+        djCampaigns,
+        radioPitches,
+        playlistOpportunities,
+        royaltyStatements,
+      }),
+    [activeReportKey, tracks, tasks, approvals, djCampaigns, radioPitches, playlistOpportunities, royaltyStatements]
+  );
 
   const health = useMemo(() => {
     const total = Math.max(1, tracks.length);
@@ -209,6 +235,91 @@ export const ApprovalsReportsScreen: React.FC = () => {
               </div>
             );
           })}
+        </div>
+      </LukuluGlassCard>
+
+      {/* Operational Reports (8 Real-Data Reports + CSV Export) */}
+      <LukuluGlassCard>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 className="flex items-center gap-2 font-display text-base font-bold text-[#f4eae0]">
+              <FileSpreadsheet className="h-4 w-4 text-[#e8863c]" />
+              OPERATIONAL REPORTS (8)
+            </h2>
+            <p className="text-[10px] text-[#cbb8a4]">
+              Live reports compiled directly from label records with one-click CSV export
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => {
+              exportOpsReportCsv(activeReport);
+              notify(`Exported ${activeReport.title} CSV.`, 'success');
+            }}
+            className="lukulu-btn-primary inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-bold text-[#120d0a] cursor-pointer"
+          >
+            <Download className="h-3.5 w-3.5" />
+            Export CSV ({activeReport.rows.length})
+          </button>
+        </div>
+
+        <div className="mt-3 flex flex-wrap gap-1.5">
+          {OPS_REPORT_LIST.map((r) => (
+            <button
+              key={r.key}
+              type="button"
+              onClick={() => setActiveReportKey(r.key)}
+              className={`rounded-lg border px-2.5 py-1 text-[11px] font-medium cursor-pointer ${
+                activeReportKey === r.key
+                  ? 'border-[#e8863c] bg-[#e8863c]/20 text-[#f4eae0]'
+                  : 'border-[#463327] bg-[#150f0b] text-[#b5a699] hover:text-[#f4eae0]'
+              }`}
+            >
+              {r.label}
+            </button>
+          ))}
+        </div>
+
+        <div className="mt-3 rounded-xl border border-[#2e221b] bg-[#120d0a]/80 p-3">
+          <div className="mb-2 flex items-center justify-between gap-2">
+            <div>
+              <div className="text-xs font-bold text-[#f4eae0]">{activeReport.title}</div>
+              <div className="text-[10px] text-[#9c8c7e]">{activeReport.description}</div>
+            </div>
+            <StatusPill text={`${activeReport.rows.length} rows`} tone="blue" />
+          </div>
+
+          {activeReport.rows.length === 0 ? (
+            <div className="py-6 text-center text-xs text-[#9c8c7e]">No matching records for this report window.</div>
+          ) : (
+            <div className="max-h-72 overflow-auto">
+              <table className="w-full text-left text-[11px]">
+                <thead>
+                  <tr className="border-b border-[#2e221b] text-[10px] uppercase tracking-wider text-[#b38b42]">
+                    {activeReport.headers.map((h) => (
+                      <th key={h} className="whitespace-nowrap py-1.5 pr-3">{h}</th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {activeReport.rows.slice(0, 60).map((row, idx) => (
+                    <tr key={idx} className="border-b border-[#2e221b]/40">
+                      {row.map((cell, ci) => (
+                        <td key={ci} className="max-w-[220px] truncate py-1.5 pr-3 text-[#cbb8a4]">
+                          {cell || '—'}
+                        </td>
+                      ))}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+              {activeReport.rows.length > 60 && (
+                <div className="pt-2 text-center text-[10px] text-[#9c8c7e]">
+                  Previewing first 60 of {activeReport.rows.length} rows — click Export CSV for the complete file.
+                </div>
+              )}
+            </div>
+          )}
         </div>
       </LukuluGlassCard>
 

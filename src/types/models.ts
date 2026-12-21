@@ -1,11 +1,14 @@
 export type AppRoute =
   | 'Dashboard'
+  | 'Intelligence'
   | 'Catalog'
   | 'Calendar'
   | 'Forms'
   | 'Analytics'
   | 'PlatformVault'
+  | 'DjPromotion'
   | 'RadioPlug'
+  | 'PlaylistIntelligence'
   | 'ApprovalsReports'
   | 'ReleasePlanner'
   | 'SocialDesk'
@@ -25,13 +28,16 @@ export interface RouteMeta {
 
 export const APP_ROUTES: RouteMeta[] = [
   { id: 'Dashboard', label: 'Dashboard', shortLabel: 'Home', topLevel: true, contextHint: 'Overview', group: 'Core' },
+  { id: 'Intelligence', label: 'Lukulu Intelligence', shortLabel: 'Intelligence', topLevel: false, contextHint: 'Intelligence', group: 'Core' },
   { id: 'Catalog', label: 'Catalog', shortLabel: 'Catalog', topLevel: true, contextHint: 'Catalog', group: 'Core' },
   { id: 'Calendar', label: 'Calendar & Tasks', shortLabel: 'Calendar', topLevel: true, contextHint: 'Schedule', group: 'Core' },
   { id: 'Forms', label: 'Forms & Rights Desk', shortLabel: 'Forms', topLevel: true, contextHint: 'Rights', group: 'Core' },
   { id: 'Analytics', label: 'Analytics Dashboard', shortLabel: 'Analytics', topLevel: false, contextHint: 'Analytics', group: 'Analytics & Security' },
   { id: 'PlatformVault', label: 'Platform Access Vault', shortLabel: 'Vault', topLevel: false, contextHint: 'Vault', group: 'Analytics & Security' },
   { id: 'ReleasePlanner', label: 'Release Planner', shortLabel: 'Releases', topLevel: false, contextHint: 'Release', group: 'Release & Promo' },
+  { id: 'DjPromotion', label: 'DJ Promotion & Promoly', shortLabel: 'DJ Promo', topLevel: false, contextHint: 'Promo', group: 'Release & Promo' },
   { id: 'RadioPlug', label: 'Radio Plug Desk', shortLabel: 'Radio', topLevel: false, contextHint: 'Radio', group: 'Release & Promo' },
+  { id: 'PlaylistIntelligence', label: 'Playlist Intelligence', shortLabel: 'Playlists', topLevel: false, contextHint: 'Playlists', group: 'Release & Promo' },
   { id: 'SocialDesk', label: 'Social Desk', shortLabel: 'Social', topLevel: false, contextHint: 'Social', group: 'Release & Promo' },
   { id: 'ApprovalsReports', label: 'Approvals & Reports', shortLabel: 'Approvals', topLevel: false, contextHint: 'Approvals', group: 'Business & Hub' },
   { id: 'InviteFollowUp', label: 'Invite Follow-Up CRM', shortLabel: 'Invites', topLevel: false, contextHint: 'CRM', group: 'Business & Hub' },
@@ -187,6 +193,10 @@ export interface RadioPitchEntity {
   status: string;
   followUpDate: string;
   notes: string;
+  confirmationRef?: string;
+  submittedAtIso?: string;
+  evidenceUrl?: string;
+  checklistJson?: string;
 }
 
 export interface ApprovalItemEntity {
@@ -529,3 +539,213 @@ export const DECISION_BATCHES: Array<{ id: DecisionBatchType; title: string; sub
     subtitle: 'Audit open HQ actions by deadline risk, brand blockers, and royalty impact',
   },
 ];
+
+// --- Master Platform Upgrade: Operations, Promo, Radio, Playlist & Intelligence ---
+
+export type DjCampaignStatus =
+  | 'Draft'
+  | 'Ready for Approval'
+  | 'Approved'
+  | 'Scheduled'
+  | 'Sent'
+  | 'Active'
+  | 'Completed'
+  | 'Follow-up Required';
+
+export const DJ_CAMPAIGN_STATUSES: DjCampaignStatus[] = [
+  'Draft',
+  'Ready for Approval',
+  'Approved',
+  'Scheduled',
+  'Sent',
+  'Active',
+  'Completed',
+  'Follow-up Required',
+];
+
+export interface ActivityLogEntry {
+  atIso: string;
+  actor: string;
+  action: string;
+  detail: string;
+}
+
+export interface DjPromoCampaignEntity {
+  id: string;
+  trackId: string;
+  releaseTitle: string;
+  artist: string;
+  isrc: string;
+  platform: 'Promoly' | 'Direct Email' | 'Manual Portal';
+  status: DjCampaignStatus;
+  targetSegment: string;
+  recipientCount: number;
+  recipientsCsv: string;
+  promoPackageUrl: string;
+  approvalRequired: boolean;
+  approvedBy: string;
+  approvedAtIso: string;
+  scheduledDate: string;
+  sentDate: string;
+  followUpDate: string;
+  opens: number;
+  downloads: number;
+  feedbackCount: number;
+  activityLogJson: string;
+  notes: string;
+  createdAtIso: string;
+}
+
+export type RadioSubmissionStatus =
+  | 'Not Started'
+  | 'Preparing'
+  | 'Ready for Review'
+  | 'Approved'
+  | 'Submitted'
+  | 'Acknowledged'
+  | 'Under Consideration'
+  | 'Accepted'
+  | 'Declined'
+  | 'Follow-up Required';
+
+export const RADIO_SUBMISSION_STATUSES: RadioSubmissionStatus[] = [
+  'Not Started',
+  'Preparing',
+  'Ready for Review',
+  'Approved',
+  'Submitted',
+  'Acknowledged',
+  'Under Consideration',
+  'Accepted',
+  'Declined',
+  'Follow-up Required',
+];
+
+export type RadioOutletType = 'SABC' | 'Independent' | 'Compiler' | 'Portal' | 'Desiree Workflow';
+
+export interface RadioDirectoryEntryEntity {
+  id: string;
+  name: string;
+  type: RadioOutletType;
+  websiteUrl: string;
+  submissionUrl: string;
+  contactInfo: string;
+  requirements: string;
+  supportedFormats: string;
+  genres: string;
+  deadline: string;
+  loginRef: string;
+  lastSubmissionDate: string;
+  status: 'Active' | 'Pending Verification' | 'Paused';
+  notes: string;
+}
+
+export interface RadioChecklistItem {
+  key:
+    | 'audio'
+    | 'cleanVersion'
+    | 'artwork'
+    | 'artistBio'
+    | 'trackDescription'
+    | 'genre'
+    | 'releaseDate'
+    | 'isrc'
+    | 'explicitFlag'
+    | 'contactDetails';
+  label: string;
+  checked: boolean;
+}
+
+export type PlaylistOpportunityStatus =
+  | 'Discovered'
+  | 'Preparing'
+  | 'Submitted'
+  | 'Confirmed Placement'
+  | 'Declined'
+  | 'Follow-up Required';
+
+export const PLAYLIST_OPPORTUNITY_STATUSES: PlaylistOpportunityStatus[] = [
+  'Discovered',
+  'Preparing',
+  'Submitted',
+  'Confirmed Placement',
+  'Declined',
+  'Follow-up Required',
+];
+
+export interface PlaylistOpportunityEntity {
+  id: string;
+  name: string;
+  platform: string;
+  curator: string;
+  contact: string;
+  genre: string;
+  territory: string;
+  url: string;
+  requirements: string;
+  status: PlaylistOpportunityStatus;
+  lastContact: string;
+  followUpDate: string;
+  linkedTrackId: string;
+  submissionHistoryJson: string;
+  notes: string;
+}
+
+export interface CompiledPlaylistEntity {
+  id: string;
+  name: string;
+  genreFocus: string;
+  description: string;
+  trackIdsJson: string;
+  createdAtIso: string;
+  updatedAtIso: string;
+}
+
+export type AutomationTriggerEvent =
+  | 'NEW_RELEASE'
+  | 'DJ_CAMPAIGN_SENT'
+  | 'RADIO_SUBMITTED'
+  | 'INCOMPLETE_REGISTRATION'
+  | 'ROYALTY_IMPORTED';
+
+export interface AutomationRuleEntity {
+  id: string;
+  name: string;
+  description: string;
+  triggerEvent: AutomationTriggerEvent;
+  enabled: boolean;
+  requiresApproval: boolean;
+  autoTasksTemplate: string;
+  lastTriggeredIso: string;
+  runCount: number;
+}
+
+export type IntegrationHealthState =
+  | 'Connected'
+  | 'Disconnected'
+  | 'Authentication Required'
+  | 'Pending Configuration'
+  | 'Unavailable'
+  | 'Error';
+
+export interface IntegrationAdapterSnapshot {
+  id: string;
+  name: string;
+  category: string;
+  status: IntegrationHealthState;
+  authStatus: string;
+  capabilities: string[];
+  limitations: string;
+  lastSyncIso: string;
+  lastSuccessIso: string;
+  lastError: string;
+  availableActions: Array<{ label: string; route?: AppRoute; externalUrl?: string }>;
+}
+
+export type IntelligenceItemStatus =
+  | 'Verified'
+  | 'Suggested'
+  | 'Pending Integration'
+  | 'Failed'
+  | 'Completed';
+

@@ -1,17 +1,27 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import {
   CalendarPlus,
+  CheckSquare,
+  ExternalLink,
   Loader2,
   Mail,
   Plus,
   Search,
   Send,
   Sparkles,
+  Square,
   Trash2,
 } from 'lucide-react';
-import { RadioPitchEntity, VaultConstants } from '../types/models';
+import {
+  RadioChecklistItem,
+  RadioDirectoryEntryEntity,
+  RadioOutletType,
+  RadioPitchEntity,
+  VaultConstants,
+} from '../types/models';
 import { useLukulu } from '../context/LukuluContext';
 import { useWorkspace } from '../context/WorkspaceContext';
+import { defaultRadioChecklist, useOperations } from '../context/OperationsContext';
 import { buildIcsEvent, copyTextToClipboard, downloadTextFile, openMailto } from '../utils/browserActions';
 import { loadMusicCrmDirectory, MusicCrmContact } from '../utils/musicCrmDirectory';
 import {
@@ -28,8 +38,21 @@ const STATUS_CYCLE = ['Draft', 'QC pending', 'Approved to send', 'Sent', 'Replie
 export const RadioPlugScreen: React.FC = () => {
   const { radioPitches, addRadioPitch, updateRadioPitch, deleteRadioPitch, setRoute, notify } = useLukulu();
   const { setActiveTab, setGmailPrefill } = useWorkspace();
+  const { radioDirectory, saveRadioDirectoryEntry, deleteRadioDirectoryEntry, triggerEventAutomation } = useOperations();
 
+  const [radioTab, setRadioTab] = useState<'pitches' | 'directory' | 'checklist'>('pitches');
   const [filter, setFilter] = useState('All');
+  const [selectedPitchForChecklist, setSelectedPitchForChecklist] = useState<string>('');
+  const [dirModalOpen, setDirModalOpen] = useState(false);
+  const [dirName, setDirName] = useState('');
+  const [dirType, setDirType] = useState<RadioOutletType>('Independent');
+  const [dirWebsite, setDirWebsite] = useState('');
+  const [dirSubUrl, setDirSubUrl] = useState('');
+  const [dirContact, setDirContact] = useState('');
+  const [dirGenres, setDirGenres] = useState('Afro House, Afro Tech, Deep House');
+  const [dirNotes, setDirNotes] = useState('');
+  const [confirmRefInput, setConfirmRefInput] = useState('');
+  const [evidenceUrlInput, setEvidenceUrlInput] = useState('');
   const [addOpen, setAddOpen] = useState(false);
   const [track, setTrack] = useState('');
   const [outlet, setOutlet] = useState('');
@@ -140,23 +163,230 @@ export const RadioPlugScreen: React.FC = () => {
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h1 className="font-display text-lg font-bold text-[#f4eae0]">RADIO PLUG DESK ({filtered.length})</h1>
-            <p className="text-[10px] text-[#cbb8a4]">Compiler pitches, QC status, AI drafts & Gmail dispatch</p>
+            <p className="text-[10px] text-[#cbb8a4]">Compiler pitches, SABC/independent directory, 10-item checklist & evidence tracking</p>
           </div>
-          <button
-            type="button"
-            onClick={() => setAddOpen(true)}
-            className="inline-flex items-center gap-1 rounded-xl bg-[#e8863c] px-3 py-1.5 text-xs font-bold text-black hover:bg-[#f09a56] cursor-pointer"
-          >
-            <Plus className="h-3.5 w-3.5" /> Add Pitch
-          </button>
+          <div className="flex flex-wrap gap-2">
+            {radioTab === 'directory' && (
+              <button
+                type="button"
+                onClick={() => setDirModalOpen(true)}
+                className="inline-flex items-center gap-1 rounded-xl border border-[#c87a32]/50 bg-[#221914] px-3 py-1.5 text-xs font-semibold text-[#f4eae0] cursor-pointer"
+              >
+                <Plus className="h-3.5 w-3.5 text-[#e8863c]" /> Add Station / Portal
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={() => setAddOpen(true)}
+              className="inline-flex items-center gap-1 rounded-xl bg-[#e8863c] px-3 py-1.5 text-xs font-bold text-black hover:bg-[#f09a56] cursor-pointer"
+            >
+              <Plus className="h-3.5 w-3.5" /> Add Pitch
+            </button>
+          </div>
         </div>
 
-        <div className="mt-3 flex gap-1.5 overflow-x-auto pb-1">
-          {STATUS_FILTERS.map((s) => (
-            <SelectablePill key={s} label={s} selected={filter === s} onClick={() => setFilter(s)} />
-          ))}
+        <div className="mt-3 flex flex-wrap gap-1.5 border-b border-[#2e221b] pb-3">
+          <SelectablePill label={`Active Pitches (${radioPitches.length})`} selected={radioTab === 'pitches'} onClick={() => setRadioTab('pitches')} />
+          <SelectablePill label={`Station & Portal Directory (${radioDirectory.length})`} selected={radioTab === 'directory'} onClick={() => setRadioTab('directory')} />
+          <SelectablePill label="10-Item Checklist & Evidence" selected={radioTab === 'checklist'} onClick={() => setRadioTab('checklist')} />
         </div>
+
+        {radioTab === 'pitches' && (
+          <div className="mt-3 flex gap-1.5 overflow-x-auto pb-1">
+            {STATUS_FILTERS.map((s) => (
+              <SelectablePill key={s} label={s} selected={filter === s} onClick={() => setFilter(s)} />
+            ))}
+          </div>
+        )}
       </LukuluGlassCard>
+
+      {radioTab === 'directory' && (
+        <div className="space-y-3">
+          <div className="rounded-xl border border-[#c87a32]/35 bg-[#16100c]/90 p-3 text-xs text-[#cbb8a4]">
+            Broadcast portals (SABC, Desiree workflow, independent stations) do not expose public submission APIs. Verify current compiler details on official station websites before submitting manually, then record confirmation references in the Checklist & Evidence tab.
+          </div>
+          <div className="grid gap-3 md:grid-cols-2">
+            {radioDirectory.map((entry) => (
+              <LukuluGlassCard key={entry.id} className="p-4">
+                <div className="flex items-start justify-between gap-2">
+                  <div>
+                    <div className="font-display text-sm font-bold text-[#f4eae0]">{entry.name}</div>
+                    <div className="mt-1 flex flex-wrap gap-1.5">
+                      <StatusPill text={entry.type} tone="blue" />
+                      <StatusPill
+                        text={entry.status}
+                        tone={entry.status === 'Active' ? 'green' : 'amber'}
+                      />
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => deleteRadioDirectoryEntry(entry.id)}
+                    className="rounded-lg border border-[#2e221b] bg-[#211813] p-1.5 text-[#FF6B5A] cursor-pointer"
+                    aria-label="Delete station"
+                  >
+                    <Trash2 className="h-3.5 w-3.5" />
+                  </button>
+                </div>
+                <div className="mt-2.5 space-y-1 text-[11px] text-[#cbb8a4]">
+                  <div><strong className="text-[#f4eae0]">Contact:</strong> {entry.contactInfo}</div>
+                  <div><strong className="text-[#f4eae0]">Genres:</strong> {entry.genres}</div>
+                  <div><strong className="text-[#f4eae0]">Formats:</strong> {entry.supportedFormats}</div>
+                  <div><strong className="text-[#f4eae0]">Deadline:</strong> {entry.deadline}</div>
+                  <div className="text-[#9c8c7e]">{entry.notes}</div>
+                </div>
+                <div className="mt-3 flex flex-wrap gap-2 border-t border-[#2e221b] pt-2.5">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setOutlet(entry.name);
+                      setAddOpen(true);
+                    }}
+                    className="lukulu-btn-secondary rounded-lg border border-[#c87a32]/45 px-2.5 py-1 text-[11px] font-semibold text-[#f4eae0] cursor-pointer"
+                  >
+                    Start Pitch Package
+                  </button>
+                  {entry.submissionUrl && (
+                    <a
+                      href={entry.submissionUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1 rounded-lg border border-[#463327] bg-[#211813] px-2.5 py-1 text-[11px] text-[#cbb8a4] hover:border-[#e8863c]"
+                    >
+                      Official Portal <ExternalLink className="h-3 w-3" />
+                    </a>
+                  )}
+                </div>
+              </LukuluGlassCard>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {radioTab === 'checklist' && (() => {
+        const activePitch =
+          radioPitches.find((rp) => rp.id === selectedPitchForChecklist) || radioPitches[0] || null;
+        let items: RadioChecklistItem[] = defaultRadioChecklist();
+        if (activePitch?.checklistJson) {
+          try {
+            const parsed = JSON.parse(activePitch.checklistJson);
+            if (Array.isArray(parsed) && parsed.length > 0) items = parsed;
+          } catch {
+            // fallback to default 10-item checklist
+          }
+        }
+        const checkedCount = items.filter((i) => i.checked).length;
+
+        const toggleCheck = async (key: RadioChecklistItem['key']) => {
+          if (!activePitch) return;
+          const next = items.map((i) => (i.key === key ? { ...i, checked: !i.checked } : i));
+          await updateRadioPitch({ ...activePitch, checklistJson: JSON.stringify(next) });
+        };
+
+        const saveEvidence = async (e: React.FormEvent) => {
+          e.preventDefault();
+          if (!activePitch) return;
+          await updateRadioPitch({
+            ...activePitch,
+            confirmationRef: confirmRefInput.trim() || activePitch.confirmationRef,
+            evidenceUrl: evidenceUrlInput.trim() || activePitch.evidenceUrl,
+            submittedAtIso: new Date().toISOString(),
+            status: 'Sent',
+          });
+          await triggerEventAutomation('RADIO_SUBMITTED', `${activePitch.track} → ${activePitch.outlet}`);
+          notify('Manual submission evidence & follow-up task logged.', 'success');
+          setConfirmRefInput('');
+          setEvidenceUrlInput('');
+        };
+
+        return (
+          <LukuluGlassCard className="space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 className="font-display text-sm font-bold text-[#f4eae0]">
+                  10-Item Radio Submission Checklist & Evidence
+                </h2>
+                <p className="text-[11px] text-[#b5a699]">
+                  Never claim a station submission was sent until manual confirmation evidence is logged below.
+                </p>
+              </div>
+              <StatusPill text={`${checkedCount}/${items.length} Ready`} tone={checkedCount === items.length ? 'green' : 'amber'} />
+            </div>
+
+            {radioPitches.length === 0 ? (
+              <div className="text-xs text-[#b5a699]">Add a radio pitch first to attach checklist & submission evidence.</div>
+            ) : (
+              <>
+                <select
+                  value={activePitch?.id || ''}
+                  onChange={(e) => setSelectedPitchForChecklist(e.target.value)}
+                  className="w-full rounded-xl border border-[#463327] bg-[#120d0a] px-3 py-2 text-xs text-[#f4eae0]"
+                >
+                  {radioPitches.map((rp) => (
+                    <option key={rp.id} value={rp.id}>
+                      {rp.track} → {rp.outlet} ({rp.status})
+                    </option>
+                  ))}
+                </select>
+
+                <div className="grid gap-2 sm:grid-cols-2">
+                  {items.map((item) => (
+                    <button
+                      key={item.key}
+                      type="button"
+                      onClick={() => toggleCheck(item.key)}
+                      className="flex items-center gap-2 rounded-xl border border-[#2e221b] bg-[#150f0b] px-3 py-2 text-left text-xs text-[#f4eae0] hover:border-[#e8863c] cursor-pointer"
+                    >
+                      {item.checked ? (
+                        <CheckSquare className="h-4 w-4 shrink-0 text-[#4ade80]" />
+                      ) : (
+                        <Square className="h-4 w-4 shrink-0 text-[#847366]" />
+                      )}
+                      <span className={item.checked ? 'text-[#f4eae0]' : 'text-[#b5a699]'}>{item.label}</span>
+                    </button>
+                  ))}
+                </div>
+
+                {activePitch && (
+                  <form onSubmit={saveEvidence} className="space-y-2.5 rounded-xl border border-[#2e221b] bg-[#120d0a]/80 p-3">
+                    <div className="text-xs font-semibold text-[#f4eae0]">
+                      Log Manual Submission Confirmation
+                    </div>
+                    {activePitch.confirmationRef && (
+                      <div className="text-[11px] text-[#6ee79c]">
+                        Saved Reference: {activePitch.confirmationRef}
+                        {activePitch.submittedAtIso ? ` (${new Date(activePitch.submittedAtIso).toLocaleString()})` : ''}
+                      </div>
+                    )}
+                    <div className="grid gap-2 sm:grid-cols-2">
+                      <input
+                        value={confirmRefInput}
+                        onChange={(e) => setConfirmRefInput(e.target.value)}
+                        placeholder="Portal / email confirmation ref *"
+                        className="rounded-lg border border-[#463327] bg-[#1a130f] px-3 py-1.5 text-xs text-[#f4eae0]"
+                      />
+                      <input
+                        value={evidenceUrlInput}
+                        onChange={(e) => setEvidenceUrlInput(e.target.value)}
+                        placeholder="Evidence screenshot / Drive URL (optional)"
+                        className="rounded-lg border border-[#463327] bg-[#1a130f] px-3 py-1.5 text-xs text-[#f4eae0]"
+                      />
+                    </div>
+                    <button
+                      type="submit"
+                      className="lukulu-btn-primary rounded-lg px-3.5 py-1.5 text-xs font-bold text-[#120d0a] cursor-pointer"
+                    >
+                      Confirm Submitted & Schedule Follow-up
+                    </button>
+                  </form>
+                )}
+              </>
+            )}
+          </LukuluGlassCard>
+        );
+      })()}
+
+      {radioTab === 'pitches' && (
 
       <div className="space-y-2.5">
         {filtered.map((p) => {
@@ -247,6 +477,57 @@ export const RadioPlugScreen: React.FC = () => {
           );
         })}
       </div>
+      )}
+
+      <ModalDialog open={dirModalOpen} onClose={() => setDirModalOpen(false)} title="Add Station or Portal to Directory">
+        <form
+          onSubmit={async (e) => {
+            e.preventDefault();
+            if (!dirName.trim()) return;
+            const entry: RadioDirectoryEntryEntity = {
+              id: `rd-${Date.now()}`,
+              name: dirName.trim(),
+              type: dirType,
+              websiteUrl: dirWebsite.trim(),
+              submissionUrl: dirSubUrl.trim() || dirWebsite.trim(),
+              contactInfo: dirContact.trim() || 'Verify contact manually',
+              requirements: 'Audio, clean edit, artwork, bio, ISRC.',
+              supportedFormats: 'WAV / MP3 320kbps',
+              genres: dirGenres.trim(),
+              deadline: 'Rolling',
+              loginRef: 'Manual workflow',
+              lastSubmissionDate: '',
+              status: 'Pending Verification',
+              notes: dirNotes.trim(),
+            };
+            await saveRadioDirectoryEntry(entry);
+            setDirName('');
+            setDirWebsite('');
+            setDirSubUrl('');
+            setDirContact('');
+            setDirNotes('');
+            setDirModalOpen(false);
+          }}
+          className="space-y-3 text-xs"
+        >
+          <input value={dirName} onChange={(e) => setDirName(e.target.value)} placeholder="Station / portal name *" required className="w-full rounded-xl border border-[#2e221b] bg-[#120d0a] px-3 py-2 text-[#f4eae0]" />
+          <div className="grid grid-cols-2 gap-2">
+            <select value={dirType} onChange={(e) => setDirType(e.target.value as RadioOutletType)} className="rounded-xl border border-[#2e221b] bg-[#120d0a] px-2 py-2 text-[#f4eae0]">
+              <option value="SABC">SABC</option>
+              <option value="Independent">Independent</option>
+              <option value="Compiler">Compiler</option>
+              <option value="Portal">Portal</option>
+              <option value="Desiree Workflow">Desiree Workflow</option>
+            </select>
+            <input value={dirGenres} onChange={(e) => setDirGenres(e.target.value)} placeholder="Genres" className="rounded-xl border border-[#2e221b] bg-[#120d0a] px-2 py-2 text-[#f4eae0]" />
+          </div>
+          <input value={dirWebsite} onChange={(e) => setDirWebsite(e.target.value)} placeholder="Official website URL" className="w-full rounded-xl border border-[#2e221b] bg-[#120d0a] px-3 py-2 text-[#f4eae0]" />
+          <input value={dirSubUrl} onChange={(e) => setDirSubUrl(e.target.value)} placeholder="Submission URL (if any)" className="w-full rounded-xl border border-[#2e221b] bg-[#120d0a] px-3 py-2 text-[#f4eae0]" />
+          <input value={dirContact} onChange={(e) => setDirContact(e.target.value)} placeholder="Verified contact info" className="w-full rounded-xl border border-[#2e221b] bg-[#120d0a] px-3 py-2 text-[#f4eae0]" />
+          <textarea value={dirNotes} onChange={(e) => setDirNotes(e.target.value)} rows={2} placeholder="Notes / requirements" className="w-full rounded-xl border border-[#2e221b] bg-[#120d0a] px-3 py-2 text-[#f4eae0]" />
+          <button type="submit" className="w-full rounded-xl bg-[#e8863c] py-2 font-bold text-black cursor-pointer">Save Directory Entry</button>
+        </form>
+      </ModalDialog>
 
       <ModalDialog open={addOpen} onClose={() => setAddOpen(false)} title="Add Radio Pitch">
         <form onSubmit={handleAdd} className="space-y-3">
